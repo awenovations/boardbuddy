@@ -21,6 +21,9 @@ KEYCLOAK_ADMIN_API=http://localhost:8080/auth/admin/realms/boardbuddy
 KEYCLOAK_REALM=boardbuddy
 KEYCLOAK_CLIENT_ID=local
 KEYCLOAK_CLIENT_SECRET=<your keycloak secret>
+
+# Lifecycle mail replies go to support unless this is set.
+LIFECYCLE_REPLY_TO=support@boardbuddy.cloud
 ```
 
 # BoardBuddy
@@ -71,6 +74,9 @@ KEYCLOAK_CLIENT_SECRET=<your keycloak secret>
 RESET_EMAIL_ADDRESS=<an email in mailgun>
 MAILGUN_API_KEY=<mailgun api key>
 
+# Lifecycle mail replies go to support unless this is set.
+LIFECYCLE_REPLY_TO=support@boardbuddy.cloud
+
 # Stripe lifetime checkout. The webhook signing secret is from the Stripe Dashboard
 # endpoint https://boardbuddy.cloud/api/stripe/webhook (events: payment_intent.succeeded).
 STRIPE_SECRET_KEY=<stripe secret key>
@@ -99,7 +105,7 @@ The application will be available at `http://localhost:5173`
 - Keycloak is used for authentication even when OAuth providers (Google, Apple) are configured
 - For local development, Apple credentials can be set to any value—they're only required for production deployment
 - Make sure MongoDB and Keycloak are running before starting the dev server
-- Mailgun is for sending emails, password resets for right now
+- Mailgun sends password resets, verification, and lifecycle emails. Lifecycle replies go to `support@boardbuddy.cloud` (`LIFECYCLE_REPLY_TO`). The footer is `BoardBuddy · boardbuddy.cloud`, that support address, and the unsubscribe link. It does not include a physical address.
 
 ---
 

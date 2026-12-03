@@ -2,13 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
 	DEFAULT_LIFECYCLE_FROM,
 	DEFAULT_LIFECYCLE_REPLY_TO,
-	DEFAULT_PHYSICAL_ADDRESS,
 	DEV_UNSUBSCRIBE_SECRET,
 	isLifecycleDryRun,
 	lifecycleAllowlist,
 	lifecycleDailyCap,
 	lifecycleFrom,
-	lifecyclePhysicalAddress,
 	lifecycleReplyTo,
 	unsubscribeSecret
 } from './config';
@@ -17,7 +15,6 @@ const KEYS = [
 	'LIFECYCLE_DRY_RUN',
 	'LIFECYCLE_FROM',
 	'LIFECYCLE_REPLY_TO',
-	'LIFECYCLE_PHYSICAL_ADDRESS',
 	'LIFECYCLE_DAILY_CAP',
 	'LIFECYCLE_ALLOWLIST',
 	'LIFECYCLE_UNSUB_SECRET',
@@ -49,16 +46,14 @@ describe('lifecycle config', () => {
 		expect(isLifecycleDryRun()).toBe(false);
 	});
 
-	it('uses the founder sender, reply-to, and a visible address placeholder', () => {
+	it('replies to support@boardbuddy.cloud unless LIFECYCLE_REPLY_TO is set', () => {
 		delete process.env.LIFECYCLE_FROM;
 		delete process.env.LIFECYCLE_REPLY_TO;
-		delete process.env.LIFECYCLE_PHYSICAL_ADDRESS;
 		expect(lifecycleFrom()).toBe(DEFAULT_LIFECYCLE_FROM);
-		expect(lifecycleReplyTo()).toBe(DEFAULT_LIFECYCLE_REPLY_TO);
-		expect(lifecyclePhysicalAddress()).toBe(DEFAULT_PHYSICAL_ADDRESS);
-		expect(DEFAULT_PHYSICAL_ADDRESS).toContain('[VERIFY physical address]');
-		process.env.LIFECYCLE_PHYSICAL_ADDRESS = '1 Market St, San Francisco, CA';
-		expect(lifecyclePhysicalAddress()).toBe('1 Market St, San Francisco, CA');
+		expect(DEFAULT_LIFECYCLE_REPLY_TO).toBe('support@boardbuddy.cloud');
+		expect(lifecycleReplyTo()).toBe('support@boardbuddy.cloud');
+		process.env.LIFECYCLE_REPLY_TO = 'ada@example.com';
+		expect(lifecycleReplyTo()).toBe('ada@example.com');
 	});
 
 	it('parses the allow-list and daily cap', () => {

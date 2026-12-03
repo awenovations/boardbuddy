@@ -1,6 +1,6 @@
 import { dev } from '$app/environment';
 import { error, type RequestHandler } from '@sveltejs/kit';
-import { appBaseUrl, lifecyclePhysicalAddress } from '$lib/server/lifecycle/config';
+import { appBaseUrl } from '$lib/server/lifecycle/config';
 import { EMAILS, isEmailKey } from '$lib/server/lifecycle/emails';
 import { renderEmail, withUtm, type EmailKey, type Vars } from '$lib/server/lifecycle/render';
 import { signUnsub } from '$lib/server/lifecycle/unsubscribe';
@@ -17,8 +17,7 @@ function previewVars(key: EmailKey, url: URL): Vars {
 		unsubscribeUrl: `${appUrl}/email/unsubscribe?token=${encodeURIComponent(signUnsub('alex@example.com'))}`,
 		timeLeftPhrase: url.searchParams.get('remaining') === 'few' ? 'a few hours' : 'about 12 hours',
 		hasCards: fixture !== 'empty',
-		hasDiagram: fixture === 'diagram' || fixture === 'cards',
-		physicalAddress: lifecyclePhysicalAddress()
+		hasDiagram: fixture === 'diagram' || fixture === 'cards'
 	};
 }
 

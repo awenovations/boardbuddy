@@ -7,7 +7,6 @@ import {
 	lifecycleAllowlist,
 	lifecycleDailyCap,
 	lifecycleFrom,
-	lifecyclePhysicalAddress,
 	lifecycleReplyTo,
 	lifecycleStartAt
 } from './config';
@@ -221,8 +220,7 @@ async function buildVars(
 		timeLeftPhrase:
 			typeof user.createdDate === 'number' ? timeLeftPhrase(user.createdDate, now) : 'a few hours',
 		hasCards: !!card,
-		hasDiagram: diagram,
-		physicalAddress: lifecyclePhysicalAddress()
+		hasDiagram: diagram
 	};
 }
 

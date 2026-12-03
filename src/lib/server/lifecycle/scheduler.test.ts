@@ -82,7 +82,7 @@ describe('lifecycleTick', () => {
 		await addUser('late', 80);
 		await addUser('win', 140);
 		await addUser('paid', 2, { role: 'lifetime', lifetimeGrantedAt: NOW - HOUR_MS });
-		const send = vi.fn(async (_input: SendMailInput) => ({ id: '<id>' }));
+		const send = vi.fn(async (input: SendMailInput) => ({ id: `<${input.to}>` }));
 
 		await lifecycleTick(db as unknown as LifecycleDb, NOW, { delayMs: 0, send });
 		await lifecycleTick(db as unknown as LifecycleDb, NOW, { delayMs: 0, send });

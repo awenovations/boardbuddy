@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { EMAILS } from './emails';
 import {
 	HOUR_MS,
-	escapeHtml,
 	firstNameFrom,
 	renderEmail,
 	timeLeftPhrase,
@@ -21,7 +20,6 @@ const baseVars = (overrides: Partial<Vars> = {}): Vars => ({
 	timeLeftPhrase: 'about 12 hours',
 	hasCards: true,
 	hasDiagram: false,
-	physicalAddress: '[VERIFY physical address]',
 	...overrides
 });
 
@@ -94,21 +92,23 @@ describe('renderEmail', () => {
 		expect(renderEmail(def, baseVars({ hasDiagram: true })).text).toContain('already drew');
 	});
 
-	it('escapes the footer address and keeps the unsubscribe link on lifecycle mail only', () => {
-		const lifecycle = renderEmail(
-			EMAILS.trial_welcome_d0,
-			baseVars({ physicalAddress: '12 <Main> & Oak' })
-		);
-		expect(lifecycle.text).toContain('BoardBuddy · 12 <Main> & Oak');
+	it('uses a footer with the site, support address, and unsubscribe on lifecycle mail only', () => {
+		const lifecycle = renderEmail(EMAILS.trial_welcome_d0, baseVars());
+		expect(lifecycle.text).toContain('BoardBuddy · boardbuddy.cloud');
+		expect(lifecycle.text).toContain('support@boardbuddy.cloud');
 		expect(lifecycle.text).toContain('Unsubscribe from trial emails:');
-		expect(lifecycle.html).toContain(escapeHtml('12 <Main> & Oak'));
+		expect(lifecycle.text).not.toMatch(/physical|mailing|P\.O\.|VERIFY/i);
+		expect(lifecycle.html).toContain('>boardbuddy.cloud</a>');
+		expect(lifecycle.html).toContain('mailto:support@boardbuddy.cloud');
 		expect(lifecycle.html).toContain(
 			'href="https://boardbuddy.cloud/email/unsubscribe?token=abc.def"'
 		);
 
 		const paid = renderEmail(EMAILS.paid_welcome, baseVars());
-		expect(paid.text).toContain('you bought BoardBuddy lifetime access');
+		expect(paid.text).toContain('BoardBuddy · boardbuddy.cloud');
+		expect(paid.text).toContain('support@boardbuddy.cloud');
 		expect(paid.text).not.toContain('Unsubscribe');
+		expect(paid.text).not.toMatch(/physical|mailing|VERIFY/i);
 		expect(paid.html).not.toContain('List-Unsubscribe');
 		expect(paid.text).not.toMatch(/\$\d/);
 	});

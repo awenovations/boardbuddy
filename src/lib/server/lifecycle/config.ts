@@ -7,8 +7,7 @@
  */
 
 export const DEFAULT_LIFECYCLE_FROM = 'Benjamin from BoardBuddy <ben@m.boardbuddy.cloud>';
-export const DEFAULT_LIFECYCLE_REPLY_TO = 'ben@knoxes.email';
-export const DEFAULT_PHYSICAL_ADDRESS = '[VERIFY physical address]';
+export const DEFAULT_LIFECYCLE_REPLY_TO = 'support@boardbuddy.cloud';
 export const DEFAULT_APP_URL = 'https://boardbuddy.cloud';
 export const DEFAULT_DAILY_CAP = 60;
 
@@ -19,12 +18,9 @@ export function lifecycleFrom() {
 	return process.env.LIFECYCLE_FROM?.trim() || DEFAULT_LIFECYCLE_FROM;
 }
 
+/** Reply-To on every lifecycle email. Override with LIFECYCLE_REPLY_TO. */
 export function lifecycleReplyTo() {
 	return process.env.LIFECYCLE_REPLY_TO?.trim() || DEFAULT_LIFECYCLE_REPLY_TO;
-}
-
-export function lifecyclePhysicalAddress() {
-	return process.env.LIFECYCLE_PHYSICAL_ADDRESS?.trim() || DEFAULT_PHYSICAL_ADDRESS;
 }
 
 export function appBaseUrl() {

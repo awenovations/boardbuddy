@@ -109,7 +109,7 @@ describe('deliverLifecycleEmail', () => {
 		expect(payload.headers?.['List-Unsubscribe']).toContain('/email/unsubscribe?token=');
 		expect(payload.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
 		expect(payload.from).toContain('Benjamin from BoardBuddy');
-		expect(payload.replyTo).toBe('ben@knoxes.email');
+		expect(payload.replyTo).toBe('support@boardbuddy.cloud');
 		expect(payload.text).toContain('Hi Ada,');
 		expect(payload.text).toContain('utm_campaign=trial_welcome_d0');
 	});

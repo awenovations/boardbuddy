@@ -1,7 +1,11 @@
 export const HOUR_MS = 60 * 60 * 1000;
 
 export type EmailKey =
-	'trial_welcome_d0' | 'trial_diagrams_d2' | 'trial_ending_h60' | 'paid_welcome' | 'winback_d5';
+	| 'trial_welcome_d0'
+	| 'trial_diagrams_d2'
+	| 'trial_ending_h60'
+	| 'paid_welcome'
+	| 'winback_d5';
 
 export type BlockWhen = 'hasCards' | 'hasDiagram';
 
@@ -21,7 +25,6 @@ export interface Vars {
 	timeLeftPhrase: string;
 	hasCards: boolean;
 	hasDiagram: boolean;
-	physicalAddress: string;
 }
 
 export interface EmailDef {
@@ -122,20 +125,21 @@ export function visibleBlocks(def: EmailDef, vars: Vars) {
 }
 
 function footerText(def: EmailDef, vars: Vars) {
-	const address = `BoardBuddy · ${vars.physicalAddress}`;
-	if (def.classification === 'transactional') {
-		return `--\n${address}\nYou're getting this because you bought BoardBuddy lifetime access.`;
+	const lines = ['BoardBuddy · boardbuddy.cloud', 'support@boardbuddy.cloud'];
+	if (def.classification === 'lifecycle') {
+		lines.push(`Unsubscribe from trial emails: ${vars.unsubscribeUrl}`);
 	}
-	return `--\n${address}\nYou're getting this because you started a BoardBuddy trial.\nUnsubscribe from trial emails: ${vars.unsubscribeUrl}`;
+	return `--\n${lines.join('\n')}`;
 }
 
 function footerHtml(def: EmailDef, vars: Vars) {
-	const address = `BoardBuddy · ${escapeHtml(vars.physicalAddress)}`;
-	if (def.classification === 'transactional') {
-		return `${address}<br>You're getting this because you bought BoardBuddy lifetime access.`;
+	const site = escapeHtml(vars.appUrl);
+	let html = `BoardBuddy · <a href="${site}">boardbuddy.cloud</a><br><a href="mailto:support@boardbuddy.cloud">support@boardbuddy.cloud</a>`;
+	if (def.classification === 'lifecycle') {
+		const href = escapeHtml(vars.unsubscribeUrl);
+		html += `<br>Unsubscribe from trial emails: <a href="${href}">unsubscribe</a>`;
 	}
-	const href = escapeHtml(vars.unsubscribeUrl);
-	return `${address}<br>You're getting this because you started a BoardBuddy trial.<br>Unsubscribe from trial emails: <a href="${href}">unsubscribe</a>`;
+	return html;
 }
 
 function blockText(block: Block, def: EmailDef, vars: Vars) {
