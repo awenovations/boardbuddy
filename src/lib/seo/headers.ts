@@ -1,5 +1,4 @@
-/** Paths that must not be indexed. /signin and /signup are intentionally absent. */
-export const NOINDEX_PREFIXES = [
+const NOINDEX_PREFIXES = [
 	'/app',
 	'/api',
 	'/mcp',
@@ -7,7 +6,7 @@ export const NOINDEX_PREFIXES = [
 	'/pwd-reset',
 	'/verify-email',
 	'/signout'
-] as const;
+];
 
 export function isNoindexPath(pathname: string): boolean {
 	return NOINDEX_PREFIXES.some(

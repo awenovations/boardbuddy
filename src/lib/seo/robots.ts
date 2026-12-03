@@ -1,6 +1,5 @@
 import { SITE_ORIGIN } from './site';
 
-/** robots.txt body. /signin and /signup stay allowed so Googlebot can read their noindex tags. */
 export function robotsBody(): string {
 	return [
 		'User-agent: *',

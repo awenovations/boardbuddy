@@ -13,7 +13,7 @@ WORKDIR /app
 COPY --from=builder /app/build build/
 COPY --from=builder /app/node_modules node_modules/
 COPY package.json .
-COPY server.js app-server.js canonical-redirect.js ./
+COPY server.js app-server.js ./
 
 EXPOSE 3000
 ENV NODE_ENV=production

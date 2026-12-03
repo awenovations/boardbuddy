@@ -1,9 +1,8 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import express from 'express';
+import express, { type Request, type Response } from 'express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { configureApp } from '../../../app-server.js';
-import { canonicalRedirectLocation } from '../../../canonical-redirect.js';
+import { canonicalRedirectLocation, configureApp } from '../../../app-server.js';
 
 describe('canonicalRedirectLocation', () => {
 	it('sends http and www hosts to the https apex without a port', () => {
@@ -78,7 +77,7 @@ describe('HTTP to HTTPS redirect', () => {
 
 	beforeAll(async () => {
 		const app = express();
-		configureApp(app, (_req, res) => {
+		configureApp(app, (_req: Request, res: Response) => {
 			res.setHeader('Content-Type', 'text/html; charset=utf-8');
 			res.end(`<html><body>${'board'.repeat(400)}</body></html>`);
 		});

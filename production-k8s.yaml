@@ -15,12 +15,12 @@ spec:
       containers:
         - name: $APP_NAME
           envFrom:
-            - secretRef:
-                name: board-buddy-env
+          - secretRef:
+              name: board-buddy-env
           image: $IMAGE_NAME
           imagePullPolicy: Always
           ports:
-            - containerPort: 3000
+          - containerPort: 3000
 ---
 apiVersion: v1
 kind: Service
@@ -41,11 +41,8 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: 'nginx'
     cert-manager.io/cluster-issuer: 'letsencrypt-production'
-    # from-to-www-redirect emits 308 to http://boardbuddy.cloud:80 and https://boardbuddy.cloud:443.
-    # ssl-redirect is off so those 308s do not run first. The Node server (and this snippet, when
-    # allow-snippet-annotations is true) answers with 301 to https://boardbuddy.cloud$request_uri.
-    # Apply this ingress with the image that contains the Express redirect, not before it.
-    nginx.ingress.kubernetes.io/ssl-redirect: 'false'
+    # 301 to the https apex. Deploy with the image that contains the Express redirect.
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
     nginx.ingress.kubernetes.io/server-snippet: |
       if ($host = "www.boardbuddy.cloud") {
         return 301 https://boardbuddy.cloud$request_uri;
@@ -59,7 +56,7 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-busy-buffers-size: 16k
 spec:
   rules:
-    - host: 'boardbuddy.cloud'
+    - host: "boardbuddy.cloud"
       http:
         paths:
           - path: /
@@ -69,7 +66,7 @@ spec:
                 name: $APP_NAME-service
                 port:
                   number: 3000
-    - host: 'www.boardbuddy.cloud'
+    - host: "www.boardbuddy.cloud"
       http:
         paths:
           - path: /

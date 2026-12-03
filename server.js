@@ -21,22 +21,24 @@ const logger = winston.createLogger({
 	exitOnError: false
 });
 
-const app = configureApp(express(), handler, {
-	logRequest(req, res, next) {
-		const start = Date.now();
+const app = express();
 
-		res.on('finish', () => {
-			const duration = Date.now() - start;
-			logger.info(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`, {
-				ip: req.ip,
-				query: req.query,
-				body: req.body
-			});
+app.use((req, res, next) => {
+	const start = Date.now();
+
+	res.on('finish', () => {
+		const duration = Date.now() - start;
+		logger.info(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`, {
+			ip: req.ip,
+			query: req.query,
+			body: req.body
 		});
+	});
 
-		next();
-	}
+	next();
 });
+
+configureApp(app, handler);
 
 process.on('unhandledRejection', (reason) => {
 	logger.error('Unhandled Rejection', { reason });

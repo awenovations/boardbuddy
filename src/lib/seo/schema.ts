@@ -2,10 +2,7 @@ import { SITE_ORIGIN } from './site';
 
 const OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
-/**
- * Public product facts already shipped in the app, pricing page, and MCP docs.
- * Do not add aggregateRating or review until real, verifiable reviews exist.
- */
+// No aggregateRating or review until real reviews exist.
 export const softwareApplicationLd: Record<string, unknown> = {
 	'@context': 'https://schema.org',
 	'@type': 'SoftwareApplication',
