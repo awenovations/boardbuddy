@@ -264,6 +264,37 @@ describe('processStripeWebhook', () => {
 		expect(users.rows[0].role).toBe('trial');
 	});
 
+	it('tells the caller once when a payment first grants lifetime', async () => {
+		const users = memoryUsers([{ _id: 'user-a', role: 'trial' }]);
+		const onLifetimeGranted = vi.fn();
+		const signed = signedEvent({
+			id: 'evt_grant',
+			object: 'event',
+			type: 'payment_intent.succeeded',
+			data: { object: succeededIntent() }
+		});
+		await processStripeWebhook({
+			...signed,
+			secret: SECRET,
+			stripe,
+			users,
+			loadPrice: async () => PRICE,
+			log: silent,
+			onLifetimeGranted
+		});
+		await processStripeWebhook({
+			...signed,
+			secret: SECRET,
+			stripe,
+			users,
+			loadPrice: async () => PRICE,
+			log: silent,
+			onLifetimeGranted
+		});
+		expect(onLifetimeGranted).toHaveBeenCalledTimes(1);
+		expect(onLifetimeGranted).toHaveBeenCalledWith('user-a');
+	});
+
 	it('grants lifetime only to the metadata user', async () => {
 		const users = memoryUsers([
 			{ _id: 'user-a', role: 'trial' },

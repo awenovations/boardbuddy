@@ -1,6 +1,7 @@
 import { decodeIdToken } from 'arctic';
 import { google, lucia } from '$lib/server/auth';
 import mongoDbClient from '$lib/db/mongo';
+import { sendLifecycleEmail } from '$lib/server/lifecycle/send';
 
 import type { RequestEvent } from '@sveltejs/kit';
 import type { OAuth2Tokens } from 'arctic';
@@ -40,7 +41,9 @@ export async function GET(event: RequestEvent): Promise<Response> {
 	const claims = decodeIdToken(tokens.idToken());
 	const googleUserId = claims.sub;
 
-	const existingUser = await (await mongoDbClient)
+	const existingUser = await (
+		await mongoDbClient
+	)
 		.db()
 		.collection('users')
 		.findOne({ email: claims.email });
@@ -63,8 +66,13 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			email: claims.email,
 			name: claims.name,
 			authProvider: 'google',
+			emailVerified: true,
 			createdDate: now,
 			lastUpdateDate: now
+		});
+
+		void sendLifecycleEmail(String(googleUserId), 'trial_welcome_d0').catch((error) => {
+			console.error('trial_welcome_d0 failed', error);
 		});
 	}
 

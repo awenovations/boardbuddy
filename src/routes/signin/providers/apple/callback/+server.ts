@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { lucia } from '$lib/server/auth';
 import mongoDbClient from '$lib/db/mongo';
 import { env } from '$env/dynamic/private';
+import { sendLifecycleEmail } from '$lib/server/lifecycle/send';
 import type { RequestEvent } from './$types';
 import { generateAppleClientSecret } from '$lib/server/apple';
 import { decodeProtectedHeader, importJWK, jwtVerify } from 'jose';
@@ -80,9 +81,9 @@ export async function POST({ request, cookies }: RequestEvent) {
 		return new Response('Missing user ID in ID token', { status: 400 });
 	}
 
-  for (const [key, value] of formData.entries()) {
-    console.log(key, value);
-  }
+	for (const [key, value] of formData.entries()) {
+		console.log(key, value);
+	}
 
 	const { name: nameObject, email } = formData.get('user')
 		? JSON.parse(formData?.get('user').toString())
@@ -100,7 +101,7 @@ export async function POST({ request, cookies }: RequestEvent) {
 	} else if (!existingUser) {
 		const client = (await mongoDbClient).db();
 
-    const name = `appleUser-${uuidv4()}`;
+		const name = `appleUser-${uuidv4()}`;
 
 		const now = Date.now();
 
@@ -109,8 +110,13 @@ export async function POST({ request, cookies }: RequestEvent) {
 			email,
 			name,
 			authProvider: 'apple',
+			emailVerified: true,
 			createdDate: now,
 			lastUpdateDate: now
+		});
+
+		void sendLifecycleEmail(appleUserId, 'trial_welcome_d0').catch((error) => {
+			console.error('trial_welcome_d0 failed', error);
 		});
 	}
 

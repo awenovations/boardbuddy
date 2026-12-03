@@ -43,6 +43,17 @@ describe('csrf allowlist', () => {
 		expect(result.status).toBe(403);
 	});
 
+	it('lets the one-click unsubscribe post through without an Origin header', async () => {
+		const result = await submit(
+			'/email/unsubscribe?token=abc',
+			'application/x-www-form-urlencoded',
+			null,
+			['/email/unsubscribe']
+		);
+		expect(result.resolved).toBe(true);
+		expect(result.status).toBe(200);
+	});
+
 	it('does not treat a JSON post as a form submission', async () => {
 		const result = await submit('/api/tasks', 'application/json', 'https://evil.example', []);
 		expect(result.resolved).toBe(true);
