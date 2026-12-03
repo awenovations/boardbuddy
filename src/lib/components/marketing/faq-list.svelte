@@ -49,7 +49,7 @@
 	}
 
 	a {
-		color: var(--aura-link-color);
+		color: var(--aura-informational-50);
 		margin-left: 0.35rem;
 	}
 </style>

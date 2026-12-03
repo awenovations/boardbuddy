@@ -108,7 +108,7 @@
 			<span class="new-key-label">Copy your key — it won't be shown again</span>
 			<div class="new-key-row">
 				<code class="key-value">{newlyCreatedKey}</code>
-				<Button size="small" kind="outlined" onclick={copyKey}>
+				<Button size="small" class="bb-code-copy" onclick={copyKey}>
 					{copied ? 'Copied!' : 'Copy'}
 				</Button>
 			</div>
@@ -188,6 +188,12 @@
 </div>
 
 <style lang="scss">
+	:global(button.bb-code-copy) {
+		background: var(--aura-light-secondary-50);
+		color: var(--aura-white-smoke);
+		--text-color: var(--aura-white-smoke);
+	}
+
 	.api-keys {
 		display: flex;
 		flex-direction: column;

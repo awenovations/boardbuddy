@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import PublicNav from '$lib/components/marketing/public-nav.svelte';
 
 	const user = $derived(page.data.user);
 
@@ -47,24 +48,7 @@
 </script>
 
 <div class="wrapper">
-	<nav class="navbar">
-		<div class="nav-content">
-			<a href="/" class="nav-logo">BoardBuddy</a>
-			<div class="nav-links">
-				{#if user}
-					<a href="/app" class="nav-link">Go to Board</a>
-					<form method="POST" action="/signout" class="nav-signout-form">
-						<button type="submit" class="nav-link">Sign out</button>
-					</form>
-				{:else}
-					<a href="/pricing" class="nav-link">Pricing</a>
-					<span class="nav-link nav-link-current">Docs</span>
-					<a href="/signin" class="nav-link">Login</a>
-					<a href="/signup" class="nav-signup">Sign Up</a>
-				{/if}
-			</div>
-		</div>
-	</nav>
+	<PublicNav current="docs" {user} />
 
 	<main class="docs-main">
 		<div class="docs-hero">
@@ -180,80 +164,7 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--aura-background);
-	}
-
-	/* ========== Navbar ========== */
-	.navbar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--aura-container-border-color);
-	}
-
-	.nav-content {
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.nav-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		text-decoration: none;
-	}
-
-	.nav-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.nav-signout-form {
-		display: inline;
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-regular);
-		text-decoration: none;
-		background: none;
-		border: none;
-		cursor: pointer;
-		transition: color 0.2s;
-
-		&:hover {
-			color: var(--aura-secondary-40);
-		}
-
-		&.nav-link-current {
-			color: var(--aura-secondary-40);
-			font: var(--aura-default-semibold);
-			cursor: default;
-		}
-	}
-
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		text-decoration: none;
-		transition: background-color 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
+		overflow-x: clip;
 	}
 
 	/* ========== Main ========== */
@@ -263,6 +174,7 @@
 		max-width: 52rem;
 		margin: 0 auto;
 		width: 100%;
+		min-width: 0;
 		box-sizing: border-box;
 	}
 
@@ -272,7 +184,7 @@
 
 	.hero-title {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin-bottom: 0.75rem;
 	}
 
@@ -298,7 +210,7 @@
 
 	.section-title {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 	}
 
 	.section-body {
@@ -335,7 +247,10 @@
 
 	:global(.code-block) {
 		width: 100%;
+		max-width: 100%;
+		min-width: 0;
 		box-sizing: border-box;
+		overflow-x: auto;
 	}
 
 	:global(.code-block) pre {
@@ -343,6 +258,7 @@
 		font-size: 0.875rem;
 		line-height: 1.6;
 		padding: 1.25rem 1.5rem;
+		min-width: 0;
 		overflow-x: auto;
 		color: var(--aura-font-color);
 		margin: 0;
@@ -362,7 +278,9 @@
 	.tool-row {
 		display: flex;
 		align-items: baseline;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		min-width: 0;
+		gap: 0.4rem 1.5rem;
 		padding: 0.875rem 1.25rem;
 		border-bottom: 1px solid var(--aura-container-border-color);
 
@@ -378,9 +296,9 @@
 	.tool-name {
 		font-family: monospace;
 		font-size: 0.875rem;
-		color: var(--aura-secondary-40);
-		min-width: 14rem;
-		flex-shrink: 0;
+		color: var(--aura-secondary-60);
+		min-width: 0;
+		flex-shrink: 1;
 	}
 
 	.tool-desc {
@@ -402,7 +320,9 @@
 	.platform-row {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		min-width: 0;
+		gap: 0.4rem 1.5rem;
 		padding: 0.75rem 1.25rem;
 		border-bottom: 1px solid var(--aura-container-border-color);
 

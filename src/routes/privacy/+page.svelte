@@ -5,11 +5,28 @@
 <PublicShell
 	title="BoardBuddy Privacy Policy"
 	description="How BoardBuddy collects, uses, and shares information for the hosted kanban board at boardbuddy.cloud."
+	current="privacy"
 >
 	<article class="legal">
 		<h1>BoardBuddy Privacy Policy</h1>
-		<p class="meta"><strong>Effective date:</strong> December 3, 2026</p>
-		<p class="meta"><strong>Last updated:</strong> December 3, 2026</p>
+		<p class="meta">
+			<strong>Effective date:</strong> December 3, 2026
+			<span aria-hidden="true">·</span>
+			<strong>Last updated:</strong> December 3, 2026
+		</p>
+		<nav class="toc" aria-label="On this page">
+			<a href="#collect">1. Information we collect</a>
+			<a href="#use">2. How we use information</a>
+			<a href="#ai">3. AI assistants</a>
+			<a href="#sharing">4. Who we share with</a>
+			<a href="#transfers">5. International transfers</a>
+			<a href="#retention">6. Retention</a>
+			<a href="#rights">6a. Your choices</a>
+			<a href="#security">7. Security</a>
+			<a href="#children">8. Children</a>
+			<a href="#changes">9. Changes</a>
+			<a href="#contact">10. Contact</a>
+		</nav>
 		<p>
 			BoardBuddy ("BoardBuddy", "we", "us") is operated by Benjamin Knox. This policy explains what
 			information BoardBuddy collects through <a href="https://boardbuddy.cloud"
@@ -21,7 +38,7 @@
 			Questions or requests: <a href="mailto:ben@knoxes.email">ben@knoxes.email</a>.
 		</p>
 
-		<h2>1. Information we collect</h2>
+		<h2 id="collect">1. Information we collect</h2>
 		<p>
 			<strong>Account information.</strong> When you sign up we collect your name and email address.
 			If you sign up with email and password, your password is handled by our authentication system (Keycloak)
@@ -65,7 +82,7 @@
 			information from your browser to tell humans from bots.
 		</p>
 
-		<h2>2. How we use information</h2>
+		<h2 id="use">2. How we use information</h2>
 		<ul>
 			<li>
 				To provide the Service: authenticate you, store and display your cards, and run the MCP
@@ -82,7 +99,7 @@
 			models.
 		</p>
 
-		<h2>3. AI assistants and the MCP server</h2>
+		<h2 id="ai">3. AI assistants and the MCP server</h2>
 		<p>
 			BoardBuddy's MCP server lets AI tools you choose (for example Claude Code or Claude Desktop)
 			read and change your cards using an API key you generate. When you connect an AI tool, the
@@ -91,7 +108,7 @@
 			key can access your cards, so keep it secret and revoke it in Settings if it is exposed.
 		</p>
 
-		<h2>4. Who we share information with</h2>
+		<h2 id="sharing">4. Who we share information with</h2>
 		<p>
 			We share information only with service providers that help us run BoardBuddy, and only as
 			needed:
@@ -118,13 +135,13 @@
 			with the Service under this policy.
 		</p>
 
-		<h2>5. International transfers</h2>
+		<h2 id="transfers">5. International transfers</h2>
 		<p>
 			Our providers may process data in the United States and other countries. This policy does not
 			name a cross-border transfer mechanism.
 		</p>
 
-		<h2>6. Retention and deletion</h2>
+		<h2 id="retention">6. Retention and deletion</h2>
 		<ul>
 			<li>Your account and content are kept while your account is active.</li>
 			<li>
@@ -145,7 +162,7 @@
 			</li>
 		</ul>
 
-		<h2>6a. Your choices and rights</h2>
+		<h2 id="rights">6a. Your choices and rights</h2>
 		<p>
 			You can update your name and password in Settings, delete your account in Settings, and revoke
 			MCP API keys at any time. Depending on where you live (for example the EU/UK, or California),
@@ -156,7 +173,7 @@
 			BoardBuddy does not currently offer a download-export of your boards.
 		</p>
 
-		<h2>7. Security</h2>
+		<h2 id="security">7. Security</h2>
 		<p>
 			We use HTTPS, require email confirmation before use, protect signup with bot checks, let you
 			revoke API keys, and rely on Stripe so card details never reach our servers. No online service
@@ -164,16 +181,16 @@
 			account or API key has been compromised, email ben@knoxes.email.
 		</p>
 
-		<h2>8. Children</h2>
+		<h2 id="children">8. Children</h2>
 		<p>
 			BoardBuddy is not directed to children, and we do not knowingly collect their information.
 			Contact us if you believe a child has given us data and we will delete it.
 		</p>
 
-		<h2>9. Changes</h2>
+		<h2 id="changes">9. Changes</h2>
 		<p>We may update this policy. We will post the new version here and update the date above.</p>
 
-		<h2>10. Contact</h2>
+		<h2 id="contact">10. Contact</h2>
 		<p>
 			Benjamin Knox · <a href="mailto:ben@knoxes.email">ben@knoxes.email</a> ·
 			<a href="https://knox.pro">https://knox.pro</a>
@@ -190,12 +207,13 @@
 
 		h1 {
 			font: var(--aura-display2);
-			color: var(--aura-secondary-40);
+			color: var(--aura-secondary-60);
 			margin: 0 0 1rem;
 		}
 
 		h2 {
 			font: var(--aura-h3);
+			color: var(--aura-secondary-60);
 			margin: 2rem 0 0.75rem;
 			font-size: 1.25rem;
 		}
@@ -203,6 +221,16 @@
 		p,
 		li {
 			color: var(--aura-font-color);
+			font-weight: 400;
+		}
+
+		.toc {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.35rem 0.85rem;
+			margin: 1rem 0 1.5rem;
+			font-size: 0.9rem;
+			font-weight: 400;
 		}
 
 		.meta {
@@ -211,7 +239,7 @@
 		}
 
 		a {
-			color: var(--aura-link-color);
+			color: var(--aura-informational-50);
 		}
 
 		ul {

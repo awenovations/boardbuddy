@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
 	import Container from '@awenovations/aura/container.svelte';
-	import Button from '@awenovations/aura/button.svelte';
 	import Icon from '@awenovations/aura/icon.svelte';
 	import FaqList from '$lib/components/marketing/faq-list.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import PublicNav from '$lib/components/marketing/public-nav.svelte';
 	import PriceComparison from '$lib/components/marketing/price-comparison.svelte';
 	import DataPortability from '$lib/components/marketing/data-portability.svelte';
 	import { PRICING_FEATURES, REFUND_FAQ, SHARED_FAQS, TRIAL_CTA } from '$lib/marketing/copy';
@@ -38,28 +37,11 @@
 </svelte:head>
 
 <div class="wrapper">
-	<nav class="navbar">
-		<div class="nav-content">
-			<a href="/" class="nav-logo">BoardBuddy</a>
-			<div class="nav-links">
-				{#if user}
-					<a href="/app" class="nav-link">Go to Board</a>
-					<form method="POST" action="/signout" class="nav-signout-form">
-						<button type="submit" class="nav-link">Sign out</button>
-					</form>
-				{:else}
-					<span class="nav-link nav-link-current">Pricing</span>
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/signin" class="nav-link">Login</a>
-					<a href="/signup" class="nav-signup">Sign Up</a>
-				{/if}
-			</div>
-		</div>
-	</nav>
+	<PublicNav current="pricing" {user} />
 
 	<main class="pricing-main">
 		<div class="pricing-hero">
-			<h1 class="hero-title">BoardBuddy</h1>
+			<h1 class="hero-title">$30 once. Keep it for life.</h1>
 			<p class="hero-subtitle">
 				Start free for 3 days, no card required. Keep it forever for $30, once.
 			</p>
@@ -82,9 +64,7 @@
 							</li>
 						{/each}
 					</ul>
-					<Button variant="tertiary" fullWidth class="plan-cta" onclick={() => goto(ctaHref)}>
-						{ctaLabel}
-					</Button>
+					<a href={ctaHref} class="bb-cta plan-cta">{ctaLabel}</a>
 					<p class="trial-note">{trialNote}</p>
 				</div>
 			</Container>
@@ -114,75 +94,6 @@
 		background: var(--aura-background);
 	}
 
-	.navbar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--aura-container-border-color);
-	}
-
-	.nav-content {
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		flex-wrap: wrap;
-	}
-
-	.nav-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		text-decoration: none;
-	}
-
-	.nav-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-
-	.nav-signout-form {
-		display: inline;
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-regular);
-		text-decoration: none;
-		background: none;
-		border: none;
-		cursor: pointer;
-
-		&:hover {
-			color: var(--aura-secondary-40);
-		}
-
-		&.nav-link-current {
-			color: var(--aura-secondary-40);
-			font: var(--aura-default-semibold);
-			cursor: default;
-		}
-	}
-
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		text-decoration: none;
-	}
-
 	.pricing-main {
 		flex: 1;
 		padding: 8rem 1.5rem 3rem;
@@ -198,7 +109,7 @@
 
 	.hero-title {
 		font: var(--aura-display1);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin: 0 0 0.75rem;
 	}
 
@@ -230,7 +141,7 @@
 	}
 
 	.plan-badge {
-		background: var(--aura-secondary-40);
+		background: var(--aura-light-secondary-60);
 		color: white;
 		border-radius: 999px;
 		padding: 0.25rem 0.75rem;
@@ -283,17 +194,8 @@
 		}
 	}
 
-	:global(button.aura-button.plan-cta) {
+	.plan-cta {
 		width: 100%;
-		max-width: 100%;
-		height: auto;
-		white-space: normal;
-	}
-
-	:global(button.aura-button.plan-cta .content) {
-		white-space: normal;
-		text-align: center;
-		line-height: 1.3;
 	}
 
 	.trial-note {
@@ -319,7 +221,7 @@
 		h2 {
 			text-align: center;
 			font: var(--aura-display2);
-			color: var(--aura-secondary-40);
+			color: var(--aura-secondary-60);
 			margin-bottom: 1.5rem;
 		}
 	}

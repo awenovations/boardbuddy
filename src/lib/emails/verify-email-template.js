@@ -1,8 +1,10 @@
 export const verifyEmailTemplate = `<!doctype html>
-<html lang="und" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
 <head>
-  <title></title>
+  <title>Confirm your BoardBuddy email</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <!--[if !mso]><!-->
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <!--<![endif]-->
@@ -39,6 +41,14 @@ export const verifyEmailTemplate = `<!doctype html>
     p {
       display: block;
       margin: 13px 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .bb-email-btn,
+      .bb-email-btn a {
+        background: #8aa3d1 !important;
+        color: #1f1f1f !important;
+      }
     }
 
   </style>
@@ -93,7 +103,7 @@ export const verifyEmailTemplate = `<!doctype html>
 </head>
 
 <body style="word-spacing:normal;background-color:#f5f5f5;">
-  <div style="background-color:#f5f5f5;" lang="und" dir="auto">
+  <div style="background-color:#f5f5f5;" lang="en" dir="auto">
     <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
       <tbody>
         <tr>
@@ -119,7 +129,7 @@ export const verifyEmailTemplate = `<!doctype html>
                                     </tr>
                                     <tr>
                                       <td align="center" style="font-size:0px;padding:0;word-break:break-word;">
-                                        <div style="font-family:Roboto, Arial;font-size:14px;font-weight:200;line-height:1;text-align:center;color:#5E78A8;">
+                                        <div style="font-family:Roboto, Arial;font-size:14px;font-weight:400;line-height:1;text-align:center;color:#244789;">
                                           <p>A simple kanban board with draw.io diagrams. $30 once.</p>
                                         </div>
                                       </td>
@@ -180,8 +190,8 @@ export const verifyEmailTemplate = `<!doctype html>
                                         <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;width:256px;line-height:100%;">
                                           <tbody>
                                             <tr>
-                                              <td align="center" bgcolor="#474a50" role="presentation" style="border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25px;background:#474a50;" valign="middle">
-                                                <a href="{{verify_url}}" style="display:inline-block;width:206px;background:#474a50;color:white;font-family:Roboto, Arial;font-size:18px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target="_blank"> Confirm email </a>
+                                              <td class="bb-email-btn" align="center" bgcolor="#244789" role="presentation" style="border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25px;background:#244789;" valign="middle">
+                                                <a href="{{verify_url}}" style="display:inline-block;width:206px;background:#244789;color:#f5f5f5;font-family:Roboto, Arial;font-size:18px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target="_blank"> Confirm email </a>
                                               </td>
                                             </tr>
                                           </tbody>

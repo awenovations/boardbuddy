@@ -4,8 +4,6 @@
 	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
 	import TextField from '@awenovations/aura/text-field.svelte';
-	import Button from '@awenovations/aura/button.svelte';
-	import Link from '@awenovations/aura/link.svelte';
 
 	let { data } = $props();
 
@@ -117,25 +115,28 @@
 				</div>
 			{/if}
 
-			<Button type="submit" {loading} fullWidth variant="tertiary"
-				>Pay $30 — unlock lifetime access</Button
-			>
+			<button class="bb-cta" type="submit" disabled={loading}>
+				{loading ? 'Processing…' : 'Pay $30 — unlock lifetime access'}
+			</button>
 		</form>
 
 		<p class="terms">
 			By paying you agree to the BoardBuddy
-			<a href="/terms">Terms</a>
+			<a class="bb-link" href="/terms">Terms</a>
 			and
-			<a href="/privacy">Privacy Policy</a>
+			<a class="bb-link" href="/privacy">Privacy Policy</a>
 			and Stripe's
-			<a href="https://stripe.com/legal/consumer" target="_blank" rel="noopener noreferrer"
-				>Link Terms</a
+			<a
+				class="bb-link"
+				href="https://stripe.com/legal/consumer"
+				target="_blank"
+				rel="noopener noreferrer">Link Terms</a
 			>. One-time charge. No subscription.
-			<a href="/terms#refunds">Refund policy</a>.
+			<a class="bb-link" href="/terms#refunds">Refund policy</a>.
 		</p>
 		<p class="trust">Payments processed by Stripe. BoardBuddy never sees your card number.</p>
 
-		<Link href="/paywall">&larr; Back</Link>
+		<a class="bb-link" href="/paywall">&larr; Back</a>
 	</div>
 </Container>
 
@@ -146,20 +147,16 @@
 		z-index: 20;
 	}
 
-	:global(.wrapper) {
-		height: fit-content !important;
-		min-height: 100%;
-	}
-
-	:global(.paywall-layout) {
-		transform: none !important;
-	}
-
 	.checkout-heading {
 		margin: 0;
 		font: var(--aura-h3);
+		color: var(--aura-secondary-60);
 		line-height: 1.35;
 		text-align: center;
+	}
+
+	.bb-cta {
+		width: 100%;
 	}
 
 	.hint,
@@ -222,32 +219,11 @@
 		}
 	}
 
-	:global(button.aura-button) {
-		height: auto;
-		white-space: normal;
-	}
-
-	:global(button.aura-button .content) {
-		white-space: normal;
-		text-align: center;
-		line-height: 1.3;
-	}
-
 	.terms {
 		font: var(--aura-default-regular);
 		font-size: 0.75rem;
 		text-align: center;
 		line-height: 1.45;
 		color: var(--aura-font-color);
-		opacity: 0.85;
-
-		a {
-			color: var(--aura-link-color);
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
 	}
 </style>

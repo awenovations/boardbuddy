@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Icon from '@awenovations/aura/icon.svelte';
-	import Link from '@awenovations/aura/link.svelte';
 	import Container from '@awenovations/aura/container.svelte';
 </script>
 
@@ -16,15 +15,15 @@
 	<div class="content-wrapper">
 		<Icon name="checkmark" size="large" />
 
-		<h3>You're in. BoardBuddy is yours for life.</h3>
+		<h1>You're in. BoardBuddy is yours for life.</h1>
 
 		<p>
 			Payment received. Your boards, diagrams and MCP API keys are unlocked, and there's nothing to
 			renew. Receipt is on its way to your email.
 		</p>
 
-		<Link href="/app">&rarr; Go to your boards</Link>
-		<Link href="/docs">&rarr; Connect your AI agent</Link>
+		<a class="bb-cta" href="/app">Go to your boards</a>
+		<a class="bb-link optional" href="/docs">Connect your AI agent (optional)</a>
 	</div>
 </Container>
 
@@ -45,10 +44,19 @@
 		gap: 1.25rem;
 		text-align: center;
 
-		h3,
+		h1,
 		p {
 			margin: 0;
 			line-height: 1.45;
+		}
+
+		h1 {
+			font: var(--aura-h3);
+			color: var(--aura-secondary-60);
+		}
+
+		.optional {
+			font-size: 0.9rem;
 		}
 
 		& :global(.aura-icon .icon) {

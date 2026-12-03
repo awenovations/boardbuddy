@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import Icon from '@awenovations/aura/icon.svelte';
-	import Button from '@awenovations/aura/button.svelte';
 	import Container from '@awenovations/aura/container.svelte';
 	import { PAYWALL_FEATURES } from '$lib/marketing/copy';
 </script>
@@ -30,21 +28,16 @@
 			{/each}
 		</ul>
 
-		<Button
-			class="continue-button"
-			fullWidth
-			variant="tertiary"
-			onclick={() => goto('/paywall/pay')}>Unlock lifetime access — $30</Button
-		>
+		<a class="bb-cta" href="/paywall/pay">Unlock lifetime access — $30</a>
 		<p class="checkout-note">Secure checkout by Stripe.</p>
 		<p class="legal-links">
-			<a href="/terms#refunds">Refund policy</a>
+			<a class="bb-link" href="/terms#refunds">Refund policy</a>
 			·
-			<a href="/terms">Terms</a>
+			<a class="bb-link" href="/terms">Terms</a>
 			·
-			<a href="/privacy">Privacy</a>
+			<a class="bb-link" href="/privacy">Privacy</a>
 		</p>
-		<a href="/" class="back-link">&larr; Back to website</a>
+		<a href="/" class="bb-link">&larr; Back to website</a>
 	</div>
 </Container>
 
@@ -57,27 +50,8 @@
 		max-width: calc(100vw - 2rem);
 	}
 
-	:global(button.aura-button.continue-button) {
-		min-width: 0;
-		width: min(100%, 24rem);
-		height: auto;
-		white-space: normal;
-	}
-
-	:global(button.aura-button.continue-button .content) {
-		white-space: normal;
-		text-align: center;
-		line-height: 1.3;
-	}
-
-	.back-link,
-	.legal-links a {
-		color: var(--aura-link-color);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
+	.paywall-header {
+		color: var(--aura-secondary-60);
 	}
 
 	.paywall-wrapper {

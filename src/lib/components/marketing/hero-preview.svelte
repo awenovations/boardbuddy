@@ -22,7 +22,9 @@
 
 	let index = $state(0);
 	let paused = $state(false);
+	let playing = $state(true);
 	let reduceMotion = $state(false);
+	let announced = $state(false);
 
 	$effect(() => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,7 +39,7 @@
 	});
 
 	$effect(() => {
-		if (paused || reduceMotion) return;
+		if (paused || reduceMotion || !playing) return;
 
 		const id = setInterval(() => {
 			index = (index + 1) % slides.length;
@@ -60,8 +62,14 @@
 
 	const select = (next: number) => {
 		index = (next + slides.length) % slides.length;
+		announced = true;
 		paused = true;
 		queueMicrotask(() => document.getElementById(`preview-tab-${index}`)?.focus());
+	};
+
+	const togglePlay = () => {
+		playing = !playing;
+		announced = true;
 	};
 
 	const onTabKey = (event: KeyboardEvent, current: number) => {
@@ -109,6 +117,8 @@
 							<source media="(prefers-color-scheme: dark)" srcset={boardDark} />
 							<img
 								src={boardLight}
+								width="1028"
+								height="748"
 								alt="BoardBuddy kanban board with Backlog, To Do, In Progress, and Done"
 							/>
 						</picture>
@@ -200,8 +210,15 @@
 		<button type="button" class="step" aria-label="Next preview" onclick={() => select(index + 1)}>
 			<span aria-hidden="true">›</span>
 		</button>
+		<button type="button" class="play" aria-pressed={!playing} onclick={togglePlay}>
+			{playing ? 'Pause' : 'Play'}
+		</button>
 	</div>
-	<figcaption aria-live="polite">{slides[index].caption}</figcaption>
+	<figcaption
+		aria-live={playing && !paused && !reduceMotion ? 'off' : announced ? 'polite' : 'off'}
+	>
+		{slides[index].caption}
+	</figcaption>
 </figure>
 
 <style lang="scss">
@@ -467,24 +484,37 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		flex-wrap: wrap;
 		gap: 0.45rem;
 		margin-top: 0.65rem;
 	}
 
 	.step,
-	.tab {
+	.tab,
+	.play {
 		border: 1px solid var(--hero-line);
 		background: var(--hero-panel);
 		color: var(--hero-ink);
 		cursor: pointer;
 	}
 
-	.step {
-		width: 2rem;
-		height: 2rem;
+	.step,
+	.play {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
 		border-radius: 999px;
-		font-size: 1.25rem;
+	}
+
+	.step {
+		width: 2.75rem;
+		height: 2.75rem;
+		font-size: 1.35rem;
 		line-height: 1;
+	}
+
+	.play {
+		padding: 0 0.9rem;
+		font: var(--aura-default-semibold);
 	}
 
 	.tabs {
@@ -493,22 +523,25 @@
 	}
 
 	.tab {
-		padding: 0.35rem 0.65rem;
+		min-height: 2.75rem;
+		padding: 0.45rem 0.85rem;
 		border-radius: 999px;
 		font: var(--aura-default-semibold);
-		font-size: 0.75rem;
+		font-size: 0.8rem;
 	}
 
 	.tab[aria-selected='true'] {
-		background: var(--hero-blue);
-		border-color: var(--hero-blue);
-		color: #fff;
+		background: var(--aura-light-secondary-60);
+		border-color: var(--aura-light-secondary-60);
+		color: var(--aura-white-smoke);
 	}
 
 	.step:hover,
 	.tab:hover,
+	.play:hover,
 	.step:focus-visible,
-	.tab:focus-visible {
+	.tab:focus-visible,
+	.play:focus-visible {
 		border-color: var(--hero-blue);
 		outline: 2px solid var(--hero-blue);
 		outline-offset: 2px;

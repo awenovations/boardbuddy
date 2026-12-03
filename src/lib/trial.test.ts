@@ -54,7 +54,7 @@ describe('trial copy', () => {
 	it('uses the empty-board day 2 line when there are no cards', () => {
 		const trial = trialSnapshot(created, created + 86_400_000, empty);
 		expect(trialBannerMessage(trial).text).toBe(
-			"Day 2 of 3. Try asking your AI agent to create a project card for what you're working on. Setup takes about a minute."
+			'Day 2 of 3. Create a card, move it across the board, and add a draw.io diagram. Keep it for $30, once.'
 		);
 	});
 

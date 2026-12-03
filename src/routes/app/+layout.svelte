@@ -11,11 +11,12 @@
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
 	import ApiKeys from '$lib/components/settings/api-keys/api-keys.svelte';
-	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 	import TrialBanner from '$lib/components/trial-banner/trial-banner.svelte';
 	import { tick } from 'svelte';
 
 	let { data, children } = $props();
+
+	const year = new Date().getFullYear();
 
 	let settingsOpen = $state(false);
 
@@ -100,7 +101,13 @@
 {/if}
 
 <footer>
-	<PublicFooter />
+	<p class="app-footer">
+		<span>&copy; {year} BoardBuddy</span>
+		<span aria-hidden="true">·</span>
+		<a href="/docs">Docs</a>
+		<span aria-hidden="true">·</span>
+		<a href="mailto:ben@knoxes.email">Support</a>
+	</p>
 </footer>
 
 <style lang="scss">
@@ -216,8 +223,16 @@
 		border-top: 1px solid var(--aura-container-border-color);
 		box-sizing: border-box;
 
-		& :global(a.aura-link:active) {
-			font-size: 8pt;
+		.app-footer {
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 0.4rem;
+			margin: 0;
+			white-space: nowrap;
+		}
+
+		a {
+			color: var(--aura-informational-50);
 		}
 	}
 </style>

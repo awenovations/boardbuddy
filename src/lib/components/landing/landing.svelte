@@ -10,7 +10,7 @@
 	import FaqList from '$lib/components/marketing/faq-list.svelte';
 	import HeroPreview from '$lib/components/marketing/hero-preview.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
-	import PriceComparison from '$lib/components/marketing/price-comparison.svelte';
+	import PublicNav from '$lib/components/marketing/public-nav.svelte';
 	import DataPortability from '$lib/components/marketing/data-portability.svelte';
 	import {
 		HOME_PRICE_FEATURES,
@@ -47,30 +47,6 @@
 			body: 'Start a 3-day trial with no card. If the board earns a spot in your day, $30 unlocks it for as long as BoardBuddy is offered. No subscription.'
 		}
 	];
-
-	const steps = [
-		{
-			title: 'Connect once.',
-			body: 'Settings → MCP API Keys → Generate. Paste one block into your MCP client.'
-		},
-		{
-			title: 'Ask in plain English.',
-			prompt:
-				"Look at my BoardBuddy board. What's in In Progress, and what should I pick up next from To Do?",
-			calls: 'list_columns → list_tasks (column: "In Progress", then "To Do").'
-		},
-		{
-			title: 'Let the agent plan the work.',
-			prompt:
-				'Create a project card "Auth refactor" in Backlog, then add 5 tasks under it for the steps we just discussed.',
-			calls: 'create_task (card_type: "project") → create_task ×5 with project_id.'
-		},
-		{
-			title: 'Keep the board honest as you ship.',
-			prompt: 'Move "Add refresh tokens" to Done and start "Rotate signing keys".',
-			calls: 'move_tasks / update_task.'
-		}
-	];
 </script>
 
 <svelte:head>
@@ -82,203 +58,164 @@
 </svelte:head>
 
 <div class="wrapper">
-	<nav class="navbar">
-		<div class="nav-content">
-			<a href="/" class="nav-logo">BoardBuddy</a>
-			<div class="nav-links">
-				{#if user}
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/app" class="nav-link">Go to Board</a>
-					<form method="POST" action="/signout" class="nav-signout-form">
-						<Button
-							type="submit"
-							kind="outlined"
-							variant="secondary"
-							size="small"
-							data-cy="sign-out"
-							class="sign-out">Sign out</Button
-						>
-					</form>
-					<Tooltip content="Account Settings" placement="bottom-end">
-						<Link onclick={toggleSettings}>
-							<Icon name="settings" size="large" />
-						</Link>
-					</Tooltip>
-				{:else}
-					<a href="/pricing" class="nav-link">Pricing</a>
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/signin" class="nav-link">Login</a>
-					<a href="/signup" class="nav-signup">Sign Up</a>
-				{/if}
-			</div>
-		</div>
-	</nav>
+	<a class="skip" href="#content">Skip to content</a>
+	<PublicNav current="home" {user}>
+		{#snippet settings()}
+			<Tooltip content="Account Settings" placement="bottom-end">
+				<Link onclick={toggleSettings}>
+					<Icon name="settings" size="large" />
+				</Link>
+			</Tooltip>
+		{/snippet}
+	</PublicNav>
 
-	<section class="hero">
-		<div class="hero-grid">
-			<div class="hero-copy">
-				<p class="eyebrow">$30 once · 3-day free trial · No card required</p>
-				<h1 class="hero-title">
-					<span>Simple kanban,</span>
-					<span>with <em>draw.io</em></span>
-					<span>diagrams built in.</span>
-				</h1>
-				<p class="hero-description">
-					Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy free
-					for 3 days.
-				</p>
-				<div class="hero-buttons">
-					<a href={primaryHref} class="hero-cta">{heroLabel}</a>
-					<a href="#pricing" class="hero-secondary">See pricing ($30 once)</a>
+	<main id="content">
+		<section class="hero">
+			<div class="hero-grid">
+				<div class="hero-copy">
+					<p class="eyebrow">$30 once · 3-day free trial · No card required</p>
+					<h1 class="hero-title">
+						<span>Simple kanban,</span>
+						<span>with <em>draw.io</em></span>
+						<span>diagrams built in.</span>
+					</h1>
+					<p class="hero-description">
+						Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy
+						free for 3 days.
+					</p>
+					<div class="hero-buttons">
+						<a href={primaryHref} class="bb-cta">{heroLabel}</a>
+						<a href="#pricing" class="hero-secondary">See pricing ($30 once)</a>
+					</div>
+					<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
 				</div>
-				<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
-			</div>
 
-			<HeroPreview />
-		</div>
-	</section>
-
-	<section class="features">
-		<div class="features-inner">
-			<div class="section-header">
-				<h2 class="section-title">Everything a solo dev needs. Nothing a committee wants.</h2>
+				<HeroPreview />
 			</div>
-			<div class="features-grid">
-				{#each pillars as pillar, index (pillar.title)}
-					<article class="feature-card">
-						<span class="pillar-index">{index + 1}</span>
-						<h3 class="feature-title">{pillar.title}</h3>
-						<p class="feature-description">{pillar.body}</p>
-					</article>
-				{/each}
-			</div>
-		</div>
-	</section>
+		</section>
 
-	<section class="pricing-block" id="pricing">
-		<div class="narrow">
-			<h2>One price. Pay once. Keep it.</h2>
-			<article class="price-card">
-				<h3>BoardBuddy Lifetime</h3>
-				<p class="price"><span>$30</span> one-time</p>
-				<ul>
-					{#each HOME_PRICE_FEATURES as feature (feature)}
-						<li>
-							<Icon name="checkmark" size="large" />
-							{feature}
-						</li>
+		<section class="features">
+			<div class="features-inner">
+				<div class="section-header">
+					<h2 class="section-title">Everything you need to ship. Nothing a committee wants.</h2>
+				</div>
+				<div class="features-grid">
+					{#each pillars as pillar, index (pillar.title)}
+						<article class="feature-card">
+							<span class="pillar-index">{index + 1}</span>
+							<h3 class="feature-title">{pillar.title}</h3>
+							<p class="feature-description">{pillar.body}</p>
+						</article>
 					{/each}
-				</ul>
-				<a href={primaryHref} class="cta-primary">{primaryLabel}</a>
-				<p class="under-cta">No credit card to start. Love it? $30 once. No subscription, ever.</p>
-			</article>
-		</div>
-	</section>
-
-	<PriceComparison />
-
-	<section class="workflow" id="mcp">
-		<div class="features-inner">
-			<div class="section-header">
-				<h2 class="section-title">Works with your AI coding assistants via MCP</h2>
-				<p class="section-subtitle">
-					BoardBuddy includes a built-in MCP server for Claude Code, Cursor, and Claude Desktop.
-					Generate an API key, add one config block, and your assistant can list, create, update,
-					move, and delete cards.
-				</p>
-			</div>
-			<ol class="steps">
-				{#each steps as step, index (step.title)}
-					<li>
-						<span class="pillar-index">{index + 1}</span>
-						<div>
-							<h3>{step.title}</h3>
-							{#if step.prompt}
-								<blockquote>{step.prompt}</blockquote>
-							{:else}
-								<p>{step.body}</p>
-							{/if}
-							{#if step.calls}
-								<p class="calls">Agent calls: {step.calls}</p>
-							{/if}
-						</div>
-					</li>
-				{/each}
-			</ol>
-			<p class="caption">Every change appears on your board in the browser.</p>
-			<p class="fine-print">
-				Eight tools ({MCP_TOOL_NAMES.join(', ')}), under 1,000 tokens of definitions ({MCP_TOOL_DEFINITION_CHARS.toLocaleString(
-					'en-US'
-				)} characters in the open-source repo).
-			</p>
-			<aside class="callout">
-				Diagrams are stored inside card descriptions, so an assistant can read a card and see that a
-				diagram is there. BoardBuddy's MCP server does not create or edit diagrams.
-			</aside>
-			<a href="/docs" class="text-link">Setup guides for Claude Code and Claude Desktop</a>
-		</div>
-	</section>
-
-	<section class="band alt">
-		<div class="narrow security">
-			<h3>Simple, honest security</h3>
-			<p>
-				BoardBuddy is served over HTTPS. Sign in with email, Google or Apple, and confirm your email
-				before you use the app. Card payments go through Stripe, so we never see or store your card
-				number. API keys you create are shown once and can be revoked any time.
-			</p>
-			<a href="/privacy" class="text-link">Privacy Policy</a>
-		</div>
-	</section>
-
-	<section class="founder">
-		<div class="narrow">
-			<h2>Built by one developer, for a simpler daily board</h2>
-			<p>
-				Hi, I'm Benjamin Knox. I built BoardBuddy because I wanted a board simple enough for a daily
-				scrum, with diagrams that stay next to the work. It's a one-person product, so when you
-				email me you get me. The code behind the app is public on GitHub.
-			</p>
-			<p class="founder-links">
-				<a href="mailto:ben@knoxes.email">ben@knoxes.email</a>
-				·
-				<a href="https://knox.pro" target="_blank" rel="noopener noreferrer">knox.pro</a>
-				·
-				<a
-					href="https://github.com/awenovations/boardbuddy"
-					target="_blank"
-					rel="noopener noreferrer">github.com/awenovations/boardbuddy</a
-				>
-			</p>
-			<DataPortability />
-		</div>
-	</section>
-
-	<section class="faq">
-		<div class="features-inner">
-			<div class="section-header">
-				<h2 class="section-title">Questions</h2>
-			</div>
-			<FaqList items={SHARED_FAQS} />
-		</div>
-	</section>
-
-	<section class="cta-section">
-		<div class="cta-banner">
-			<div class="cta-content">
-				<h2 class="cta-title">A board simple enough to keep.</h2>
-				<p class="cta-subtitle">
-					Start the 3-day trial in under a minute. No card. If it earns a spot in your day, it's $30
-					once, for life.
-				</p>
-				<div class="cta-buttons">
-					<a href={primaryHref} class="cta-btn-white">{primaryLabel}</a>
-					<a href="#pricing" class="cta-text-link">See lifetime access</a>
 				</div>
-				<p class="cta-under">One-time $30 · No subscription · Secure checkout by Stripe</p>
 			</div>
-		</div>
-	</section>
+		</section>
+
+		<section class="pricing-block" id="pricing">
+			<div class="narrow">
+				<h2>One price. Pay once. Keep it.</h2>
+				<article class="price-card">
+					<h3>BoardBuddy Lifetime</h3>
+					<p class="price"><span>$30</span> one-time</p>
+					<ul>
+						{#each HOME_PRICE_FEATURES as feature (feature)}
+							<li>
+								<Icon name="checkmark" size="large" />
+								{feature}
+							</li>
+						{/each}
+					</ul>
+					<a href={primaryHref} class="bb-cta">{primaryLabel}</a>
+					<p class="under-cta">
+						No credit card to start. Love it? $30 once. No subscription, ever.
+					</p>
+				</article>
+				<p class="compare-line">
+					Most boards bill every month. BoardBuddy is $30 once.
+					<a class="bb-link" href="/pricing">See the comparison</a>
+				</p>
+			</div>
+		</section>
+
+		<section class="band" id="mcp">
+			<div class="narrow mcp">
+				<h2 class="section-title">Also works with your AI assistant</h2>
+				<p>
+					Optional MCP server for Claude Code, Cursor, and Claude Desktop. Eight tools ({MCP_TOOL_NAMES.join(
+						', '
+					)}), under 1,000 tokens of definitions ({MCP_TOOL_DEFINITION_CHARS.toLocaleString(
+						'en-US'
+					)} characters in the open-source repo). Your assistant can list, create, update, move, and
+					delete cards. Diagrams stay on the card. The server does not create or edit them.
+				</p>
+				<a class="bb-link" href="/docs">MCP setup guide</a>
+			</div>
+		</section>
+
+		<section class="band alt">
+			<div class="narrow security">
+				<h3>Simple, honest security</h3>
+				<p>
+					BoardBuddy is served over HTTPS. Sign in with email, Google or Apple, and confirm your
+					email before you use the app. Card payments go through Stripe, so we never see or store
+					your card number. API keys you create are shown once and can be revoked any time.
+				</p>
+				<a href="/privacy" class="bb-link">Privacy Policy</a>
+			</div>
+		</section>
+
+		<section class="founder">
+			<div class="narrow">
+				<h2>Built by one developer, for a simpler daily board</h2>
+				<p>
+					Hi, I'm Benjamin Knox. I built BoardBuddy because I wanted a board simple enough for a
+					daily scrum, with diagrams that stay next to the work. It's a one-person product, so when
+					you email me you get me. The code behind the app is public on GitHub.
+				</p>
+				<p class="founder-links">
+					<a class="bb-link" href="mailto:ben@knoxes.email">ben@knoxes.email</a>
+					·
+					<a class="bb-link" href="https://knox.pro" target="_blank" rel="noopener noreferrer"
+						>knox.pro</a
+					>
+					·
+					<a
+						class="bb-link"
+						href="https://github.com/awenovations/boardbuddy"
+						target="_blank"
+						rel="noopener noreferrer">github.com/awenovations/boardbuddy</a
+					>
+				</p>
+				<DataPortability />
+			</div>
+		</section>
+
+		<section class="faq">
+			<div class="features-inner">
+				<div class="section-header">
+					<h2 class="section-title">Questions</h2>
+				</div>
+				<FaqList items={SHARED_FAQS} />
+			</div>
+		</section>
+
+		<section class="cta-section">
+			<div class="cta-banner">
+				<div class="cta-content">
+					<h2 class="cta-title">A board simple enough to keep.</h2>
+					<p class="cta-subtitle">
+						Start the 3-day trial in under a minute. No card. If it earns a spot in your day, it's
+						$30 once, for life.
+					</p>
+					<div class="cta-buttons">
+						<a href={primaryHref} class="cta-btn-white">{primaryLabel}</a>
+						<a href="#pricing" class="cta-text-link">See lifetime access</a>
+					</div>
+					<p class="cta-under">One-time $30 · No subscription · Secure checkout by Stripe</p>
+				</div>
+			</div>
+		</section>
+	</main>
 
 	<footer class="landing-footer">
 		<PublicFooter />
@@ -304,43 +241,21 @@
 		background: var(--aura-background);
 	}
 
-	.navbar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--aura-container-border-color);
-	}
-
-	.nav-content {
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		flex-wrap: wrap;
-	}
-
-	.nav-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+	.skip {
+		position: absolute;
+		left: 0.75rem;
+		top: 0.75rem;
+		z-index: 80;
+		transform: translateY(-200%);
+		background: var(--aura-light-secondary-60);
+		color: var(--aura-white-smoke);
+		padding: 0.55rem 0.8rem;
+		border-radius: 0.4rem;
 		text-decoration: none;
-	}
 
-	.nav-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-
-	.nav-signout-form {
-		display: inline;
+		&:focus {
+			transform: none;
+		}
 	}
 
 	:global(.settings-panel) {
@@ -367,53 +282,30 @@
 		}
 	}
 
-	:global(.sign-out) {
-		margin-right: 0.071rem;
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-regular);
-		text-decoration: none;
-
-		&:hover {
-			color: var(--aura-secondary-40);
-		}
-	}
-
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		text-decoration: none;
-	}
-
 	.hero {
-		--hero-ink: #0f172a;
-		--hero-muted: #334155;
-		--hero-soft: #475569;
-		--hero-faint: #64748b;
-		--hero-surface: #f5f8fc;
-		--hero-panel: #ffffff;
-		--hero-bar: #eef2f7;
-		--hero-canvas: #f8fafc;
-		--hero-line: rgba(15, 23, 42, 0.1);
-		--hero-blue: #2447c5;
-		--hero-blue-soft: #eef2ff;
-		--hero-grid-line: rgba(36, 71, 197, 0.12);
-		--hero-dot: rgba(15, 23, 42, 0.16);
-		--hero-shadow: rgba(15, 23, 42, 0.12);
+		--hero-ink: var(--aura-font-color);
+		--hero-muted: var(--aura-tertiary-60);
+		--hero-soft: var(--aura-tertiary-50);
+		--hero-faint: var(--aura-tertiary-50);
+		--hero-panel: var(--aura-container-background);
+		--hero-bar: var(--aura-tertiary-10);
+		--hero-canvas: var(--aura-background);
+		--hero-line: var(--aura-container-border-color);
+		--hero-blue: var(--aura-secondary-60);
+		--hero-blue-soft: color-mix(in srgb, var(--aura-secondary-60) 18%, transparent);
+		--hero-dot: color-mix(in srgb, var(--aura-font-color) 16%, transparent);
+		--hero-shadow: color-mix(in srgb, var(--aura-erie-black) 16%, transparent);
 		position: relative;
 		overflow: hidden;
 		padding: 6.5rem 1.5rem 3.25rem;
 		background:
-			radial-gradient(ellipse 62% 58% at 78% 42%, rgba(49, 87, 214, 0.2), transparent 62%),
-			radial-gradient(ellipse 42% 36% at 12% 88%, rgba(99, 102, 241, 0.12), transparent 58%),
-			var(--hero-surface);
+			radial-gradient(
+				ellipse 62% 58% at 78% 36%,
+				color-mix(in srgb, var(--aura-light-secondary-60) 24%, transparent),
+				transparent 68%
+			),
+			linear-gradient(to bottom, transparent 62%, var(--aura-background) 100%),
+			var(--aura-background);
 		color: var(--hero-ink);
 
 		&::before {
@@ -422,31 +314,8 @@
 			inset: 0;
 			background-image: radial-gradient(var(--hero-dot) 0.7px, transparent 0.75px);
 			background-size: 18px 18px;
-			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 90%);
+			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 92%);
 			pointer-events: none;
-		}
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.hero {
-			--hero-ink: #f8fafc;
-			--hero-muted: #cbd5e1;
-			--hero-soft: #94a3b8;
-			--hero-faint: #94a3b8;
-			--hero-surface: #0b1220;
-			--hero-panel: #151c2c;
-			--hero-bar: #1c2638;
-			--hero-canvas: #10182a;
-			--hero-line: rgba(226, 232, 240, 0.14);
-			--hero-blue: #9db4ff;
-			--hero-blue-soft: rgba(88, 118, 230, 0.28);
-			--hero-grid-line: rgba(157, 180, 255, 0.16);
-			--hero-dot: rgba(226, 232, 240, 0.16);
-			--hero-shadow: rgba(0, 0, 0, 0.45);
-			background:
-				radial-gradient(ellipse 62% 58% at 78% 38%, rgba(88, 118, 230, 0.28), transparent 62%),
-				radial-gradient(ellipse 40% 34% at 10% 90%, rgba(99, 102, 241, 0.16), transparent 58%),
-				var(--hero-surface);
 		}
 	}
 
@@ -469,9 +338,7 @@
 	}
 
 	.section-header,
-	.narrow,
-	.caption,
-	.callout {
+	.narrow {
 		position: relative;
 		max-width: 52rem;
 		margin: 0 auto;
@@ -511,7 +378,7 @@
 
 		em {
 			font-style: normal;
-			color: #2447c5;
+			color: var(--hero-blue);
 		}
 	}
 
@@ -519,7 +386,7 @@
 	.pricing-block h2,
 	.founder h2 {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin: 0 0 1rem;
 		line-height: 1.2;
 	}
@@ -530,19 +397,20 @@
 	.security p,
 	.founder p,
 	.under-cta,
-	.caption,
-	.callout,
-	.steps p {
+	.compare-line,
+	.mcp p {
 		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-60);
 		line-height: 1.6;
 	}
 
 	.hero-description {
-		max-width: 34rem;
+		max-width: 36rem;
 		margin: 0 0 1.35rem;
 		color: var(--hero-muted);
-		font-size: 1.05rem;
+		font-size: 1.2rem;
+		font-weight: 400;
+		line-height: 1.55;
 	}
 
 	.hero-buttons,
@@ -557,7 +425,6 @@
 		justify-content: flex-start;
 	}
 
-	.hero-cta,
 	.hero-secondary {
 		display: inline-flex;
 		align-items: center;
@@ -569,24 +436,6 @@
 		font: var(--aura-default-semibold);
 		text-decoration: none;
 		line-height: 1.2;
-	}
-
-	.hero-cta {
-		background: #2447c5;
-		color: #fff;
-		box-shadow: 0 10px 24px rgba(36, 71, 197, 0.28);
-		transition:
-			transform 0.16s ease,
-			box-shadow 0.16s ease;
-
-		&:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 14px 28px rgba(36, 71, 197, 0.34);
-			color: #fff;
-		}
-	}
-
-	.hero-secondary {
 		background: var(--hero-panel);
 		color: var(--hero-ink);
 		border: 1px solid var(--hero-line);
@@ -597,7 +446,6 @@
 		}
 	}
 
-	.cta-primary,
 	.cta-btn-white,
 	.cta-text-link {
 		display: inline-flex;
@@ -614,11 +462,6 @@
 		line-height: 1.3;
 	}
 
-	.cta-primary {
-		background: var(--aura-tertiary-60);
-		color: var(--aura-background);
-	}
-
 	.micro-trust {
 		margin: 0.85rem 0 0;
 		color: var(--hero-soft);
@@ -626,15 +469,11 @@
 	}
 
 	.features,
-	.workflow,
 	.faq,
 	.founder,
 	.pricing-block {
 		padding: 4rem 1.5rem;
-	}
-
-	.features {
-		background: var(--aura-container-background);
+		background: var(--aura-background);
 	}
 
 	.features-inner {
@@ -642,8 +481,7 @@
 		margin: 0 auto;
 	}
 
-	.features-grid,
-	.steps {
+	.features-grid {
 		display: grid;
 		gap: 1.25rem;
 	}
@@ -653,7 +491,6 @@
 	}
 
 	.feature-card,
-	.steps li,
 	.price-card {
 		background: var(--aura-container-background);
 		border: 1px solid var(--aura-container-border-color);
@@ -669,14 +506,13 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 50%;
-		background: color-mix(in srgb, var(--aura-secondary-40) 15%, transparent);
-		color: var(--aura-secondary-40);
+		background: color-mix(in srgb, var(--aura-secondary-60) 18%, transparent);
+		color: var(--aura-secondary-60);
 		font: var(--aura-default-semibold);
 		margin-bottom: 0.75rem;
 	}
 
 	.feature-title,
-	.steps h3,
 	.band h3,
 	.security h3,
 	.price-card h3 {
@@ -685,59 +521,15 @@
 		font-size: 1.25rem;
 	}
 
-	.text-link {
-		color: var(--aura-link-color);
-		display: inline-block;
-		margin-top: 0.75rem;
-	}
-
 	.band {
 		padding: 3rem 1.5rem;
-	}
-
-	.band.alt {
-		background: var(--aura-container-background);
-	}
-
-	.fine-print {
-		font-size: 0.85rem;
-		color: var(--aura-tertiary-50);
-	}
-
-	.steps {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
-
-	.steps li {
-		display: flex;
-		gap: 1rem;
-	}
-
-	blockquote {
-		margin: 0;
-		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--aura-secondary-40);
 		background: var(--aura-background);
-		line-height: 1.5;
 	}
 
-	.calls {
-		margin-bottom: 0;
-		font-size: 0.95rem;
-	}
-
-	.callout {
-		margin-top: 1.5rem;
-		padding: 1rem 1.25rem;
-		border-radius: 0.75rem;
-		background: color-mix(in srgb, var(--aura-secondary-40) 8%, transparent);
-	}
-
-	.section-subtitle {
-		color: var(--aura-tertiary-50);
-		margin-bottom: 1.5rem;
+	.mcp .bb-link,
+	.security .bb-link {
+		display: inline-block;
+		margin-top: 0.75rem;
 	}
 
 	.price-card {
@@ -772,14 +564,18 @@
 		color: var(--aura-font-color);
 	}
 
-	.founder-links a,
-	.under-cta {
-		color: var(--aura-link-color);
+	.founder-links {
+		margin-bottom: 1.5rem;
 	}
 
-	.under-cta {
+	.under-cta,
+	.compare-line {
 		color: var(--aura-tertiary-60);
 		margin: 0;
+	}
+
+	.compare-line {
+		margin-top: 1.25rem;
 	}
 
 	.cta-section {
@@ -791,7 +587,7 @@
 		margin: 0 auto;
 		padding: 2.5rem 1.5rem;
 		border-radius: 1rem;
-		background: linear-gradient(135deg, var(--aura-secondary-40), var(--aura-light-tertiary-60));
+		background: var(--aura-light-secondary-60);
 		color: white;
 	}
 
@@ -808,8 +604,8 @@
 	}
 
 	.cta-btn-white {
-		background: white;
-		color: var(--aura-secondary-40);
+		background: var(--aura-white-smoke);
+		color: var(--aura-light-secondary-60);
 	}
 
 	.cta-text-link {
@@ -841,19 +637,6 @@
 	}
 
 	@media (max-width: 640px) {
-		.nav-content {
-			padding: 0.7rem 0.85rem;
-		}
-
-		.nav-links {
-			gap: 0.25rem;
-		}
-
-		.nav-link,
-		.nav-signup {
-			padding: 0.4rem 0.55rem;
-		}
-
 		.hero {
 			padding: 5.1rem 0.9rem 2rem;
 		}
@@ -871,7 +654,7 @@
 			width: 100%;
 		}
 
-		.hero-cta,
+		.bb-cta,
 		.hero-secondary {
 			width: 100%;
 		}

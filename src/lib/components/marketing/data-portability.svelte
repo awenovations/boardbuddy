@@ -12,13 +12,13 @@
 <style lang="scss">
 	.portability {
 		max-width: 46rem;
-		margin: 0 auto;
+		margin: 1.5rem auto 0;
 		text-align: center;
 	}
 
 	h3 {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin-bottom: 0.75rem;
 	}
 
@@ -29,6 +29,6 @@
 	}
 
 	a {
-		color: var(--aura-link-color);
+		color: var(--aura-informational-50);
 	}
 </style>

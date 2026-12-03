@@ -8,6 +8,8 @@
 	const message = $derived(trialBannerMessage(trial));
 	let endedText = $state('');
 	let modalOpen = $state(false);
+	let dialogEl = $state<HTMLDialogElement | null>(null);
+	let returnFocus: HTMLElement | null = null;
 
 	onMount(() => {
 		if (trial.past72h || trial.day > 3) {
@@ -23,34 +25,56 @@
 		modalOpen = true;
 	});
 
+	$effect(() => {
+		const el = dialogEl;
+		if (!el) return;
+
+		if (modalOpen && !el.open) {
+			returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			el.showModal();
+		} else if (!modalOpen && el.open) {
+			el.close();
+		}
+	});
+
 	const dismissModal = () => {
 		modalOpen = false;
 	};
 
+	const onDialogClose = () => {
+		modalOpen = false;
+		returnFocus?.focus();
+	};
+
 	const checklist = $derived([
 		{ label: 'Create a card', done: trial.cardCount > 0 },
+		{ label: 'Move a card', done: false },
 		{ label: 'Add a draw.io diagram', done: trial.diagramCount > 0 },
-		{ label: 'Generate an MCP API key', done: trial.hasKey },
-		{ label: 'Ask your agent to list your board', done: trial.keyUsed }
+		{ label: 'Connect MCP (optional)', done: trial.hasKey }
 	]);
+
+	const modalTitle = $derived(
+		message.kind === 'day3' ? 'Your trial ends today' : 'Making BoardBuddy part of your workflow?'
+	);
 </script>
 
 <div class="trial-banner" data-cy="trial-banner" data-trial-day={message.kind}>
 	<p>{message.kind === 'ended' && endedText ? endedText : message.text}</p>
 
 	<div class="actions">
-		{#if message.kind === 'day1'}
-			<button type="button" onclick={() => requestCreateCard()}>Create a card</button>
-			<button type="button" onclick={onConnectMcp}>Connect MCP</button>
-			<button type="button" class="text" onclick={() => requestCreateCard()}>
-				Add a draw.io diagram to a card
+		{#if message.kind === 'day1' || message.kind === 'day2-empty'}
+			<button type="button" class="bb-cta" onclick={() => requestCreateCard()}>Create a card</button
+			>
+			<button type="button" class="quiet" onclick={() => requestCreateCard()}>
+				Add a draw.io diagram
 			</button>
-		{:else if message.kind === 'day2-empty'}
-			<a href="/docs">MCP setup guide</a>
+			<button type="button" class="bb-link optional" onclick={onConnectMcp}>
+				Connect MCP (optional)
+			</button>
 		{:else if message.kind === 'day2'}
-			<a href="/pricing">See lifetime access</a>
+			<a class="bb-cta" href="/pricing">See lifetime access</a>
 		{:else}
-			<a href="/paywall/pay">Unlock lifetime access</a>
+			<a class="bb-cta" href="/paywall/pay">Unlock lifetime access</a>
 		{/if}
 	</div>
 
@@ -63,89 +87,79 @@
 	{/if}
 </div>
 
-{#if modalOpen && (message.kind === 'day2' || message.kind === 'day2-empty')}
-	<div class="trial-modal" role="dialog" aria-labelledby="trial-modal-title">
-		<h2 id="trial-modal-title">Making BoardBuddy part of your workflow?</h2>
-		<p>
-			Lifetime access is $30 once: unlimited cards and projects, built-in draw.io diagrams, and the
-			MCP server for your AI agent. No subscription.
-		</p>
-		<div class="actions">
-			<a href="/paywall/pay">Unlock for $30</a>
-			<button type="button" onclick={dismissModal}>Keep trying</button>
-		</div>
+<dialog
+	bind:this={dialogEl}
+	class="trial-modal"
+	aria-modal="true"
+	aria-labelledby="trial-modal-title"
+	onclose={onDialogClose}
+>
+	<div class="modal-bar">
+		<h2 id="trial-modal-title">{modalTitle}</h2>
+		<button type="button" class="close" aria-label="Close" onclick={dismissModal}>Close</button>
 	</div>
-{:else if modalOpen && message.kind === 'day3'}
-	<div class="trial-modal" role="dialog" aria-labelledby="trial-modal-title">
-		<h2 id="trial-modal-title">Your trial ends today</h2>
+	{#if message.kind === 'day3'}
 		<p>
 			Everything you've built stays yours. Unlock lifetime access for a one-time $30 and keep your
-			boards, your diagrams and your MCP setup, with no recurring charge.
+			boards and diagrams, with no recurring charge.
 		</p>
 		<div class="actions">
-			<a href="/paywall/pay">Unlock for $30 (secure checkout by Stripe)</a>
-			<button type="button" onclick={dismissModal}>Remind me later</button>
+			<a class="bb-cta" href="/paywall/pay">Unlock for $30</a>
+			<button type="button" class="quiet" onclick={dismissModal}>Remind me later</button>
 		</div>
-	</div>
-{/if}
+	{:else}
+		<p>
+			Lifetime access is $30 once: unlimited cards and projects, and built-in draw.io diagrams. No
+			subscription. Connecting an AI assistant is optional.
+		</p>
+		<div class="actions">
+			<a class="bb-cta" href="/paywall/pay">Unlock for $30</a>
+			<button type="button" class="quiet" onclick={dismissModal}>Keep trying</button>
+		</div>
+	{/if}
+</dialog>
 
 <style lang="scss">
-	.trial-banner,
-	.trial-modal {
+	.trial-banner {
 		box-sizing: border-box;
 		border: 1px solid var(--aura-container-border-color);
 		border-radius: 0.75rem;
-		background: color-mix(in srgb, var(--aura-secondary-40) 12%, var(--aura-background));
+		background: var(--aura-container-background);
 		padding: 0.9rem 1rem;
-	}
-
-	.trial-banner {
 		margin-bottom: 0.5rem;
 	}
 
 	p {
 		margin: 0 0 0.75rem;
 		line-height: 1.5;
+		font-weight: 400;
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: 0.65rem 0.85rem;
 		align-items: center;
 	}
 
-	button,
-	a {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-		border-radius: 0.5rem;
-		padding: 0.45rem 0.8rem;
-		text-decoration: none;
-		font: var(--aura-default-semibold);
-		line-height: 1.3;
-		max-width: 100%;
-		white-space: normal;
-	}
-
-	button {
-		background: var(--aura-secondary-40);
-		color: white;
-		border: none;
-		cursor: pointer;
-	}
-
-	a {
-		background: var(--aura-secondary-40);
-		color: white;
-	}
-
-	button.text {
+	.quiet,
+	.close {
 		background: transparent;
-		color: var(--aura-link-color);
-		padding-left: 0.2rem;
+		border: none;
+		color: var(--aura-informational-50);
+		font: var(--aura-default-semibold);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+		cursor: pointer;
+		padding: 0.35rem 0.15rem;
+	}
+
+	.optional {
+		background: none;
+		border: none;
+		padding: 0.35rem 0.15rem;
+		font: var(--aura-default-semibold);
+		cursor: pointer;
 	}
 
 	.checklist {
@@ -163,17 +177,31 @@
 	}
 
 	.trial-modal {
-		position: fixed;
-		top: 5.5rem;
-		left: 50%;
-		transform: translateX(-50%);
+		box-sizing: border-box;
 		width: min(32rem, calc(100vw - 2rem));
-		z-index: 900;
-		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.75rem;
+		padding: 1.1rem 1.15rem;
+		background: var(--aura-container-background);
+		color: var(--aura-font-color);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+
+		&::backdrop {
+			background: rgba(0, 0, 0, 0.28);
+		}
 
 		h2 {
 			font: var(--aura-h3);
-			margin: 0 0 0.5rem;
+			color: var(--aura-secondary-60);
+			margin: 0;
 		}
+	}
+
+	.modal-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 1rem;
+		margin-bottom: 0.5rem;
 	}
 </style>

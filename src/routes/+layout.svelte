@@ -1,6 +1,7 @@
 <script lang="ts">
 	import 'reset-css/reset.css';
 	import '@awenovations/aura/dist/tokens/_variables.css';
+	import '$lib/styles/marketing.css';
 	import Toast from '@awenovations/aura/toast.svelte';
 	import { showToast } from '@awenovations/aura/toast.store';
 

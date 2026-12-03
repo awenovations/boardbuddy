@@ -9,12 +9,26 @@
 <div class="background-wrapper">
 	<div class="backdrop"></div>
 	<div class="background-image">
-		<image class="dark-mode-image" src={DarkModeImage} />
-		<image class="light-mode-image" src={LightModeImage} />
+		<img
+			class="dark-mode-image"
+			src={DarkModeImage}
+			alt=""
+			aria-hidden="true"
+			width="988"
+			height="733"
+		/>
+		<img
+			class="light-mode-image"
+			src={LightModeImage}
+			alt=""
+			aria-hidden="true"
+			width="988"
+			height="733"
+		/>
 	</div>
 </div>
 
-<div class="wrapper">
+<div class="paywall-shell">
 	<div class="paywall-layout">
 		<div class="paywall-logo">
 			<div class="logo">
@@ -39,10 +53,11 @@
 		overflow: hidden;
 	}
 
-	.wrapper {
+	.paywall-shell {
 		display: flex;
 		justify-content: center;
 		flex-direction: column;
+		height: fit-content;
 		min-height: 100%;
 		align-items: center;
 		overflow: auto;

@@ -35,7 +35,15 @@
 			</article>
 		</div>
 
-		<div class="table-wrap">
+		<p class="scroll-hint">Scroll sideways to see every column.</p>
+		<!-- Keyboard users can scroll this region. tabindex is intentional. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			class="table-wrap"
+			role="region"
+			tabindex="0"
+			aria-label="Price comparison. Scroll horizontally to see every column."
+		>
 			<table>
 				<caption>
 					Public list prices as of {PRICE_COMPARISON_AS_OF}. These are different products.
@@ -78,6 +86,7 @@
 <style lang="scss">
 	.comparison {
 		padding: 4rem 1.5rem;
+		background: var(--aura-background);
 	}
 
 	.inner {
@@ -87,7 +96,7 @@
 
 	h2 {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		text-align: center;
 		margin: 0 0 1rem;
 	}
@@ -129,9 +138,23 @@
 		}
 	}
 
+	.scroll-hint {
+		display: none;
+		margin: 0 0 0.4rem;
+		color: var(--aura-tertiary-50);
+		font-size: 0.85rem;
+		text-align: center;
+	}
+
 	.table-wrap {
 		overflow-x: auto;
 		margin-bottom: 1.5rem;
+		min-width: 0;
+	}
+
+	.table-wrap:focus-visible {
+		outline: 2px solid var(--aura-informational-50);
+		outline-offset: 3px;
 	}
 
 	table {
@@ -163,6 +186,10 @@
 	@media (max-width: 800px) {
 		.cards {
 			grid-template-columns: 1fr;
+		}
+
+		.scroll-hint {
+			display: block;
 		}
 	}
 </style>

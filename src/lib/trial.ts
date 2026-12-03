@@ -53,7 +53,7 @@ export const trialBannerMessage = (
 	if (trial.day <= 1) {
 		return {
 			kind: 'day1',
-			text: 'Welcome to BoardBuddy. You have 3 days free, no card needed. Two quick wins: create your first board, then connect your AI agent.'
+			text: 'Welcome to BoardBuddy. You have 3 days free, no card needed. Create a card, move it, and add a draw.io diagram. Keep the board for $30, once.'
 		};
 	}
 
@@ -61,7 +61,7 @@ export const trialBannerMessage = (
 		if (trial.cardCount <= 0) {
 			return {
 				kind: 'day2-empty',
-				text: "Day 2 of 3. Try asking your AI agent to create a project card for what you're working on. Setup takes about a minute."
+				text: 'Day 2 of 3. Create a card, move it across the board, and add a draw.io diagram. Keep it for $30, once.'
 			};
 		}
 

@@ -1,0 +1,47 @@
+/* Shared marketing controls. Aura's --aura-link-color is defined twice and
+   resolves to #00a5f0 (too light on a light page). Primary actions use the
+   fixed light-secondary-60 token so the fill stays #244789 in both schemes. */
+
+.bb-cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.85rem 1.25rem;
+	border: none;
+	border-radius: 0.5rem;
+	background: var(--aura-light-secondary-60);
+	color: var(--aura-white-smoke);
+	font: var(--aura-default-semibold);
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	white-space: normal;
+	cursor: pointer;
+}
+
+.bb-cta:hover,
+.bb-cta:focus-visible {
+	color: var(--aura-white-smoke);
+}
+
+.bb-cta:focus-visible {
+	outline: 2px solid var(--aura-light-secondary-60);
+	outline-offset: 3px;
+}
+
+.bb-link {
+	color: var(--aura-informational-50);
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.bb-link:hover,
+.bb-link:focus-visible {
+	color: var(--aura-informational-50);
+}
+
+.bb-heading {
+	color: var(--aura-secondary-60);
+}
