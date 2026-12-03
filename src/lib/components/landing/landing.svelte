@@ -4,9 +4,6 @@
 	import Button from '@awenovations/aura/button.svelte';
 	import Panel from '@awenovations/aura/panel.svelte';
 	import Tooltip from '@awenovations/aura/tooltip.svelte';
-	import screenshot from '$lib/assets/screenshot.svg';
-	import screenshotDark from '$lib/assets/screenshot-dark.svg';
-
 	import PersonalInfo from '$lib/components/settings/personal-info/personal-info.svelte';
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
@@ -33,6 +30,7 @@
 	const signedIn = $derived(Boolean(user));
 	const primaryHref = $derived<'/app' | '/signup'>(signedIn ? '/app' : '/signup');
 	const primaryLabel = $derived(signedIn ? 'Go to your board' : TRIAL_CTA);
+	const heroLabel = $derived(signedIn ? 'Go to your board' : 'Start 3-Day Free Trial');
 
 	const pillars = [
 		{
@@ -116,21 +114,87 @@
 	</nav>
 
 	<section class="hero">
-		<div class="hero-bg-decoration"></div>
-		<div class="hero-content">
-			<p class="eyebrow">$30 once · 3-day free trial · No card</p>
-			<h1 class="hero-title">A simple kanban board, with diagrams on the card.</h1>
-			<p class="hero-description">
-				BoardBuddy is a lightweight board for daily work. Four columns, drag and drop, and the full
-				draw.io editor on any card. Try it free for 3 days. Pay $30 once and keep it for life.
-			</p>
-			<div class="hero-buttons">
-				<a href={primaryHref} class="cta-primary">{primaryLabel}</a>
-				<a href="#board" class="cta-outlined">See the board</a>
+		<div class="hero-grid">
+			<div class="hero-copy">
+				<p class="eyebrow">$30 once · 3-day free trial · No card required</p>
+				<h1 class="hero-title">
+					<span>Simple kanban,</span>
+					<span>with <em>draw.io</em></span>
+					<span>diagrams built in.</span>
+				</h1>
+				<p class="hero-description">
+					Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy free
+					for 3 days.
+				</p>
+				<div class="hero-buttons">
+					<a href={primaryHref} class="hero-cta">{heroLabel}</a>
+					<a href="#pricing" class="hero-secondary">See pricing ($30 once)</a>
+				</div>
+				<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
 			</div>
-			<p class="micro-trust">
-				No credit card to try · One-time $30 to keep · Built and supported by Benjamin Knox
-			</p>
+
+			<figure class="stage">
+				<div class="window">
+					<div class="window-bar">
+						<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+						<span class="window-url">boardbuddy.cloud/app</span>
+					</div>
+					<div class="window-body">
+						<div class="mini-board">
+							<div class="mini-col">
+								<h3>Backlog <span>2</span></h3>
+								<article><strong>Landing copy</strong><small>Note</small></article>
+								<article><strong>Pricing page</strong><small>Task</small></article>
+							</div>
+							<div class="mini-col">
+								<h3>To Do <span>1</span></h3>
+								<article><strong>Trial banner</strong><small>Task</small></article>
+							</div>
+							<div class="mini-col active">
+								<h3>In Progress <span>1</span></h3>
+								<article class="selected">
+									<strong>Auth flow</strong><small>Diagram</small>
+								</article>
+							</div>
+							<div class="mini-col">
+								<h3>Done <span>1</span></h3>
+								<article><strong>Signup</strong><small>Done</small></article>
+							</div>
+						</div>
+						<div class="drawer">
+							<p class="drawer-kicker"><span>In Progress</span> · <span>draw.io</span></p>
+							<h3>Auth flow</h3>
+							<svg viewBox="0 0 280 188" role="img" aria-label="Auth flow drawn in draw.io">
+								<defs>
+									<marker
+										id="flow-arrow"
+										viewBox="0 0 10 10"
+										refX="8"
+										refY="5"
+										markerWidth="6"
+										markerHeight="6"
+										orient="auto-start-reverse"
+									>
+										<path d="M 0 1.2 L 8 5 L 0 8.8 z" fill="#2447c5" />
+									</marker>
+								</defs>
+								<rect x="90" y="8" width="100" height="34" rx="8" />
+								<text x="140" y="30">Browser</text>
+								<line x1="140" y1="42" x2="140" y2="62" marker-end="url(#flow-arrow)" />
+								<rect x="90" y="64" width="100" height="34" rx="8" />
+								<text x="140" y="86">API</text>
+								<line x1="90" y1="81" x2="62" y2="128" marker-end="url(#flow-arrow)" />
+								<line x1="190" y1="81" x2="218" y2="128" marker-end="url(#flow-arrow)" />
+								<rect x="8" y="130" width="96" height="34" rx="8" />
+								<text x="56" y="152">Session</text>
+								<rect x="176" y="130" width="96" height="34" rx="8" />
+								<text x="224" y="152">Mongo</text>
+							</svg>
+						</div>
+					</div>
+				</div>
+				<figcaption>Kanban columns, with a draw.io diagram saved on the card.</figcaption>
+			</figure>
 		</div>
 	</section>
 
@@ -147,29 +211,6 @@
 						<p class="feature-description">{pillar.body}</p>
 					</article>
 				{/each}
-			</div>
-		</div>
-	</section>
-
-	<section class="preview" id="board">
-		<div class="preview-inner">
-			<div class="section-header">
-				<h2 class="section-title">See BoardBuddy in action</h2>
-				<p class="section-subtitle">Four columns. Cards, projects, and diagrams on the card.</p>
-			</div>
-			<div class="browser-mockup">
-				<div class="browser-chrome">
-					<div class="browser-dots">
-						<span class="dot dot-red"></span>
-						<span class="dot dot-yellow"></span>
-						<span class="dot dot-green"></span>
-					</div>
-					<div class="browser-url">boardbuddy.cloud/app</div>
-				</div>
-				<div class="browser-content">
-					<img class="hero-light" src={screenshot} alt="BoardBuddy kanban board" />
-					<img class="hero-dark" src={screenshotDark} alt="BoardBuddy kanban board" />
-				</div>
 			</div>
 		</div>
 	</section>
@@ -414,24 +455,41 @@
 	.hero {
 		position: relative;
 		overflow: hidden;
-		padding: 9rem 1.5rem 5rem;
+		padding: 6.5rem 1.5rem 3.25rem;
+		background:
+			radial-gradient(ellipse 62% 58% at 78% 42%, rgba(49, 87, 214, 0.2), transparent 62%),
+			radial-gradient(ellipse 42% 36% at 12% 88%, rgba(99, 102, 241, 0.12), transparent 58%),
+			#f5f8fc;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background-image: radial-gradient(rgba(15, 23, 42, 0.16) 0.7px, transparent 0.75px);
+			background-size: 18px 18px;
+			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 90%);
+			pointer-events: none;
+		}
 	}
 
-	.hero-bg-decoration {
-		position: absolute;
-		top: -50%;
-		left: 50%;
-		transform: translateX(-50%);
-		width: 50rem;
-		height: 50rem;
-		border-radius: 50%;
-		background: radial-gradient(circle, var(--aura-secondary-40) 0%, transparent 70%);
-		opacity: 0.15;
-		filter: blur(80px);
-		pointer-events: none;
+	.hero-grid {
+		position: relative;
+		z-index: 1;
+		max-width: 76rem;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: 2.25rem;
+		align-items: center;
 	}
 
-	.hero-content,
+	.hero-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
 	.section-header,
 	.narrow,
 	.caption,
@@ -443,12 +501,42 @@
 	}
 
 	.eyebrow {
+		display: inline-flex;
+		align-items: center;
+		width: fit-content;
+		margin: 0 0 1rem;
+		padding: 0.38rem 0.8rem;
+		border-radius: 999px;
+		border: 1px solid rgba(36, 71, 197, 0.18);
+		background: #fff;
+		color: #2447c5;
 		font: var(--aura-default-semibold);
-		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
+		font-size: 0.82rem;
+		letter-spacing: 0.01em;
+		box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 	}
 
-	.hero-title,
+	.hero-title {
+		display: flex;
+		flex-direction: column;
+		margin: 0 0 0.9rem;
+		color: #0f172a;
+		font: var(--aura-display1);
+		font-size: clamp(2.15rem, 3.1vw, 2.95rem);
+		letter-spacing: -0.04em;
+		line-height: 1.05;
+
+		span {
+			display: block;
+			white-space: nowrap;
+		}
+
+		em {
+			font-style: normal;
+			color: #2447c5;
+		}
+	}
+
 	.section-title,
 	.pricing-block h2,
 	.founder h2 {
@@ -473,8 +561,10 @@
 	}
 
 	.hero-description {
-		font-size: 1.125rem;
-		margin-bottom: 2rem;
+		max-width: 34rem;
+		margin: 0 0 1.35rem;
+		color: #334155;
+		font-size: 1.05rem;
 	}
 
 	.hero-buttons,
@@ -485,8 +575,51 @@
 		gap: 0.75rem;
 	}
 
+	.hero-buttons {
+		justify-content: flex-start;
+	}
+
+	.hero-cta,
+	.hero-secondary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		padding: 0.85rem 1.2rem;
+		border-radius: 0.7rem;
+		font: var(--aura-default-semibold);
+		text-decoration: none;
+		line-height: 1.2;
+	}
+
+	.hero-cta {
+		background: #2447c5;
+		color: #fff;
+		box-shadow: 0 10px 24px rgba(36, 71, 197, 0.28);
+		transition:
+			transform 0.16s ease,
+			box-shadow 0.16s ease;
+
+		&:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 14px 28px rgba(36, 71, 197, 0.34);
+			color: #fff;
+		}
+	}
+
+	.hero-secondary {
+		background: #fff;
+		color: #0f172a;
+		border: 1px solid rgba(15, 23, 42, 0.12);
+
+		&:hover {
+			border-color: #2447c5;
+			color: #2447c5;
+		}
+	}
+
 	.cta-primary,
-	.cta-outlined,
 	.cta-btn-white,
 	.cta-text-link {
 		display: inline-flex;
@@ -508,14 +641,185 @@
 		color: var(--aura-background);
 	}
 
-	.cta-outlined {
-		border: 2px solid var(--aura-tertiary-60);
-		color: var(--aura-tertiary-60);
+	.micro-trust {
+		margin: 0.85rem 0 0;
+		color: #475569;
+		font-size: 0.92rem;
 	}
 
-	.micro-trust {
-		margin-top: 1.25rem;
-		color: var(--aura-tertiary-50);
+	.stage {
+		margin: 0;
+	}
+
+	.window {
+		background: #fff;
+		border: 1px solid rgba(15, 23, 42, 0.08);
+		border-radius: 1rem;
+		box-shadow:
+			0 24px 60px rgba(15, 23, 42, 0.12),
+			0 2px 8px rgba(15, 23, 42, 0.05);
+		overflow: hidden;
+	}
+
+	.window-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.65rem 0.8rem;
+		background: #eef2f7;
+		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+	}
+
+	.dots {
+		display: flex;
+		gap: 0.35rem;
+
+		i {
+			width: 0.55rem;
+			height: 0.55rem;
+			border-radius: 50%;
+			background: #cbd5e1;
+
+			&:first-child {
+				background: #ff5f57;
+			}
+			&:nth-child(2) {
+				background: #febc2e;
+			}
+			&:nth-child(3) {
+				background: #28c840;
+			}
+		}
+	}
+
+	.window-url {
+		flex: 1;
+		padding: 0.2rem 0.6rem;
+		border-radius: 0.4rem;
+		background: #fff;
+		color: #64748b;
+		font-size: 0.75rem;
+	}
+
+	.window-body {
+		display: grid;
+		grid-template-columns: 1.2fr 0.8fr;
+		min-height: 19rem;
+		background: #f8fafc;
+	}
+
+	.mini-board {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.4rem;
+		padding: 0.7rem;
+	}
+
+	.mini-col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+
+		h3 {
+			display: flex;
+			justify-content: space-between;
+			margin: 0;
+			color: #334155;
+			font-size: 0.68rem;
+			letter-spacing: 0.02em;
+			text-transform: uppercase;
+
+			span {
+				color: #64748b;
+			}
+		}
+
+		article {
+			padding: 0.45rem 0.5rem;
+			border: 1px solid rgba(15, 23, 42, 0.08);
+			border-radius: 0.45rem;
+			background: #fff;
+
+			strong,
+			small {
+				display: block;
+			}
+
+			strong {
+				color: #0f172a;
+				font-size: 0.78rem;
+				font-weight: 600;
+			}
+
+			small {
+				margin-top: 0.15rem;
+				color: #64748b;
+				font-size: 0.68rem;
+			}
+		}
+	}
+
+	.selected {
+		border-color: #2447c5 !important;
+		box-shadow: 0 0 0 2px rgba(36, 71, 197, 0.15);
+	}
+
+	.drawer {
+		margin: 0.7rem 0.7rem 0.7rem 0;
+		padding: 0.75rem 0.7rem 0.4rem;
+		border: 1px solid rgba(36, 71, 197, 0.16);
+		border-radius: 0.7rem;
+		background: #fff;
+
+		h3 {
+			margin: 0 0 0.35rem;
+			color: #0f172a;
+			font-size: 0.95rem;
+		}
+	}
+
+	.drawer-kicker {
+		margin: 0 0 0.2rem;
+		color: #2447c5;
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+
+		span {
+			white-space: nowrap;
+		}
+	}
+
+	.drawer svg {
+		display: block;
+		width: 100%;
+		height: auto;
+
+		rect {
+			fill: #eef2ff;
+			stroke: #2447c5;
+			stroke-width: 1.4;
+		}
+
+		line {
+			stroke: #2447c5;
+			stroke-width: 1.4;
+		}
+
+		text {
+			fill: #0f172a;
+			font-size: 12px;
+			font-weight: 600;
+			text-anchor: middle;
+		}
+	}
+
+	.stage figcaption {
+		margin-top: 0.55rem;
+		color: #64748b;
+		font-size: 0.78rem;
+		text-align: center;
 	}
 
 	.features,
@@ -628,83 +932,9 @@
 		background: color-mix(in srgb, var(--aura-secondary-40) 8%, transparent);
 	}
 
-	.preview {
-		padding: 2rem 1.5rem 4rem;
-	}
-
-	.preview-inner {
-		max-width: 80rem;
-		margin: 0 auto;
-	}
-
 	.section-subtitle {
 		color: var(--aura-tertiary-50);
 		margin-bottom: 1.5rem;
-	}
-
-	.browser-mockup {
-		background: var(--aura-container-background);
-		border-radius: 0.75rem;
-		border: 1px solid var(--aura-container-border-color);
-		overflow: hidden;
-		max-width: 72rem;
-		margin: 0 auto;
-	}
-
-	.browser-chrome {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1rem;
-		background: var(--aura-tertiary-10);
-	}
-
-	.browser-dots {
-		display: flex;
-		gap: 0.5rem;
-	}
-
-	.dot {
-		width: 0.75rem;
-		height: 0.75rem;
-		border-radius: 50%;
-	}
-
-	.dot-red {
-		background: #ff5f57;
-	}
-	.dot-yellow {
-		background: #febc2e;
-	}
-	.dot-green {
-		background: #28c840;
-	}
-
-	.browser-url {
-		flex: 1;
-		margin-left: 0.5rem;
-		padding: 0.25rem 0.75rem;
-		border-radius: 0.25rem;
-		background: var(--aura-container-background);
-		color: var(--aura-tertiary-50);
-		font-size: 0.875rem;
-	}
-
-	.browser-content img {
-		width: 100%;
-	}
-
-	.hero-dark {
-		display: none;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.hero-light {
-			display: none;
-		}
-		.hero-dark {
-			display: inline;
-		}
 	}
 
 	.price-card {
@@ -792,13 +1022,97 @@
 		font-size: 0.85rem;
 	}
 
-	@media (max-width: 800px) {
-		.features-grid {
+	@media (max-width: 980px) {
+		.hero-grid {
 			grid-template-columns: 1fr;
 		}
 
+		.hero-copy {
+			align-items: center;
+			text-align: center;
+		}
+
+		.hero-buttons {
+			justify-content: center;
+		}
+
+		.drawer {
+			margin: 0 0.7rem 0.7rem;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.nav-content {
+			padding: 0.7rem 0.85rem;
+		}
+
+		.nav-links {
+			gap: 0.25rem;
+		}
+
+		.nav-link,
+		.nav-signup {
+			padding: 0.4rem 0.55rem;
+		}
+
+		.hero {
+			padding: 5.1rem 0.9rem 2rem;
+		}
+
 		.hero-title {
-			font-size: 1.8rem;
+			font-size: 2rem;
+		}
+
+		.hero-description {
+			margin-bottom: 0.9rem;
+		}
+
+		.hero-buttons {
+			flex-direction: column;
+			width: 100%;
+		}
+
+		.hero-cta,
+		.hero-secondary {
+			width: 100%;
+		}
+
+		.window-body {
+			grid-template-columns: 1fr;
+		}
+
+		.mini-board {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0.3rem;
+			padding: 0.5rem;
+		}
+
+		.mini-col h3 {
+			font-size: 0.52rem;
+			letter-spacing: 0;
+		}
+
+		.mini-col article + article {
+			display: none;
+		}
+
+		.mini-col article strong {
+			font-size: 0.68rem;
+		}
+
+		.drawer {
+			margin: 0 0.5rem 0.5rem;
+			padding-bottom: 0.2rem;
+		}
+
+		.drawer svg {
+			height: 148px;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.features-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>
