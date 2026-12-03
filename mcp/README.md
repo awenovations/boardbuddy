@@ -17,14 +17,14 @@ Copy `.mcp.json.example` to `.mcp.json` at the project root and fill in your key
 
 ```json
 {
-  "mcpServers": {
-    "boardbuddy": {
-      "url": "https://boardbuddy.cloud/mcp/sse",
-      "headers": {
-        "Authorization": "Bearer YOUR_API_KEY_HERE"
-      }
-    }
-  }
+	"mcpServers": {
+		"boardbuddy": {
+			"url": "https://boardbuddy.cloud/mcp/sse",
+			"headers": {
+				"Authorization": "Bearer YOUR_API_KEY_HERE"
+			}
+		}
+	}
 }
 ```
 
@@ -36,14 +36,14 @@ Add the following to `~/Library/Application Support/Claude/claude_desktop_config
 
 ```json
 {
-  "mcpServers": {
-    "boardbuddy": {
-      "url": "https://boardbuddy.cloud/mcp/sse",
-      "headers": {
-        "Authorization": "Bearer YOUR_API_KEY_HERE"
-      }
-    }
-  }
+	"mcpServers": {
+		"boardbuddy": {
+			"url": "https://boardbuddy.cloud/mcp/sse",
+			"headers": {
+				"Authorization": "Bearer YOUR_API_KEY_HERE"
+			}
+		}
+	}
 }
 ```
 
@@ -51,19 +51,21 @@ Restart Claude Desktop.
 
 ## Available Tools
 
-| Tool | Description |
-|------|-------------|
-| `list_tasks` | List your tasks. Filter by project, column, or root-level only. |
-| `create_task` | Create a task or project card in a given column. |
-| `update_task` | Update any fields on an existing task. |
-| `delete_task` | Delete a task. Blocked if it's a project with children. |
-| `move_tasks` | Move one or more tasks to a new column and/or reorder them. |
-| `get_project` | Get a project card and all its child tasks. |
-| `get_user_profile` | Get your BoardBuddy profile. |
+| Tool               | Description                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_tasks`       | List your tasks. Filter by project, column, or root-level only. Diagrams are omitted unless `include_diagrams` is true. Defaults to 50 cards and reports when the list is truncated. |
+| `create_task`      | Create a task or project card in a given column.                                                                                                                                     |
+| `update_task`      | Update any fields on an existing task.                                                                                                                                               |
+| `delete_task`      | Delete a task. Blocked if it's a project with children.                                                                                                                              |
+| `move_tasks`       | Move one or more tasks to a new column and/or reorder them.                                                                                                                          |
+| `get_project`      | Get a project card and its child tasks. Diagrams are omitted unless `include_diagrams` is true.                                                                                      |
+| `get_user_profile` | Get your BoardBuddy profile.                                                                                                                                                         |
 
 ## Troubleshooting
 
 **401 Unauthorized** — Your API key is invalid or has been revoked. Generate a new one in Settings.
+
+**402 Trial ended** — The key's account is past the 72-hour trial and does not have lifetime access. Unlock access at https://boardbuddy.cloud/paywall.
 
 **404 Session not found** — The SSE connection dropped. Reconnect (restart your MCP client).
 

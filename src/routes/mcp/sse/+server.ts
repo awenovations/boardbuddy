@@ -1,6 +1,9 @@
 import type { RequestHandler } from './$types';
 import mongoDbClient from '$lib/db/mongo';
 import { mcpSessions, type McpTransport } from '$lib/mcp-sessions.js';
+import { asApiKeyStore, findApiKeyBySecret, touchApiKey } from '$lib/server/api-keys';
+import { decideUserAccess, jsonBody, toAccessUser } from '$lib/server/entitlements';
+import { findUserById } from '$lib/server/ids';
 import { notifyTasksChanged } from '$lib/server/task-events';
 import { createMcpServer } from '../../../../mcp/index.js';
 
@@ -8,27 +11,29 @@ export const GET: RequestHandler = async ({ request }) => {
 	const apiKey = request.headers.get('authorization')?.replace('Bearer ', '').trim();
 
 	if (!apiKey) {
-		return new Response(JSON.stringify({ error: 'Missing API key' }), {
-			status: 401,
-			headers: { 'Content-Type': 'application/json' }
-		});
+		return jsonBody({ error: 'Missing API key' }, 401);
 	}
 
 	const db = (await mongoDbClient).db();
-	const keyDoc = await db.collection('api_keys').findOne({ _id: apiKey });
+	const keys = asApiKeyStore(db.collection('api_keys'));
+	const keyDoc = await findApiKeyBySecret(keys, apiKey);
 
 	if (!keyDoc) {
-		return new Response(JSON.stringify({ error: 'Invalid API key' }), {
-			status: 401,
-			headers: { 'Content-Type': 'application/json' }
-		});
+		return jsonBody({ error: 'Invalid API key' }, 401);
 	}
 
-	await db.collection('api_keys').updateOne({ _id: apiKey }, { $set: { last_used: Date.now() } });
+	const user = await findUserById(db.collection('users'), keyDoc.user_id);
+	const access = decideUserAccess(toAccessUser(user));
+	if (!access.ok) {
+		return jsonBody(access.body, access.status);
+	}
+
+	await touchApiKey(keys, keyDoc);
 
 	const sessionId = crypto.randomUUID();
 	const encoder = new TextEncoder();
 	const client = await mongoDbClient;
+	const userId = String(keyDoc.user_id);
 
 	let heartbeat: ReturnType<typeof setInterval>;
 
@@ -37,7 +42,11 @@ export const GET: RequestHandler = async ({ request }) => {
 			const enqueue = (text: string) => controller.enqueue(encoder.encode(text));
 
 			heartbeat = setInterval(() => {
-				try { enqueue(': heartbeat\n\n'); } catch { clearInterval(heartbeat); }
+				try {
+					enqueue(': heartbeat\n\n');
+				} catch {
+					clearInterval(heartbeat);
+				}
 			}, 30_000);
 
 			const transport: McpTransport = {
@@ -56,16 +65,22 @@ export const GET: RequestHandler = async ({ request }) => {
 				async close() {
 					clearInterval(heartbeat);
 					mcpSessions.delete(sessionId);
-					try { controller.close(); } catch { /* already cancelled */ }
+					try {
+						controller.close();
+					} catch {
+						/* already cancelled */
+					}
 				}
-			} as McpTransport & { start: () => Promise<void>; onclose?: () => void; onerror?: (e: Error) => void };
+			} as McpTransport & {
+				start: () => Promise<void>;
+				onclose?: () => void;
+				onerror?: (e: Error) => void;
+			};
 
-			const server = createMcpServer(keyDoc.user_id, client, () =>
-				notifyTasksChanged(keyDoc.user_id)
-			);
-			await server.connect(transport as any);
+			const server = createMcpServer(userId, client, () => notifyTasksChanged(userId));
+			await server.connect(transport as never);
 
-			mcpSessions.set(sessionId, transport);
+			mcpSessions.set(sessionId, { transport, userId });
 		},
 
 		cancel() {
@@ -78,7 +93,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		headers: {
 			'Content-Type': 'text/event-stream',
 			'Cache-Control': 'no-cache',
-			'Connection': 'keep-alive',
+			Connection: 'keep-alive',
 			'Access-Control-Allow-Origin': '*'
 		}
 	});

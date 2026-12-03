@@ -5,7 +5,8 @@ import { building } from '$app/environment';
 import { csrf } from './hooks/csrf';
 import { startUnverifiedAccountCleanup } from '$lib/server/cleanup-unverified';
 
-const allowedPaths: string[] = [];
+// Stripe posts the webhook with no browser session. CSRF must not block it.
+const allowedPaths: string[] = ['/api/stripe/webhook'];
 const allowedOrigins: string[] = [
 	'https://appleid.apple.com',
 	'http://localhost:5173',

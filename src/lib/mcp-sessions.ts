@@ -7,4 +7,9 @@ export interface McpTransport {
 	close: () => Promise<void>;
 }
 
-export const mcpSessions = new Map<string, McpTransport>();
+export interface McpSessionRecord {
+	transport: McpTransport;
+	userId: string;
+}
+
+export const mcpSessions = new Map<string, McpSessionRecord>();

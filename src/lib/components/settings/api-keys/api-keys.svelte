@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Button from '@awenovations/aura/button.svelte';
 	import TextField from '@awenovations/aura/text-field.svelte';
 	import { showToast } from '@awenovations/aura/toast.store';
@@ -6,8 +7,9 @@
 	let { user } = $props();
 
 	interface ApiKey {
-		_id: string;
+		id: string;
 		name: string;
+		prefix: string | null;
 		created_at: number;
 		last_used: number | null;
 	}
@@ -26,7 +28,7 @@
 		loading = false;
 	};
 
-	$effect(() => {
+	onMount(() => {
 		loadKeys();
 	});
 
@@ -60,7 +62,7 @@
 		});
 
 		if (res.ok) {
-			keys = keys.filter((k) => k._id !== keyId);
+			keys = keys.filter((k) => k.id !== keyId);
 			showToast({ severity: 'success', message: 'API key revoked' });
 		} else {
 			showToast({ severity: 'error', message: 'Failed to revoke key' });
@@ -108,7 +110,7 @@
 				name="key-name"
 				placeholder="Key name (e.g. Claude Desktop)"
 				value={newKeyName}
-				oninput={(e) => (newKeyName = e.currentTarget.value)}
+				oninput={(e: Event) => (newKeyName = (e.currentTarget as HTMLInputElement).value)}
 			>
 				{#snippet label()}<span>New key</span>{/snippet}
 			</TextField>
@@ -124,16 +126,19 @@
 		<span class="muted">No API keys yet.</span>
 	{:else}
 		<ul class="key-list">
-			{#each keys as key (key._id)}
+			{#each keys as key (key.id)}
 				<li>
 					<div class="key-info">
 						<span class="key-name">{key.name}</span>
 						<span class="key-meta">
+							{#if key.prefix}{key.prefix}… ·
+							{/if}
 							Created {formatDate(key.created_at)}
-							{#if key.last_used} · Last used {formatDate(key.last_used)}{/if}
+							{#if key.last_used}
+								· Last used {formatDate(key.last_used)}{/if}
 						</span>
 					</div>
-					<Button size="small" kind="outlined" variant="danger" onclick={() => revokeKey(key._id)}>
+					<Button size="small" kind="outlined" variant="danger" onclick={() => revokeKey(key.id)}>
 						Revoke
 					</Button>
 				</li>

@@ -1,11 +1,13 @@
 import { v4 as uuidv4 } from 'uuid';
 import { COLUMNS } from './list-columns.js';
+import { projectTask, projectionOptions } from './sanitize-task.js';
 
 /** @param {string} userId @param {import('mongodb').MongoClient} mongoClient @param {Record<string,any>} args @param {() => void} [notify] */
 export async function createTask(userId, mongoClient, args, notify = () => {}) {
 	const tasks = mongoClient.db().collection('tasks');
 	const now = Date.now();
 
+	/** @type {Record<string, any>} */
 	const doc = {
 		_id: uuidv4(),
 		taskName: args.title,
@@ -25,12 +27,16 @@ export async function createTask(userId, mongoClient, args, notify = () => {}) {
 	}
 	if (args.project_id) doc.project_id = args.project_id;
 
-	await tasks.insertOne(doc);
+	await tasks.insertOne(/** @type {any} */ (doc));
 	notify();
 
-	const inserted = await tasks.findOne({ _id: doc._id });
+	const inserted = await tasks.findOne(/** @type {any} */ ({ _id: doc._id }));
+	const slim = projectTask(
+		/** @type {Record<string, any>} */ (inserted ?? doc),
+		projectionOptions({})
+	);
 
-	return { content: [{ type: 'text', text: JSON.stringify(inserted, null, 2) }] };
+	return { content: [{ type: 'text', text: JSON.stringify(slim) }] };
 }
 
 export const createTaskDefinition = {
