@@ -44,7 +44,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="BoardBuddy kanban board with draw.io diagrams and MCP server"
+		content="BoardBuddy simple kanban board with draw.io diagrams built in"
 	/>
 	<meta property="og:locale" content="en_US" />
 	<meta name="twitter:card" content="summary_large_image" />

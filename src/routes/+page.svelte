@@ -6,7 +6,7 @@
 </script>
 
 <Seo
-	title="BoardBuddy: Kanban Board with draw.io & MCP Server | $30 Once"
+	title="BoardBuddy — Simple Kanban Board with draw.io Diagrams | $30 Once"
 	description="Browser-based kanban board with built-in draw.io diagrams and an MCP server for Claude Code and Cursor. 3-day free trial, no card. $30 one-time, yours for life."
 	path="/"
 	jsonLd={[softwareApplicationLd, websiteLd, organizationLd]}

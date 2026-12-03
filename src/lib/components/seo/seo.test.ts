@@ -1,16 +1,17 @@
+import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import Seo from './seo.svelte';
 import { organizationLd, softwareApplicationLd, websiteLd } from '$lib/seo/schema';
 
-function head(props: Record<string, unknown>) {
+function head(props: ComponentProps<typeof Seo>) {
 	return render(Seo, { props }).head;
 }
 
 describe('Seo head', () => {
 	it('renders indexable homepage metadata and escaped JSON-LD', () => {
 		const html = head({
-			title: 'BoardBuddy: Kanban Board with draw.io & MCP Server | $30 Once',
+			title: 'BoardBuddy — Simple Kanban Board with draw.io Diagrams | $30 Once',
 			description:
 				'Browser-based kanban board with built-in draw.io diagrams and an MCP server for Claude Code and Cursor. 3-day free trial, no card. $30 one-time, yours for life.',
 			path: '/',
@@ -18,7 +19,7 @@ describe('Seo head', () => {
 		});
 
 		expect(html).toContain(
-			'<title>BoardBuddy: Kanban Board with draw.io &amp; MCP Server | $30 Once</title>'
+			'<title>BoardBuddy — Simple Kanban Board with draw.io Diagrams | $30 Once</title>'
 		);
 		expect(html).toContain('name="description"');
 		expect(html).toContain('rel="canonical" href="https://boardbuddy.cloud/"');
@@ -30,7 +31,7 @@ describe('Seo head', () => {
 		expect(html).toContain('property="og:image:width" content="1200"');
 		expect(html).toContain('property="og:image:height" content="630"');
 		expect(html).toContain(
-			'property="og:image:alt" content="BoardBuddy kanban board with draw.io diagrams and MCP server"'
+			'property="og:image:alt" content="BoardBuddy simple kanban board with draw.io diagrams built in"'
 		);
 		expect(html).toContain('property="og:locale" content="en_US"');
 		expect(html).toContain('name="twitter:card" content="summary_large_image"');
