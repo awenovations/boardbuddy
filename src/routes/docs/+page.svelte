@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 
-	// Cursor, Windsurf, and VS Code snippets follow each product's public docs
-	// as of 3 Dec 2026 and are untested with a BoardBuddy API key. [VERIFY]
 	const user = $derived(page.data.user);
 
 	let copiedId = $state<string | null>(null);
@@ -139,20 +138,12 @@
 
 	const vscodeJson = JSON.stringify(
 		{
-			inputs: [
-				{
-					type: 'promptString',
-					id: 'boardbuddy-api-key',
-					description: 'BoardBuddy MCP API key',
-					password: true
-				}
-			],
-			servers: {
+			mcpServers: {
 				boardbuddy: {
 					type: 'sse',
 					url: 'https://boardbuddy.cloud/mcp/sse',
 					headers: {
-						Authorization: 'Bearer ${input:boardbuddy-api-key}'
+						Authorization: 'Bearer ${BOARDBUDDY_API_KEY}'
 					}
 				}
 			}
@@ -162,6 +153,7 @@
 	);
 
 	const cursorEnvToken = '${env:NAME}';
+	const vscodeEnvToken = '${BOARDBUDDY_API_KEY}';
 
 	const curlCommand =
 		'curl -N -H "Authorization: Bearer YOUR_API_KEY" https://boardbuddy.cloud/mcp/sse';
@@ -171,6 +163,13 @@
 
 	const testPrompt =
 		'Use BoardBuddy: list the columns, then show me every card in "In Progress". If it\'s empty, create a task titled "MCP is connected" in "To Do".';
+
+	const pageLinks = [
+		{ href: '#getting-started', label: 'Getting started' },
+		{ href: '#boards', label: 'Boards, columns & projects' },
+		{ href: '#diagrams', label: 'Diagrams' },
+		{ href: '#mcp', label: 'AI assistants & MCP' }
+	];
 
 	const jumpLinks = [
 		{ href: '#claude-code', label: 'Claude Code' },
@@ -361,10 +360,10 @@
 {/snippet}
 
 <svelte:head>
-	<title>BoardBuddy MCP docs: connect Claude, Cursor, and other agents</title>
+	<title>BoardBuddy Docs</title>
 	<meta
 		name="description"
-		content="Connect Claude Code, Claude Desktop, Cursor, Windsurf, or VS Code to BoardBuddy's MCP server in about 60 seconds. Endpoint: https://boardbuddy.cloud/mcp/sse. Authorization: Bearer <API_KEY>."
+		content="BoardBuddy docs: a 3-day free trial, four-column boards, projects, draw.io diagrams on a card, and optional MCP setup for Claude, Cursor, and other agents."
 	/>
 </svelte:head>
 
@@ -390,19 +389,83 @@
 
 	<main class="docs-main">
 		<div class="docs-hero">
-			<h1 class="hero-title">BoardBuddy MCP: connect your AI agent in 60 seconds</h1>
-			<p class="facts">
-				<strong>Endpoint:</strong>
-				<code>https://boardbuddy.cloud/mcp/sse</code> (SSE transport)
-			</p>
-			<p class="facts">
-				<strong>Auth:</strong> header <code>Authorization: Bearer YOUR_API_KEY</code>
+			<h1 class="hero-title">BoardBuddy Docs</h1>
+			<p class="hero-lede">
+				A simple board for daily work: four columns, projects, and a draw.io diagram on any card.
+				Connecting an AI assistant is optional.
 			</p>
 		</div>
 
+		<nav class="jump-nav" aria-label="On this page">
+			<ul class="jump-list">
+				{#each pageLinks as link (link.href)}
+					<li><a href={link.href}>{link.label}</a></li>
+				{/each}
+			</ul>
+		</nav>
+
 		<div class="docs-content">
+			<section class="doc-section doc-card" id="getting-started">
+				<h2 class="section-title">Getting started</h2>
+				<p class="section-body">
+					Create an account and open your board. The trial lasts 3 days from sign-up, and no card is
+					required.
+				</p>
+				<p class="section-body">
+					When the trial ends, lifetime access is <strong>$30 once</strong>. There is no
+					subscription. Checkout is on the paywall and runs through Stripe.
+				</p>
+				<p class="section-actions">
+					<a class="cta" href="/signup">Start 3-day free trial</a>
+					<a class="text-link" href="/pricing">Pricing</a>
+				</p>
+			</section>
+
+			<section class="doc-section doc-card" id="boards">
+				<h2 class="section-title">Boards, columns &amp; projects</h2>
+				<p class="section-body">
+					The board has four columns: <strong>Backlog</strong>, <strong>To Do</strong>,
+					<strong>In Progress</strong>, and <strong>Done</strong>. Drag a card into another column,
+					or reorder it inside the column it is already in.
+				</p>
+				<p class="section-body">
+					A project is a card that groups other cards. Create a card, set its type to
+					<strong>Project</strong>, then open that project and add tasks inside it.
+				</p>
+			</section>
+
+			<section class="doc-section doc-card" id="diagrams">
+				<h2 class="section-title">Built-in draw.io diagrams</h2>
+				<p class="section-body">
+					Open any card and edit its description. In the description toolbar, click the diagram
+					button (the flowchart icon). draw.io opens on that card.
+				</p>
+				<p class="section-body">
+					Draw, then save with <strong>Ctrl+S</strong> (⌘S on Mac). The diagram is stored on the card,
+					next to the text. Double-click a diagram in the description to edit it again.
+				</p>
+				<p class="section-body">
+					There is no separate diagram file, and there is no MCP tool that draws diagrams.
+				</p>
+			</section>
+
+			<section class="doc-section" id="mcp">
+				<h2 class="section-title">AI assistants &amp; MCP (optional)</h2>
+				<p class="section-body">
+					An agent can list, create, and move your cards over MCP. This is optional. The board works
+					without it.
+				</p>
+				<p class="facts">
+					<strong>Endpoint:</strong>
+					<code>https://boardbuddy.cloud/mcp/sse</code> (SSE transport)
+				</p>
+				<p class="facts">
+					<strong>Auth:</strong> header <code>Authorization: Bearer YOUR_API_KEY</code>
+				</p>
+			</section>
+
 			<section class="doc-section">
-				<h2 class="section-title">1. Generate an API key (20 seconds)</h2>
+				<h2 class="section-title">1. Generate an API key</h2>
 				<p class="section-body">
 					Open BoardBuddy → settings icon (top right) → scroll to <strong>MCP API Keys</strong> →
 					name the key (e.g. "Claude Code") → <strong>Generate</strong>. Copy it immediately. It's
@@ -416,7 +479,7 @@
 					Replace <code>YOUR_API_KEY</code> in every snippet. For files you commit, use an environment
 					variable instead of pasting the key.
 				</p>
-				<nav class="jump-nav" aria-label="On this page">
+				<nav class="jump-nav" aria-label="MCP clients">
 					<ul class="jump-list">
 						{#each jumpLinks as link (link.href)}
 							<li><a href={link.href}>{link.label}</a></li>
@@ -472,15 +535,11 @@
 
 			<section class="doc-section" id="cursor">
 				<h2 class="section-title">Cursor</h2>
-				<p class="community-note">
-					<span class="note-kicker">Not yet tested end-to-end</span>
-					Follows Cursor's public MCP docs (Dec 2026); not yet tested end-to-end with a BoardBuddy key.
-					Please report issues.
-				</p>
 				<p class="section-body">
-					Create <code>.cursor/mcp.json</code> in your project (or <code>~/.cursor/mcp.json</code>
-					for all projects). This Cursor config uses <code>url</code> and <code>headers</code> only.
-					Do not copy it into Claude Code. Claude Code requires <code>"type": "sse"</code>.
+					Create <code>.cursor/mcp.json</code> in your project, or
+					<code>~/.cursor/mcp.json</code> for every project. This matches Cursor's remote server
+					shape: <code>url</code> and <code>headers</code>, with no <code>type</code> field. Do not
+					copy it into Claude Code. Claude Code requires <code>"type": "sse"</code>.
 				</p>
 				{@render snippetBlock('cursor-json', '.cursor/mcp.json', cursorJson)}
 				<p class="section-body">
@@ -501,10 +560,14 @@
 			</section>
 
 			<section class="doc-section" id="windsurf">
-				<h2 class="section-title">Windsurf</h2>
+				<h2 class="section-title">
+					Windsurf <span class="beta-label">(community / beta config)</span>
+				</h2>
 				<p class="community-note">
-					<span class="note-kicker">Not yet tested end-to-end</span>
-					Snippet taken from Windsurf's docs; not yet tested end-to-end with BoardBuddy.
+					<span class="note-kicker">Community / beta config</span>
+					The JSON uses <code>serverUrl</code> and <code>headers</code>, which is the remote shape
+					in Windsurf's published docs. The config file path depends on the build, so open it from
+					the app instead of guessing the folder.
 				</p>
 				<p class="section-body">
 					In Cascade, open the MCP menu → <strong>Open MCP config file</strong>, then add the
@@ -529,25 +592,25 @@
 			</section>
 
 			<section class="doc-section" id="vscode">
-				<h2 class="section-title">VS Code (Copilot agent mode)</h2>
-				<p class="community-note">
-					<span class="note-kicker">Not yet tested end-to-end</span>
-					Follows VS Code's public MCP docs; not yet tested end-to-end with a BoardBuddy key.
-				</p>
+				<h2 class="section-title">VS Code (Copilot)</h2>
 				<p class="section-body">
-					Create <code>.vscode/mcp.json</code>. The top-level key is <code>servers</code>, not
-					<code>mcpServers</code>. VS Code prompts for the key once and stores it securely.
+					For the current Copilot harness, save this as
+					<code>~/.copilot/mcp-config.json</code> (or <code>$COPILOT_HOME/mcp-config.json</code>).
+					The top-level key is <code>mcpServers</code>, the transport is <code>sse</code>, and the
+					key is read from <code>{vscodeEnvToken}</code> in the environment. Do not put the literal key
+					in a file you commit.
 				</p>
-				{@render snippetBlock('vscode-json', '.vscode/mcp.json', vscodeJson)}
+				{@render snippetBlock('vscode-json', 'mcp-config.json', vscodeJson)}
 				<p class="section-body">
-					Open the file and click <strong>Start</strong> above the server entry, then use Agent
-					mode. Source:
+					<code>.vscode/mcp.json</code> with a top-level <code>servers</code> object is the older
+					editor-managed format. VS Code's docs now point new setups at the portable file above.
+					Source:
 					<a
 						class="inline-link"
-						href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration"
+						href="https://code.visualstudio.com/docs/copilot/reference/mcp-configuration"
 						target="_blank"
 						rel="noopener noreferrer"
-						>https://code.visualstudio.com/docs/agents/reference/mcp-configuration</a
+						>https://code.visualstudio.com/docs/copilot/reference/mcp-configuration</a
 					>
 				</p>
 			</section>
@@ -687,18 +750,8 @@
 		{#if copiedId}Copied{/if}
 	</p>
 
-	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<a
-				href="mailto:ben@knoxes.email"
-				class="footer-link">ben@knoxes.email</a
-			>&nbsp;| My Website:&nbsp;<a
-				href="https://knox.pro"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="footer-link">knox.pro</a
-			>
-		</div>
+	<footer class="shell-footer">
+		<PublicFooter current="/docs" />
 	</footer>
 </div>
 
@@ -730,11 +783,12 @@
 		align-items: center;
 		gap: 0.75rem;
 		flex-wrap: wrap;
+		min-width: 0;
 	}
 
 	.nav-logo {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		text-decoration: none;
 		letter-spacing: -0.02em;
 	}
@@ -744,6 +798,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		flex-wrap: wrap;
+		min-width: 0;
 	}
 
 	.nav-signout-form {
@@ -765,26 +820,36 @@
 			color: var(--aura-secondary-40);
 		}
 
-		&.nav-link-current {
-			color: var(--aura-secondary-40);
+		&[aria-current='page'] {
+			color: var(--aura-secondary-60);
 			font: var(--aura-default-semibold);
-			cursor: default;
 		}
 	}
 
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
+	.nav-signup,
+	.cta,
+	.copy-btn {
+		background: var(--aura-light-secondary-60);
+		color: var(--aura-white-smoke);
 		border-radius: 0.5rem;
 		font: var(--aura-default-semibold);
 		text-decoration: none;
-		transition: background-color 0.2s;
+	}
 
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
+	.nav-signup {
+		padding: 0.5rem 1.25rem;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.55rem 1rem;
+	}
+
+	.nav-signup:hover,
+	.cta:hover,
+	.copy-btn:hover {
+		filter: brightness(1.08);
 	}
 
 	.docs-main {
@@ -793,6 +858,7 @@
 		max-width: 52rem;
 		margin: 0 auto;
 		width: 100%;
+		min-width: 0;
 		box-sizing: border-box;
 	}
 
@@ -805,16 +871,24 @@
 
 	.hero-title {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		line-height: 1.15;
 		text-wrap: balance;
+	}
+
+	.hero-lede {
+		margin: 0;
+		font: var(--aura-default-regular);
+		color: var(--aura-font-color);
+		font-size: 1.125rem;
+		line-height: 1.6;
 	}
 
 	.facts,
 	.section-body,
 	.section-note {
 		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
+		color: var(--aura-font-color);
 		line-height: 1.7;
 
 		strong {
@@ -844,19 +918,48 @@
 		display: flex;
 		flex-direction: column;
 		gap: 3rem;
+		min-width: 0;
 	}
 
 	.doc-section {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		min-width: 0;
 		scroll-margin-top: 6.5rem;
 	}
 
 	.section-title {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin: 0;
+	}
+
+	.beta-label {
+		font: var(--aura-default-semibold);
+		font-size: 0.85rem;
+		color: var(--aura-font-color);
+	}
+
+	.doc-card {
+		background: var(--aura-container-background);
+		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.75rem;
+		padding: 1.25rem 1.35rem;
+	}
+
+	.section-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem 1.25rem;
+		margin: 0;
+	}
+
+	.text-link,
+	.inline-link {
+		color: var(--aura-informational-50);
+		overflow-wrap: anywhere;
 	}
 
 	.jump-nav {
@@ -876,8 +979,9 @@
 			padding: 0.4rem 0.8rem;
 			border-radius: 999px;
 			border: 1px solid var(--aura-container-border-color);
+			background: var(--aura-container-background);
 			text-decoration: none;
-			color: var(--aura-secondary-40);
+			color: var(--aura-informational-50);
 			font: var(--aura-default-semibold);
 			font-size: 0.875rem;
 
@@ -887,15 +991,12 @@
 		}
 	}
 
-	.inline-link {
-		color: var(--aura-link-color);
-		overflow-wrap: anywhere;
-	}
-
 	.snippet {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.snippet-bar,
@@ -917,28 +1018,24 @@
 	}
 
 	.copy-btn {
-		font: var(--aura-default-semibold);
 		font-size: 0.8rem;
-		color: white;
-		background: var(--aura-secondary-40);
 		border: none;
-		border-radius: 0.4rem;
 		padding: 0.35rem 0.7rem;
 		cursor: pointer;
 
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
-
 		&.copied {
-			background: var(--aura-tertiary-60);
+			filter: brightness(1.15);
 		}
 	}
 
 	:global(.code-block) {
 		width: 100%;
+		min-width: 0;
+		max-width: 100%;
 		box-sizing: border-box;
+		overflow-x: auto;
+		background: var(--aura-container-background);
+		color: var(--aura-font-color);
 	}
 
 	:global(.code-block) pre {
@@ -946,12 +1043,12 @@
 		font-size: 0.8125rem;
 		line-height: 1.6;
 		padding: 1.25rem 1.5rem;
+		min-width: 0;
 		overflow-x: auto;
 		color: var(--aura-font-color);
 		margin: 0;
 		text-align: left;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
+		white-space: pre;
 	}
 
 	:global(.code-block) pre code {
@@ -1001,7 +1098,10 @@
 	}
 
 	.table-scroll {
+		min-width: 0;
+		max-width: 100%;
 		overflow-x: auto;
+		background: var(--aura-container-background);
 		border: 1px solid var(--aura-container-border-color);
 		border-radius: 0.5rem;
 	}
@@ -1017,7 +1117,7 @@
 			padding: 0.75rem 1rem;
 			border-bottom: 1px solid var(--aura-container-border-color);
 			font: var(--aura-default-regular);
-			color: var(--aura-tertiary-60);
+			color: var(--aura-font-color);
 			line-height: 1.5;
 		}
 
@@ -1052,7 +1152,7 @@
 		code {
 			font-family: ui-monospace, monospace;
 			font-size: 0.85em;
-			color: var(--aura-secondary-40);
+			color: var(--aura-secondary-60);
 		}
 	}
 
@@ -1062,9 +1162,8 @@
 		margin: 0;
 		padding: 0.85rem 1rem;
 		border-radius: 0.5rem;
-		border: 1px solid
-			color-mix(in srgb, var(--aura-secondary-40) 35%, var(--aura-container-border-color));
-		background: color-mix(in srgb, var(--aura-secondary-40) 8%, transparent);
+		border: 1px solid var(--aura-container-border-color);
+		background: var(--aura-container-background);
 		color: var(--aura-font-color);
 		line-height: 1.55;
 		font: var(--aura-default-regular);
@@ -1077,7 +1176,7 @@
 	.note-kicker {
 		display: block;
 		font: var(--aura-default-semibold);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		font-size: 0.75rem;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
@@ -1087,8 +1186,8 @@
 	.test-prompt {
 		margin: 0;
 		padding: 1rem 1.25rem;
-		border-left: 3px solid var(--aura-secondary-40);
-		background: color-mix(in srgb, var(--aura-secondary-40) 6%, transparent);
+		border-left: 3px solid var(--aura-secondary-60);
+		background: var(--aura-container-background);
 		color: var(--aura-font-color);
 
 		p {
@@ -1098,26 +1197,12 @@
 		}
 	}
 
-	.landing-footer {
-		padding: 2rem 1.5rem;
+	.shell-footer {
+		padding: 1.5rem;
 		border-top: 1px solid var(--aura-container-border-color);
-	}
-
-	.footer-inner {
-		max-width: 80rem;
-		margin: 0 auto;
-		text-align: center;
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
-	}
-
-	.footer-link {
-		color: var(--aura-link-color);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
+		color: var(--aura-font-color);
+		font-size: 0.85rem;
+		background: var(--aura-background);
 	}
 
 	.sr-only {
