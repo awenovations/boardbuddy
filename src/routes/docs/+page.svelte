@@ -221,8 +221,12 @@
 		},
 		{
 			name: 'list_tasks',
-			does: codes('List your cards; filter by project, column, or root-level only'),
-			args: codes('`project_id`, `column`, `root_only`')
+			does: codes(
+				'List your cards; filter by project, column, or root-level only. Diagrams are omitted unless `include_diagrams` is true. Defaults to 50 cards.'
+			),
+			args: codes(
+				'`project_id`, `column`, `root_only`, `limit`, `summary`, `include_description`, `include_diagrams`'
+			)
 		},
 		{
 			name: 'create_task',
@@ -250,8 +254,10 @@
 		},
 		{
 			name: 'get_project',
-			does: codes('A project card plus all its child tasks'),
-			args: codes('`project_id`*')
+			does: codes(
+				'A project card plus its child tasks. Diagrams are omitted unless `include_diagrams` is true.'
+			),
+			args: codes('`project_id`*, `limit`, `summary`, `include_description`, `include_diagrams`')
 		},
 		{
 			name: 'get_user_profile',
@@ -300,9 +306,12 @@
 		},
 		{
 			id: 'paywall',
-			symptom: codes('Redirect to the paywall / "Trial ended"'),
+			symptom: [{ t: 'code', v: '402 Trial ended' }],
 			fix: [
-				{ t: 'text', v: 'Unlock lifetime access at ' },
+				{
+					t: 'text',
+					v: 'The account is past the 72-hour trial and does not have lifetime access. Unlock it at '
+				},
 				{
 					t: 'link',
 					v: 'https://boardbuddy.cloud/paywall',
@@ -676,7 +685,9 @@
 				<p class="tip">
 					<span class="note-kicker">Tip</span>
 					Ask your agent for column names first (<code>list_columns</code>) and filter with
-					<code>list_tasks</code> <code>column</code> or <code>project_id</code> to keep responses small.
+					<code>list_tasks</code> <code>column</code> or <code>project_id</code> before raising
+					<code>limit</code>. Diagrams stay out of the response unless you pass
+					<code>include_diagrams</code>.
 				</p>
 			</section>
 
@@ -705,8 +716,9 @@
 				</div>
 				<p class="section-note"><code>*</code> = required.</p>
 				<p class="section-body">
-					Card descriptions are rich-text HTML. draw.io diagrams embedded in a description are
-					included in that HTML. <strong>There is no dedicated diagram tool.</strong>
+					Card descriptions are rich-text HTML. draw.io SVG and XML in a description are replaced
+					with a short placeholder unless <code>include_diagrams</code> is true.
+					<strong>There is no dedicated diagram tool.</strong>
 				</p>
 			</section>
 
