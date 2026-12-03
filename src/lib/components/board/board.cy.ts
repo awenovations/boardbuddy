@@ -87,4 +87,59 @@ describe('when loading buddy board', () => {
 			cy.get('[data-cy=task-card]').should('have.length', 4);
 		});
 	});
+
+	describe('when a description contains raw html tags', () => {
+		it('keeps every column and renders the tags as text', () => {
+			cy.mount(Board, {
+				props: {
+					cards: [
+						{
+							_id: 'xss-backlog',
+							taskName: 'Broken',
+							description: '<title>unclosed <script>alert(1)</script> <svelte:head> Array<string>',
+							assignee: 'Ada',
+							taskType: 'bug fix',
+							user_id: 'user',
+							order: 0,
+							column: 'Backlog'
+						},
+						{
+							_id: 'quill-progress',
+							taskName: 'Doing',
+							description: '<p>Hello <strong>bold</strong></p>',
+							assignee: 'Ada',
+							taskType: 'user story',
+							user_id: 'user',
+							order: 0,
+							column: 'In Progress'
+						},
+						{
+							_id: 'diagram-done',
+							taskName: 'Finished',
+							description:
+								'<img class="drawio-diagram" src="data:image/svg+xml;base64,PHN2Zy8+" data-drawio="QQ==">',
+							assignee: 'Ada',
+							taskType: 'user story',
+							user_id: 'user',
+							order: 0,
+							column: 'Done'
+						}
+					]
+				}
+			});
+
+			cy.get('[data-cy=column-header]').should('have.length', 4);
+			cy.contains('[data-cy=column-header]', 'In Progress').should('be.visible');
+			cy.contains('[data-cy=column-header]', 'Done').should('be.visible');
+			cy.contains('[data-cy=task-card-body]', '<title>').should('be.visible');
+			cy.contains('[data-cy=task-card-body]', 'Array<string>').should('be.visible');
+			cy.get('[data-cy=task-card-body] script').should('not.exist');
+			cy.get('[data-cy=task-card-body] title').should('not.exist');
+			cy.get('[data-cy=task-card-body] strong').should('contain', 'bold');
+			cy.get('img.drawio-diagram')
+				.should('have.attr', 'data-drawio', 'QQ==')
+				.and('have.attr', 'src')
+				.and('include', 'data:image/svg+xml');
+		});
+	});
 });

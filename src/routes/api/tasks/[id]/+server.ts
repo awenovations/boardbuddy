@@ -5,6 +5,7 @@ import type { RequestEvent } from './$types';
 import { type Card } from '$lib/components/task-card/types';
 import { clearEmptyStringProperties } from '$lib/helpers/api';
 import { notifyTasksChanged } from '$lib/server/task-events';
+import { renderTaskDescription } from '$lib/task-description';
 
 export async function PATCH({ cookies, request, params }: RequestEvent) {
 	const sessionId = cookies.get(lucia.sessionCookieName);
@@ -39,7 +40,11 @@ export async function PATCH({ cookies, request, params }: RequestEvent) {
 		});
 	}
 
-  clearEmptyStringProperties(body);
+	clearEmptyStringProperties(body);
+
+	if (typeof body.description === 'string') {
+		body.description = renderTaskDescription(body.description);
+	}
 
 	if (body.order !== undefined) {
 		body.order = Number(body.order);
@@ -53,10 +58,7 @@ export async function PATCH({ cookies, request, params }: RequestEvent) {
 
 	const updatedTask = { ...task, ...body, lastUpdateDate: Date.now() };
 
-	await tasks.updateOne(
-		{ _id: id as any },
-		{ $set: updatedTask }
-	);
+	await tasks.updateOne({ _id: id as any }, { $set: updatedTask });
 
 	if (body.order === -1) {
 		const columnTasks = await tasks
@@ -65,10 +67,7 @@ export async function PATCH({ cookies, request, params }: RequestEvent) {
 			.toArray();
 
 		for (let i = 0; i < columnTasks.length; i++) {
-			await tasks.updateOne(
-				{ _id: columnTasks[i]._id },
-				{ $set: { order: i } }
-			);
+			await tasks.updateOne({ _id: columnTasks[i]._id }, { $set: { order: i } });
 		}
 	}
 
