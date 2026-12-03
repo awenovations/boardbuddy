@@ -449,7 +449,7 @@
 
 	.hero-content {
 		position: relative;
-		max-width: 52rem;
+		max-width: 72rem;
 		margin: 0 auto;
 		display: flex;
 		flex-direction: column;
@@ -458,11 +458,13 @@
 	}
 
 	.hero-title {
+		max-width: 40rem;
 		font: var(--aura-display1);
 		color: var(--aura-secondary-40);
 		margin: 0 0 1rem;
 		line-height: 1.15;
 		font-size: clamp(2.4rem, 5vw, 3.25rem);
+		text-wrap: balance;
 	}
 
 	.hero-tagline {
