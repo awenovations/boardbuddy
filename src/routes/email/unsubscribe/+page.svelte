@@ -78,7 +78,7 @@
 	button {
 		appearance: none;
 		border: 0;
-		background: #5e78a8;
+		background: #244789;
 		color: #ffffff;
 		font: inherit;
 		font-weight: 600;

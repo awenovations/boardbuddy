@@ -1,4 +1,4 @@
-import { HOUR_MS, type EmailDef, type EmailKey } from './render';
+import { HOUR_MS, escapeHtml, inlineLink, type EmailDef, type EmailKey } from './render';
 
 const H = HOUR_MS;
 
@@ -65,7 +65,11 @@ export const EMAILS: Record<EmailKey, EmailDef> = {
 					'a rough layout before you build something'
 				]
 			},
-			{ t: 'p', s: `Try it on one card. It takes about two minutes: ${v.ctaUrl}` },
+			{
+				t: 'p',
+				s: `Try it on one card. It takes about two minutes: ${v.ctaUrl}`,
+				html: escapeHtml('Try it on one card. It takes about two minutes.')
+			},
 			{ t: 'cta' },
 			{
 				t: 'p',
@@ -149,7 +153,8 @@ export const EMAILS: Record<EmailKey, EmailDef> = {
 			{ t: 'sig' },
 			{
 				t: 'ps',
-				s: `P.S. Totally optional: if you use a coding assistant such as Claude or Cursor, BoardBuddy has an MCP server so it can read and update your board. Setup instructions are at ${v.docsUrl}. Ignore this if it's not your thing.`
+				s: `P.S. Totally optional: if you use a coding assistant such as Claude or Cursor, BoardBuddy has an MCP server so it can read and update your board. Setup instructions are at ${v.docsUrl}. Ignore this if it's not your thing.`,
+				html: `${escapeHtml('P.S. Totally optional: if you use a coding assistant such as Claude or Cursor, BoardBuddy has an MCP server so it can read and update your board. Setup instructions are at ')}${inlineLink(v.docsUrl, 'boardbuddy.cloud/docs')}${escapeHtml(". Ignore this if it's not your thing.")}`
 			}
 		]
 	},
@@ -176,7 +181,10 @@ export const EMAILS: Record<EmailKey, EmailDef> = {
 			},
 			{
 				t: 'p',
-				s: `If you'd like to pick up where you left off, lifetime access is $30, paid once. No subscription, no recurring charge: ${v.ctaUrl}`
+				s: `If you'd like to pick up where you left off, lifetime access is $30, paid once. No subscription, no recurring charge: ${v.ctaUrl}`,
+				html: escapeHtml(
+					"If you'd like to pick up where you left off, lifetime access is $30, paid once. No subscription, no recurring charge."
+				)
 			},
 			{ t: 'cta' },
 			{

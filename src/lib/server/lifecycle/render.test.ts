@@ -132,6 +132,51 @@ describe('renderEmail', () => {
 		}
 	});
 
+	it('keeps raw tracking URLs in the plain text and out of the HTML card', () => {
+		const diagramVars = baseVars();
+		const winbackVars = baseVars({
+			ctaUrl:
+				'https://boardbuddy.cloud/paywall/pay?utm_source=lifecycle&utm_medium=email&utm_campaign=winback_d5'
+		});
+		const paidVars = baseVars({
+			ctaUrl:
+				'https://boardbuddy.cloud/app?utm_source=lifecycle&utm_medium=email&utm_campaign=paid_welcome',
+			docsUrl:
+				'https://boardbuddy.cloud/docs?utm_source=lifecycle&utm_medium=email&utm_campaign=paid_welcome'
+		});
+		const diagrams = renderEmail(EMAILS.trial_diagrams_d2, diagramVars);
+		const winback = renderEmail(EMAILS.winback_d5, winbackVars);
+		const paid = renderEmail(EMAILS.paid_welcome, paidVars);
+
+		expect(diagrams.text).toContain(diagramVars.ctaUrl);
+		expect(winback.text).toContain(winbackVars.ctaUrl);
+		expect(paid.text).toContain(paidVars.docsUrl);
+
+		for (const rendered of [
+			diagrams,
+			winback,
+			paid,
+			renderEmail(EMAILS.trial_welcome_d0, baseVars()),
+			renderEmail(EMAILS.trial_ending_h60, baseVars())
+		]) {
+			const visible = rendered.html.replace(/href="[^"]*"/g, '');
+			expect(visible).not.toMatch(/https:\/\//);
+			expect(rendered.html).toContain('background:#244789');
+			expect(rendered.html).toContain('overflow-wrap:anywhere');
+			expect(rendered.html).toContain('word-break:break-word');
+		}
+
+		expect(diagrams.html).toContain('Try it on one card. It takes about two minutes.');
+		expect(diagrams.html).not.toContain('two minutes: https');
+		expect(winback.html).toContain('No subscription, no recurring charge.');
+		expect(winback.html).not.toContain('recurring charge: https');
+		expect(paid.html).toContain(
+			'<a class="inline" href="https://boardbuddy.cloud/docs?utm_source=lifecycle&amp;utm_medium=email&amp;utm_campaign=paid_welcome">boardbuddy.cloud/docs</a>'
+		);
+		expect(paid.html).toContain('color:#244789');
+		expect(paid.html).toContain('color:#8aa3d1');
+	});
+
 	it('greets Apple users as there', () => {
 		const rendered = renderEmail(EMAILS.trial_welcome_d0, baseVars({ firstName: 'there' }));
 		expect(rendered.text.startsWith('Hi there,')).toBe(true);

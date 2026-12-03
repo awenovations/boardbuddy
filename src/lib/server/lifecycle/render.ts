@@ -6,11 +6,11 @@ export type EmailKey =
 export type BlockWhen = 'hasCards' | 'hasDiagram';
 
 export type Block =
-	| { t: 'p'; s: string; when?: BlockWhen }
+	| { t: 'p'; s: string; html?: string; when?: BlockWhen }
 	| { t: 'ul' | 'ol'; items: string[]; when?: BlockWhen }
 	| { t: 'cta'; when?: BlockWhen }
 	| { t: 'sig'; when?: BlockWhen }
-	| { t: 'ps'; s: string; when?: BlockWhen };
+	| { t: 'ps'; s: string; html?: string; when?: BlockWhen };
 
 export interface Vars {
 	firstName: string;
@@ -49,15 +49,18 @@ const TEMPLATE = `<!doctype html>
 <style>
   body{margin:0;padding:0;background:#f5f5f5;-webkit-text-size-adjust:100%}
   .wrap{max-width:560px;margin:0 auto;padding:24px 16px}
-  .card{background:#ffffff;border-radius:8px;padding:28px 24px;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2b2e33}
+  .card{background:#ffffff;border-radius:8px;padding:28px 24px;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2b2e33;overflow-wrap:anywhere;word-break:break-word}
   .card p{margin:0 0 16px} .card ul,.card ol{margin:0 0 16px;padding-left:22px} .card li{margin:0 0 6px}
-  .btn{display:inline-block;background:#5E78A8;color:#ffffff !important;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:6px;min-height:44px;box-sizing:border-box;line-height:20px}
-  .muted{font:12px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#6b7078;padding:16px 8px 0;overflow-wrap:anywhere}
+  .card a,.muted a{overflow-wrap:anywhere;word-break:break-word}
+  .btn{display:inline-block;background:#244789;color:#ffffff !important;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:6px;min-height:44px;box-sizing:border-box;line-height:20px}
+  .inline{color:#244789;text-decoration:underline}
+  .muted{font:12px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#6b7078;padding:16px 8px 0;overflow-wrap:anywhere;word-break:break-word}
   .muted a{color:#6b7078}
   @media (prefers-color-scheme: dark){
     body{background:#121316 !important}
     .card{background:#1c1e22 !important;color:#e6e7ea !important}
     .btn{background:#8aa3d1 !important;color:#10131a !important}
+    .inline{color:#8aa3d1 !important}
     .muted,.muted a{color:#9aa0a8 !important}
   }
   @media (max-width:480px){ .card{padding:22px 18px !important} .btn{display:block;text-align:center} }
@@ -80,6 +83,11 @@ export function escapeHtml(value: string) {
 		.replace(/</g, '&lt;')
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;');
+}
+
+/** Short labeled link. The plain-text body keeps the raw URL; HTML does not print it. */
+export function inlineLink(href: string, label: string) {
+	return `<a class="inline" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
 }
 
 /** First token of the display name. Apple private-relay names and blanks become "there". */
@@ -139,7 +147,7 @@ function blockText(block: Block, def: EmailDef, vars: Vars) {
 }
 
 function blockHtml(block: Block, def: EmailDef, vars: Vars) {
-	if (block.t === 'p' || block.t === 'ps') return `<p>${escapeHtml(block.s)}</p>`;
+	if (block.t === 'p' || block.t === 'ps') return `<p>${block.html ?? escapeHtml(block.s)}</p>`;
 	if (block.t === 'ul' || block.t === 'ol') {
 		const items = block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
 		return `<${block.t}>${items}</${block.t}>`;

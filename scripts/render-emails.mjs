@@ -4,13 +4,13 @@ import { chromium } from 'playwright';
 const base = process.env.EMAIL_PREVIEW_BASE ?? 'http://127.0.0.1:5173';
 const out = process.env.EMAIL_PREVIEW_OUT ?? 'email-previews';
 
-const keys = [
-	'trial_welcome_d0',
-	'trial_diagrams_d2',
-	'trial_ending_h60',
-	'paid_welcome',
-	'winback_d5'
-];
+const keys = (
+	process.env.EMAIL_PREVIEW_KEYS ??
+	'trial_welcome_d0,trial_diagrams_d2,trial_ending_h60,paid_welcome,winback_d5'
+)
+	.split(',')
+	.map((key) => key.trim())
+	.filter(Boolean);
 
 const emailShots = [
 	['desktop-light', { width: 1280, height: 800 }, 'light'],
@@ -28,7 +28,21 @@ const unsubscribeShots = [
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 
+const emailShotNames = new Set(
+	(process.env.EMAIL_PREVIEW_SHOTS ?? emailShots.map(([name]) => name).join(','))
+		.split(',')
+		.map((name) => name.trim())
+		.filter(Boolean)
+);
+const unsubShotNames = new Set(
+	(process.env.EMAIL_PREVIEW_UNSUB ?? unsubscribeShots.map(([name]) => name).join(','))
+		.split(',')
+		.map((name) => name.trim())
+		.filter(Boolean)
+);
+
 for (const [name, viewport, colorScheme] of emailShots) {
+	if (!emailShotNames.has(name)) continue;
 	const context = await browser.newContext({ viewport, colorScheme });
 	const page = await context.newPage();
 	await page.emulateMedia({ colorScheme });
@@ -46,6 +60,7 @@ if (!linkResponse.ok) {
 const { url } = await linkResponse.json();
 
 for (const [name, viewport, colorScheme] of unsubscribeShots) {
+	if (!unsubShotNames.has(name)) continue;
 	const context = await browser.newContext({ viewport, colorScheme });
 	const page = await context.newPage();
 	await page.emulateMedia({ colorScheme });
