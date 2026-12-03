@@ -1,8 +1,35 @@
 import type { RequestHandler } from './$types';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import mongoDbClient from '$lib/db/mongo';
+import { asApiKeyStore, findApiKeyBySecret, touchApiKey } from '$lib/server/api-keys';
+import { decideUserAccess, jsonBody, toAccessUser } from '$lib/server/entitlements';
+import { findUserById } from '$lib/server/ids';
 import { notifyTasksChanged } from '$lib/server/task-events';
-import { authenticateMcpRequest } from '$lib/server/mcp-auth';
 import { createMcpServer } from '../../../mcp/index.js';
+
+function denied(status: number, body: Record<string, unknown>) {
+	const response = jsonBody(body, status);
+	if (status === 401) response.headers.set('WWW-Authenticate', 'Bearer realm="boardbuddy"');
+	return response;
+}
+
+async function authenticate(request: Request) {
+	const apiKey = request.headers.get('authorization')?.replace('Bearer ', '').trim();
+	if (!apiKey) return denied(401, { error: 'Missing API key' });
+
+	const client = await mongoDbClient;
+	const db = client.db();
+	const keys = asApiKeyStore(db.collection('api_keys'));
+	const keyDoc = await findApiKeyBySecret(keys, apiKey);
+	if (!keyDoc) return denied(401, { error: 'Invalid API key' });
+
+	const user = await findUserById(db.collection('users'), keyDoc.user_id);
+	const access = decideUserAccess(toAccessUser(user));
+	if (!access.ok) return denied(access.status, access.body);
+
+	await touchApiKey(keys, keyDoc);
+	return { userId: String(keyDoc.user_id), client };
+}
 
 const jsonRpcError = (
 	status: number,
@@ -17,21 +44,18 @@ const jsonRpcError = (
 
 export const POST: RequestHandler = async ({ request }) => {
 	try {
-		const auth = await authenticateMcpRequest(request);
+		const auth = await authenticate(request);
 		if (auth instanceof Response) return auth;
 
-		// Stateless: the SDK throws if one transport handles a second request.
 		const server = createMcpServer(auth.userId, auth.client, () => notifyTasksChanged(auth.userId));
 		const transport = new WebStandardStreamableHTTPServerTransport({
 			sessionIdGenerator: undefined,
 			enableJsonResponse: true
 		});
 		await server.connect(transport);
-
 		try {
 			return await transport.handleRequest(request);
 		} finally {
-			// JSON mode materializes the Response before this resolves.
 			await server.close().catch(() => {});
 		}
 	} catch (err) {
@@ -40,14 +64,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 };
 
-// Stateless server: no standalone SSE stream (GET) and no session to terminate (DELETE).
 const methodNotAllowed: RequestHandler = () =>
 	jsonRpcError(405, -32000, 'Method not allowed. Use POST.', { Allow: 'POST, OPTIONS' });
 
 export const GET = methodNotAllowed;
 export const DELETE = methodNotAllowed;
 
-// server.js already answers OPTIONS in production; this covers `vite dev`.
 export const OPTIONS: RequestHandler = () =>
 	new Response(null, {
 		status: 204,
