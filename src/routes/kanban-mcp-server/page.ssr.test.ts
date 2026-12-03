@@ -117,6 +117,13 @@ describe('/kanban-mcp-server SSR', () => {
 			expect(body).toContain(tool);
 		}
 
+		expect(body).toContain(
+			'A simple browser kanban board with built-in draw.io diagrams. $30 once. MCP is built in.'
+		);
+		expect(body).toContain('media="(prefers-color-scheme: dark)"');
+		expect(body).toContain('role="tablist"');
+		expect(body).toContain('href="/privacy"');
+		expect(body).toContain('href="/terms"');
 		expect(body).toContain('"type": "sse"');
 		expect(body).toContain('https://boardbuddy.cloud/mcp/sse');
 		expect(body).toContain('Authorization:Bearer YOUR_API_KEY_HERE');

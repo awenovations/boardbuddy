@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import screenshot from '$lib/assets/screenshot.svg';
+	import screenshotDark from '$lib/assets/screenshot-dark.svg';
 
 	const user = $derived(page.data.user);
+	let activeClient = $state<'claude' | 'cursor' | 'desktop'>('claude');
 
 	const title = 'Kanban MCP Server for Claude Code & Cursor | BoardBuddy';
 	const description =
@@ -339,21 +342,25 @@ short note to its description of what changed and which files.`;
 	{@html jsonLdHtml}
 </svelte:head>
 
-{#snippet codeBlock(id: string, label: string, code: string)}
-	<div class="snippet">
-		<div class="snippet-bar">
+{#snippet codeBlock(id: string, label: string, code: string, open = false)}
+	<details class="snippet" {open}>
+		<summary>
 			<span class="snippet-label">{label}</span>
 			<button
 				type="button"
 				class={['copy-btn', { copied: copiedId === id }]}
 				aria-label={copiedId === id ? `Copied ${label}` : `Copy ${label}`}
-				onclick={() => copySnippet(id, code)}
+				onclick={(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					copySnippet(id, code);
+				}}
 			>
 				{copiedId === id ? 'Copied' : 'Copy'}
 			</button>
-		</div>
+		</summary>
 		<pre><code>{code}</code></pre>
-	</div>
+	</details>
 {/snippet}
 
 <div class="wrapper">
@@ -386,21 +393,58 @@ short note to its description of what changed and which files.`;
 		</nav>
 
 		<section class="hero">
-			<p class="eyebrow">Kanban MCP server</p>
-			<h1>A kanban board your AI coding agent can actually use</h1>
-			<p class="subhead">
-				BoardBuddy is a browser-based kanban board with a built-in MCP server. Connect Claude Code,
-				Claude Desktop or Cursor with one API key, and your agent can list, create, update and move
-				tasks while you watch the board change. No install, no self-hosting.
-			</p>
-			<div class="cta-row">
-				<a href="/signup" class="cta-primary">Start your 3-day free trial</a>
-				<a href="/pricing" class="cta-secondary">$30 one-time · yours for life</a>
+			<div class="hero-grid">
+				<div class="hero-copy">
+					<h1>A kanban board your AI coding agent can actually use</h1>
+					<p class="subhead">
+						A simple browser kanban board with built-in draw.io diagrams. $30 once. MCP is built in.
+					</p>
+					<p class="support">
+						BoardBuddy is a browser-based kanban board with a built-in MCP server. Connect Claude
+						Code, Claude Desktop or Cursor with one API key, and your agent can list, create, update
+						and move tasks while you watch the board change. No install, no self-hosting.
+					</p>
+					<div class="cta-row">
+						<a href="/signup" class="cta-primary">Start your 3-day free trial</a>
+						<a href="/pricing" class="cta-secondary">$30 one-time · yours for life</a>
+					</div>
+					<p class="microcopy">
+						No credit card required to start. After the trial, a single $30 payment unlocks lifetime
+						access (Stripe, with Link).
+					</p>
+				</div>
+				<figure class="board-frame">
+					<picture>
+						<source srcset={screenshotDark} media="(prefers-color-scheme: dark)" />
+						<img
+							src={screenshot}
+							alt="BoardBuddy kanban board with Backlog, To Do, In Progress, and Done"
+						/>
+					</picture>
+				</figure>
 			</div>
-			<p class="microcopy">
-				No credit card required to start. After the trial, a single $30 payment unlocks lifetime
-				access (Stripe, with Link).
-			</p>
+		</section>
+
+		<section class="section" id="product">
+			<div class="section-inner">
+				<h2>More than a task list: boards, projects and diagrams</h2>
+				<ul class="feature-list">
+					<li>
+						<strong>Kanban with drag-and-drop.</strong> Backlog, To Do, In Progress, Done.
+					</li>
+					<li>
+						<strong>Nested projects.</strong> Group tasks under project cards and fetch them
+						together with <code>get_project</code>.
+					</li>
+					<li>
+						<strong>Built-in draw.io diagrams.</strong> Draw architecture or flow diagrams in the editor
+						and keep them next to the task they explain.
+					</li>
+					<li>
+						<strong>Runs in your browser.</strong> Nothing to install, nothing to host.
+					</li>
+				</ul>
+			</div>
 		</section>
 
 		<section class="section" id="why">
@@ -448,38 +492,79 @@ short note to its description of what changed and which files.`;
 				written up in the <a href="/docs">Docs</a>.
 			</p>
 
-			<h3>Claude Code</h3>
-			<p>
-				Project-level <code>.mcp.json</code> at your repo root. Include
-				<code>"type": "sse"</code>. Claude Code skips a remote <code>url</code> that has no
-				<code>type</code>.
-			</p>
-			{@render codeBlock('claude-code-json', '.mcp.json', claudeCodeJson)}
-			<p>Or with the CLI (keeps the key out of version control if you use an env var):</p>
-			{@render codeBlock('claude-code-cli', 'claude mcp add', claudeCodeCli)}
-			<p class="note">
-				Add <code>.mcp.json</code> to <code>.gitignore</code> if it contains a real key.
-			</p>
+			<div class="tablist" role="tablist" aria-label="MCP clients">
+				<button
+					type="button"
+					class={['tab', { active: activeClient === 'claude' }]}
+					role="tab"
+					aria-selected={activeClient === 'claude'}
+					onclick={() => (activeClient = 'claude')}
+				>
+					Claude Code
+				</button>
+				<button
+					type="button"
+					class={['tab', { active: activeClient === 'cursor' }]}
+					role="tab"
+					aria-selected={activeClient === 'cursor'}
+					onclick={() => (activeClient = 'cursor')}
+				>
+					Cursor
+				</button>
+				<button
+					type="button"
+					class={['tab', { active: activeClient === 'desktop' }]}
+					role="tab"
+					aria-selected={activeClient === 'desktop'}
+					onclick={() => (activeClient = 'desktop')}
+				>
+					Claude Desktop
+				</button>
+			</div>
 
-			<h3>Cursor</h3>
-			<p>
-				<code>~/.cursor/mcp.json</code> (global) or <code>.cursor/mcp.json</code> (per project).
-				This SSE config uses <code>url</code> and <code>headers</code>.
-			</p>
-			{@render codeBlock('cursor-json', 'mcp.json', cursorJson)}
-			<p>
-				Restart Cursor, then check Settings → MCP for a green <strong>boardbuddy</strong> entry.
-			</p>
+			<div class="panel" role="tabpanel" hidden={activeClient !== 'claude'}>
+				<h3>Claude Code</h3>
+				<p>
+					Project-level <code>.mcp.json</code> at your repo root. Include
+					<code>"type": "sse"</code>. Claude Code skips a remote <code>url</code> that has no
+					<code>type</code>.
+				</p>
+				{@render codeBlock('claude-code-json', '.mcp.json', claudeCodeJson, true)}
+				<p>Or with the CLI (keeps the key out of version control if you use an env var):</p>
+				{@render codeBlock('claude-code-cli', 'claude mcp add', claudeCodeCli)}
+				<p class="note">
+					Add <code>.mcp.json</code> to <code>.gitignore</code> if it contains a real key.
+				</p>
+			</div>
 
-			<h3>Claude Desktop</h3>
-			<p>
-				Claude Desktop reaches remote servers through <code>mcp-remote</code>. Add this to
-				<code>claude_desktop_config.json</code>, then restart:
-			</p>
-			{@render codeBlock('claude-desktop-json', 'claude_desktop_config.json', claudeDesktopJson)}
-			<p class="note">
-				Note: no space between <code>Authorization:</code> and <code>Bearer</code>.
-			</p>
+			<div class="panel" role="tabpanel" hidden={activeClient !== 'cursor'}>
+				<h3>Cursor</h3>
+				<p>
+					<code>~/.cursor/mcp.json</code> (global) or <code>.cursor/mcp.json</code> (per project).
+					This SSE config uses <code>url</code> and <code>headers</code>.
+				</p>
+				{@render codeBlock('cursor-json', 'mcp.json', cursorJson, true)}
+				<p>
+					Restart Cursor, then check Settings → MCP for a green <strong>boardbuddy</strong> entry.
+				</p>
+			</div>
+
+			<div class="panel" role="tabpanel" hidden={activeClient !== 'desktop'}>
+				<h3>Claude Desktop</h3>
+				<p>
+					Claude Desktop reaches remote servers through <code>mcp-remote</code>. Add this to
+					<code>claude_desktop_config.json</code>, then restart:
+				</p>
+				{@render codeBlock(
+					'claude-desktop-json',
+					'claude_desktop_config.json',
+					claudeDesktopJson,
+					true
+				)}
+				<p class="note">
+					Note: no space between <code>Authorization:</code> and <code>Bearer</code>.
+				</p>
+			</div>
 		</section>
 
 		<section class="section" id="tools">
@@ -537,27 +622,6 @@ short note to its description of what changed and which files.`;
 			{@render codeBlock('rules', 'CLAUDE.md', rulesSnippet)}
 		</section>
 
-		<section class="section" id="product">
-			<h2>More than a task list: boards, projects and diagrams</h2>
-			<ul class="feature-list">
-				<li>
-					<strong>Kanban with drag-and-drop.</strong> Backlog, To Do, In Progress, Done.
-				</li>
-				<li>
-					<strong>Nested projects.</strong> Group tasks under project cards and fetch them together
-					with
-					<code>get_project</code>.
-				</li>
-				<li>
-					<strong>Built-in draw.io diagrams.</strong> Draw architecture or flow diagrams in the editor
-					and keep them next to the task they explain.
-				</li>
-				<li>
-					<strong>Runs in your browser.</strong> Nothing to install, nothing to host.
-				</li>
-			</ul>
-		</section>
-
 		<section class="section" id="compare">
 			<h2>How BoardBuddy compares for agent task tracking</h2>
 			<div class="table-scroll">
@@ -612,14 +676,14 @@ short note to its description of what changed and which files.`;
 			</div>
 		</section>
 
-		<section class="final-cta">
+		<section class="section final-cta">
 			<h2>Give your agent a board it can't lose</h2>
 			<p>
 				Connect Claude Code or Cursor in two minutes. $30 once, free for 3 days, no credit card.
 			</p>
 			<div class="cta-row">
-				<a href="/signup" class="cta-on-dark">Start your free trial</a>
-				<a href="/pricing" class="cta-on-dark-outline">View pricing</a>
+				<a href="/signup" class="cta-primary">Start your free trial</a>
+				<a href="/pricing" class="cta-secondary">View pricing</a>
 			</div>
 		</section>
 	</main>
@@ -627,17 +691,27 @@ short note to its description of what changed and which files.`;
 	<p class="sr-only" aria-live="polite">{copiedId ? 'Copied' : ''}</p>
 
 	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<a
-				href="mailto:ben@knoxes.email"
-				class="footer-link">ben@knoxes.email</a
-			>&nbsp;| My Website:&nbsp;<a
-				href="https://knox.pro"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="footer-link">knox.pro</a
+		<p class="public-footer">
+			<span>&copy; {new Date().getFullYear()} BoardBuddy</span>
+			<span aria-hidden="true">·</span>
+			<span>Built by Benjamin Knox</span>
+			<span aria-hidden="true">·</span>
+			<a href="/pricing">Pricing</a>
+			<span aria-hidden="true">·</span>
+			<a href="/docs">Docs</a>
+			<span aria-hidden="true">·</span>
+			<a href="/privacy">Privacy</a>
+			<span aria-hidden="true">·</span>
+			<a href="/terms">Terms</a>
+			<span aria-hidden="true">·</span>
+			<a href="mailto:ben@knoxes.email">ben@knoxes.email</a>
+			<span aria-hidden="true">·</span>
+			<a href="https://knox.pro" target="_blank" rel="noopener noreferrer">knox.pro</a>
+			<span aria-hidden="true">·</span>
+			<a href="https://github.com/awenovations/boardbuddy" target="_blank" rel="noopener noreferrer"
+				>GitHub</a
 			>
-		</div>
+		</p>
 	</footer>
 </div>
 
@@ -650,6 +724,7 @@ short note to its description of what changed and which files.`;
 		width: 100%;
 		max-width: 100%;
 		overflow-x: clip;
+		color: var(--aura-font-color);
 	}
 
 	.navbar {
@@ -670,13 +745,13 @@ short note to its description of what changed and which files.`;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 1rem;
 		flex-wrap: wrap;
 	}
 
 	.nav-logo {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		text-decoration: none;
 		letter-spacing: -0.02em;
 	}
@@ -693,45 +768,74 @@ short note to its description of what changed and which files.`;
 		margin: 0;
 	}
 
+	.nav-link,
+	.nav-signup,
+	.tab,
+	.copy-btn,
+	.cta-primary,
+	.cta-secondary,
+	summary {
+		min-height: 44px;
+		box-sizing: border-box;
+	}
+
 	.nav-link {
+		display: inline-flex;
+		align-items: center;
 		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
+		padding: 0.5rem 1rem;
 		border-radius: 0.5rem;
 		font: var(--aura-default-regular);
 		text-decoration: none;
 		background: none;
 		border: none;
 		cursor: pointer;
-		transition: color 0.2s;
 
 		&:hover {
-			color: var(--aura-secondary-40);
+			color: var(--aura-secondary-60);
 		}
 	}
 
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
+	.nav-signup,
+	.cta-primary,
+	.copy-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--aura-light-secondary-60);
+		color: var(--aura-white-smoke);
+		border: none;
 		border-radius: 0.5rem;
 		font: var(--aura-default-semibold);
 		text-decoration: none;
-		transition: background-color 0.2s;
+		cursor: pointer;
+	}
 
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
+	.nav-signup {
+		padding: 0.5rem 1.25rem;
+	}
+
+	.cta-primary:hover,
+	.nav-signup:hover,
+	.copy-btn:hover,
+	.copy-btn.copied {
+		filter: brightness(1.08);
+		color: var(--aura-white-smoke);
 	}
 
 	.page {
 		flex: 1;
 		width: 100%;
-		max-width: 52rem;
-		margin: 0 auto;
-		padding: 7rem 1.5rem 4rem;
-		box-sizing: border-box;
 		min-width: 0;
+		padding: 6.5rem 0 2.5rem;
+		box-sizing: border-box;
+	}
+
+	.crumbs {
+		max-width: 76rem;
+		margin: 0 auto 1rem;
+		padding: 0 1.5rem;
+		box-sizing: border-box;
 	}
 
 	.crumbs ol {
@@ -740,7 +844,7 @@ short note to its description of what changed and which files.`;
 		gap: 0.35rem;
 		list-style: none;
 		padding: 0;
-		margin: 0 0 1.5rem;
+		margin: 0;
 		font: var(--aura-default-regular);
 		font-size: 0.875rem;
 		color: var(--aura-tertiary-60);
@@ -751,110 +855,35 @@ short note to its description of what changed and which files.`;
 		margin-left: 0.35rem;
 	}
 
-	.crumbs a {
-		color: var(--aura-link-color);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
-	}
-
 	.hero {
-		margin-bottom: 3.5rem;
+		padding: 0 1.5rem 2.5rem;
+		background: var(--aura-background);
 	}
 
-	.eyebrow {
-		margin: 0 0 0.75rem;
-		font: var(--aura-default-semibold);
-		font-size: 0.8rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--aura-secondary-40);
+	.hero-grid {
+		max-width: 76rem;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+		gap: 2rem;
+		align-items: center;
+	}
+
+	.hero-copy {
+		min-width: 0;
 	}
 
 	h1 {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
-		line-height: 1.15;
-		margin: 0 0 1rem;
+		color: var(--aura-secondary-60);
+		line-height: 1.12;
+		margin: 0 0 0.85rem;
 		text-wrap: balance;
-	}
-
-	.subhead,
-	.lede,
-	.section p,
-	.note,
-	.microcopy {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
-		line-height: 1.7;
-		margin: 0;
-	}
-
-	.microcopy {
-		margin-top: 1rem;
-		font-size: 0.9rem;
-		max-width: 40rem;
-	}
-
-	.cta-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 1.5rem;
-		align-items: center;
-	}
-
-	.cta-primary,
-	.cta-secondary,
-	.cta-on-dark,
-	.cta-on-dark-outline {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-		text-decoration: none;
-		border-radius: 0.5rem;
-		padding: 0.9rem 1.4rem;
-		font: var(--aura-default-semibold);
-		line-height: 1.3;
-		max-width: 100%;
-		box-sizing: border-box;
-	}
-
-	.cta-primary {
-		background: var(--aura-tertiary-60);
-		color: var(--aura-background);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-
-		&:hover {
-			background: var(--aura-secondary-40);
-			color: white;
-		}
-	}
-
-	.cta-secondary {
-		border: 2px solid var(--aura-tertiary-60);
-		color: var(--aura-tertiary-60);
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
-	}
-
-	.section {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		margin-bottom: 3.5rem;
-		min-width: 0;
 	}
 
 	h2 {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		margin: 0;
 		text-wrap: balance;
 		line-height: 1.25;
@@ -863,9 +892,99 @@ short note to its description of what changed and which files.`;
 	h3 {
 		font: var(--aura-default-semibold);
 		color: var(--aura-font-color);
-		font-size: 1.15rem;
-		margin: 0.5rem 0 0;
+		font-size: 1.05rem;
+		margin: 0;
 		line-height: 1.35;
+	}
+
+	.subhead {
+		margin: 0 0 0.85rem;
+		font: var(--aura-default-semibold);
+		color: var(--aura-font-color);
+		font-size: 1.15rem;
+		line-height: 1.45;
+	}
+
+	.support,
+	.lede,
+	.section p,
+	.note,
+	.microcopy {
+		font: var(--aura-default-regular);
+		color: var(--aura-tertiary-60);
+		line-height: 1.65;
+		margin: 0;
+	}
+
+	.microcopy {
+		margin-top: 0.9rem;
+		font-size: 0.9rem;
+	}
+
+	.cta-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+		align-items: center;
+	}
+
+	.cta-primary,
+	.cta-secondary {
+		padding: 0.75rem 1.2rem;
+		max-width: 100%;
+		line-height: 1.3;
+		text-align: center;
+	}
+
+	.cta-secondary {
+		background: var(--aura-container-background);
+		color: var(--aura-informational-50);
+		border: 2px solid var(--aura-informational-50);
+		border-radius: 0.5rem;
+		font: var(--aura-default-semibold);
+		text-decoration: none;
+
+		&:hover {
+			background: color-mix(
+				in srgb,
+				var(--aura-informational-50) 12%,
+				var(--aura-container-background)
+			);
+		}
+	}
+
+	.board-frame {
+		margin: 0;
+		min-width: 0;
+		background: var(--aura-container-background);
+		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.85rem;
+		overflow: hidden;
+		box-shadow: var(--aura-container-drop-shadow);
+	}
+
+	.board-frame img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.section {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		width: min(52rem, calc(100% - 3rem));
+		margin: 0 auto 2.75rem;
+		min-width: 0;
+		background: var(--aura-background);
+	}
+
+	.section-inner {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
 	}
 
 	.split {
@@ -875,32 +994,48 @@ short note to its description of what changed and which files.`;
 	}
 
 	.card,
-	.faq-list article {
+	.faq-list article,
+	.feature-list,
+	.final-cta,
+	.table-scroll,
+	.panel {
+		background: var(--aura-container-background);
 		border: 1px solid var(--aura-container-border-color);
-		border-radius: var(--aura-container-border-radius, 0.5rem);
-		padding: 1.25rem;
-		background: var(--aura-container-background, transparent);
+		border-radius: 0.75rem;
+	}
+
+	.card,
+	.faq-list article,
+	.feature-list,
+	.final-cta,
+	.panel {
+		padding: 1.15rem 1.25rem;
 		min-width: 0;
 	}
 
-	.card h3,
-	.faq-list h3 {
-		margin-top: 0;
-	}
-
-	ul {
-		margin: 0.75rem 0 0;
-		padding-left: 1.15rem;
+	.feature-list,
+	.card ul {
+		margin: 0.35rem 0 0;
+		padding-left: 1.25rem;
+		list-style: disc;
 		display: flex;
 		flex-direction: column;
-		gap: 0.55rem;
-		color: var(--aura-tertiary-60);
-		font: var(--aura-default-regular);
-		line-height: 1.6;
+		gap: 0.65rem;
 	}
 
 	.feature-list {
 		margin-top: 0;
+	}
+
+	.card ul {
+		color: var(--aura-tertiary-60);
+		font: var(--aura-default-regular);
+		line-height: 1.55;
+	}
+
+	.feature-list li,
+	.card li {
+		padding-left: 0.15rem;
 	}
 
 	.feature-list strong,
@@ -909,78 +1044,114 @@ short note to its description of what changed and which files.`;
 		color: var(--aura-font-color);
 	}
 
+	a {
+		color: var(--aura-informational-50);
+	}
+
+	.nav-link,
+	.nav-signup,
+	.cta-primary,
+	.copy-btn {
+		color: var(--aura-white-smoke);
+	}
+
+	.nav-link {
+		color: var(--aura-tertiary-60);
+	}
+
 	code {
 		font-family: ui-monospace, monospace;
 		font-size: 0.875em;
-		background: color-mix(in srgb, var(--aura-secondary-40) 10%, transparent);
+		background: color-mix(in srgb, var(--aura-secondary-60) 14%, transparent);
 		padding: 0.1em 0.35em;
 		border-radius: 0.25rem;
 		overflow-wrap: anywhere;
-	}
-
-	a {
-		color: var(--aura-link-color);
 	}
 
 	.note {
 		font-size: 0.9rem;
 	}
 
-	.snippet {
+	.tablist {
 		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		min-width: 0;
-		max-width: 100%;
+		flex-wrap: wrap;
+		gap: 0.5rem;
 	}
 
-	.snippet-bar {
+	.tab {
+		flex: 1 1 8rem;
+		padding: 0.55rem 0.9rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--aura-container-border-color);
+		background: var(--aura-container-background);
+		color: var(--aura-font-color);
+		font: var(--aura-default-semibold);
+		cursor: pointer;
+
+		&.active {
+			background: var(--aura-light-secondary-60);
+			color: var(--aura-white-smoke);
+			border-color: var(--aura-light-secondary-60);
+		}
+	}
+
+	.panel {
 		display: flex;
-		justify-content: space-between;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+	.panel[hidden] {
+		display: none;
+	}
+
+	.snippet {
+		min-width: 0;
+		max-width: 100%;
+		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.5rem;
+		background: var(--aura-background);
+	}
+
+	summary {
+		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 0.75rem;
+		padding: 0.35rem 0.55rem 0.35rem 0.9rem;
+		cursor: pointer;
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
 	}
 
 	.snippet-label {
 		font-family: ui-monospace, monospace;
-		font-size: 0.8rem;
-		color: var(--aura-tertiary-60);
+		font-size: 0.85rem;
+		color: var(--aura-font-color);
 		overflow-wrap: anywhere;
 	}
 
 	.copy-btn {
-		font: var(--aura-default-semibold);
-		font-size: 0.8rem;
-		color: white;
-		background: var(--aura-secondary-40);
-		border: none;
-		border-radius: 0.4rem;
-		padding: 0.35rem 0.7rem;
-		cursor: pointer;
+		padding: 0.4rem 0.85rem;
 		flex-shrink: 0;
-
-		&:hover,
-		&.copied {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
+		font-size: 0.85rem;
 	}
 
 	pre {
 		margin: 0;
 		max-width: 100%;
+		max-height: 14rem;
 		box-sizing: border-box;
-		padding: 1rem 1.1rem;
-		border-radius: 0.5rem;
-		border: 1px solid var(--aura-container-border-color);
-		background: color-mix(in srgb, var(--aura-secondary-40) 6%, var(--aura-background));
-		overflow-x: auto;
+		padding: 0.85rem 1rem 1rem;
+		overflow: auto;
 		font-family: ui-monospace, monospace;
 		font-size: 0.8125rem;
 		line-height: 1.55;
 		color: var(--aura-font-color);
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
+		white-space: pre;
 	}
 
 	pre code {
@@ -993,8 +1164,6 @@ short note to its description of what changed and which files.`;
 	.table-scroll {
 		max-width: 100%;
 		overflow-x: auto;
-		border: 1px solid var(--aura-container-border-color);
-		border-radius: 0.5rem;
 	}
 
 	table {
@@ -1016,7 +1185,7 @@ short note to its description of what changed and which files.`;
 	thead th {
 		font: var(--aura-default-semibold);
 		color: var(--aura-font-color);
-		background: color-mix(in srgb, var(--aura-secondary-40) 8%, transparent);
+		background: color-mix(in srgb, var(--aura-secondary-60) 12%, var(--aura-container-background));
 	}
 
 	tbody tr:last-child th,
@@ -1030,7 +1199,7 @@ short note to its description of what changed and which files.`;
 	}
 
 	th[scope='row'] code {
-		color: var(--aura-secondary-40);
+		color: var(--aura-secondary-60);
 		background: none;
 		padding: 0;
 	}
@@ -1048,64 +1217,33 @@ short note to its description of what changed and which files.`;
 	}
 
 	.final-cta {
-		background: linear-gradient(135deg, var(--aura-secondary-40), var(--aura-light-tertiary-60));
-		border-radius: 1rem;
-		padding: 2rem 1.5rem;
-		margin-bottom: 1rem;
-		color: white;
-
-		h2,
-		p {
-			color: white;
-		}
-
-		p {
-			margin: 0.75rem 0 0;
-			font: var(--aura-default-regular);
-			line-height: 1.6;
-		}
-	}
-
-	.cta-on-dark {
-		background: white;
-		color: var(--aura-secondary-40);
-
-		&:hover {
-			transform: translateY(-1px);
-		}
-	}
-
-	.cta-on-dark-outline {
-		border: 2px solid white;
-		color: white;
-
-		&:hover {
-			background: white;
-			color: var(--aura-secondary-40);
-		}
+		gap: 0.75rem;
 	}
 
 	.landing-footer {
-		padding: 2rem 1.5rem;
+		padding: 1.5rem;
 		border-top: 1px solid var(--aura-container-border-color);
+		background: var(--aura-background);
 	}
 
-	.footer-inner {
+	.public-footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 0.35rem 0.45rem;
 		max-width: 80rem;
 		margin: 0 auto;
 		text-align: center;
-		font: var(--aura-default-regular);
+		line-height: 1.5;
 		color: var(--aura-tertiary-60);
-		overflow-wrap: anywhere;
+		font-size: 0.85rem;
 	}
 
-	.footer-link {
-		color: var(--aura-link-color);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
+	.public-footer a {
+		color: var(--aura-informational-50);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.sr-only {
@@ -1121,43 +1259,58 @@ short note to its description of what changed and which files.`;
 	}
 
 	a:focus-visible,
-	button:focus-visible {
-		outline: 2px solid var(--aura-secondary-40);
+	button:focus-visible,
+	summary:focus-visible {
+		outline: 2px solid var(--aura-informational-50);
 		outline-offset: 2px;
 	}
 
-	@media (max-width: 720px) {
-		.nav-content {
-			padding: 0.75rem 0.85rem;
-		}
-
-		.nav-links {
-			gap: 0.25rem;
-		}
-
-		.nav-link,
-		.nav-signup {
-			padding: 0.4rem 0.55rem;
-			font-size: 0.8rem;
-		}
-
-		.page {
-			padding: 6.75rem 1rem 3rem;
-		}
-
-		h1 {
-			font-size: 1.7rem;
-		}
-
+	@media (max-width: 860px) {
+		.hero-grid,
 		.split {
 			grid-template-columns: 1fr;
 		}
 
 		.cta-primary,
-		.cta-secondary,
-		.cta-on-dark,
-		.cta-on-dark-outline {
+		.cta-secondary {
 			width: 100%;
+		}
+
+		.tab {
+			flex: 1 1 100%;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.nav-content {
+			padding: 0.65rem 0.85rem;
+		}
+
+		.nav-links {
+			gap: 0.35rem;
+		}
+
+		.nav-link,
+		.nav-signup {
+			padding: 0.45rem 0.7rem;
+		}
+
+		.page {
+			padding-top: 7.25rem;
+		}
+
+		.hero,
+		.crumbs {
+			padding-left: 1rem;
+			padding-right: 1rem;
+		}
+
+		.section {
+			width: min(52rem, calc(100% - 2rem));
+		}
+
+		h1 {
+			font-size: 1.7rem;
 		}
 
 		table thead {
