@@ -2,14 +2,13 @@ import { readFileSync } from 'node:fs';
 import type { Handle } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { csrf } from '../../hooks/csrf';
+import { hashApiKey, type ApiKeyDoc } from '$lib/server/api-keys';
+import { EMAIL_UNVERIFIED_MESSAGE, TRIAL_ENDED_MESSAGE, TRIAL_MS } from '$lib/server/entitlements';
 import { subscribeToTaskChanges } from '$lib/server/task-events';
 import { mcpSessions } from '$lib/mcp-sessions.js';
 
-interface ApiKeyDoc {
-	_id: string;
-	user_id: string;
-	last_used: number | null;
-}
+const PRIMARY_ID = 'key-doc-1';
+const PRIMARY_SECRET = 'good-key';
 
 interface TaskDoc {
 	_id: string;
@@ -20,18 +19,38 @@ interface TaskDoc {
 	[key: string]: unknown;
 }
 
+interface UserDoc {
+	_id: string;
+	createdDate?: number | null;
+	role?: string | null;
+	emailVerified?: boolean;
+}
+
 const { dbState } = vi.hoisted(() => {
 	const dbState = {
 		connectError: null as Error | null,
-		keys: new Map<string, ApiKeyDoc>(),
+		keys: [] as ApiKeyDoc[],
+		users: [] as UserDoc[],
 		tasks: [] as TaskDoc[]
 	};
 	return { dbState };
 });
 
 vi.mock('$lib/db/mongo', () => {
-	const match = (doc: TaskDoc, filter: Record<string, unknown>) =>
-		Object.entries(filter).every(([key, value]) => doc[key] === value);
+	const matches = (doc: object, filter: Record<string, unknown>): boolean => {
+		if (filter.$or && Array.isArray(filter.$or)) {
+			const { $or, ...rest } = filter;
+			if (!matches(doc, rest)) return false;
+			return $or.some((branch) => matches(doc, branch as Record<string, unknown>));
+		}
+		return Object.entries(filter).every(([key, value]) => {
+			const current = (doc as Record<string, unknown>)[key];
+			if (value && typeof value === 'object' && '$in' in (value as object)) {
+				return (value as { $in: unknown[] }).$in.map(String).includes(String(current));
+			}
+			return current === value;
+		});
+	};
 
 	const client = {
 		db() {
@@ -39,13 +58,37 @@ vi.mock('$lib/db/mongo', () => {
 				collection(name: string) {
 					if (name === 'api_keys') {
 						return {
-							async findOne(filter: { _id: string }) {
-								return dbState.keys.get(filter._id) ?? null;
+							async findOne(filter: Record<string, unknown>) {
+								return dbState.keys.find((doc) => matches(doc, filter)) ?? null;
 							},
-							async updateOne(filter: { _id: string }, update: { $set: { last_used: number } }) {
-								const doc = dbState.keys.get(filter._id);
-								if (doc) doc.last_used = update.$set.last_used;
-								return { matchedCount: doc ? 1 : 0 };
+							async insertOne(doc: ApiKeyDoc) {
+								dbState.keys.push({ ...doc });
+							},
+							async deleteOne(filter: Record<string, unknown>) {
+								const index = dbState.keys.findIndex((doc) => matches(doc, filter));
+								if (index >= 0) dbState.keys.splice(index, 1);
+							},
+							async updateOne(
+								filter: Record<string, unknown>,
+								update: { $set: Partial<ApiKeyDoc> }
+							) {
+								const doc = dbState.keys.find((candidate) => matches(candidate, filter));
+								if (doc) Object.assign(doc, update.$set);
+							},
+							find(filter: Record<string, unknown>) {
+								return {
+									async toArray() {
+										return dbState.keys.filter((doc) => matches(doc, filter));
+									}
+								};
+							}
+						};
+					}
+
+					if (name === 'users') {
+						return {
+							async findOne(filter: Record<string, unknown>) {
+								return dbState.users.find((doc) => matches(doc, filter)) ?? null;
 							}
 						};
 					}
@@ -57,21 +100,24 @@ vi.mock('$lib/db/mongo', () => {
 								return { acknowledged: true, insertedId: doc._id };
 							},
 							async findOne(filter: Record<string, unknown>) {
-								return dbState.tasks.find((task) => match(task, filter)) ?? null;
+								return dbState.tasks.find((task) => matches(task, filter)) ?? null;
 							},
 							find(filter: Record<string, unknown>) {
-								return {
+								const chain = {
 									sort() {
-										return {
-											async toArray() {
-												return dbState.tasks.filter((task) => match(task, filter));
-											}
-										};
+										return chain;
+									},
+									limit() {
+										return chain;
+									},
+									async toArray() {
+										return dbState.tasks.filter((task) => matches(task, filter));
 									}
 								};
+								return chain;
 							},
 							async countDocuments(filter: Record<string, unknown>) {
-								return dbState.tasks.filter((task) => match(task, filter)).length;
+								return dbState.tasks.filter((task) => matches(task, filter)).length;
 							},
 							async deleteOne(filter: { _id: string }) {
 								const index = dbState.tasks.findIndex((task) => task._id === filter._id);
@@ -147,7 +193,7 @@ async function mcp(
 	return response;
 }
 
-function authed(extra: Record<string, string> = {}, key = 'good-key') {
+function authed(extra: Record<string, string> = {}, key = PRIMARY_SECRET) {
 	return {
 		Authorization: `Bearer ${key}`,
 		Accept: ACCEPT,
@@ -156,11 +202,30 @@ function authed(extra: Record<string, string> = {}, key = 'good-key') {
 	};
 }
 
+function primaryKey() {
+	return dbState.keys.find((doc) => doc._id === PRIMARY_ID);
+}
+
 beforeEach(() => {
 	dbState.connectError = null;
-	dbState.keys.clear();
+	dbState.keys.length = 0;
+	dbState.users.length = 0;
 	dbState.tasks.length = 0;
-	dbState.keys.set('good-key', { _id: 'good-key', user_id: 'user-1', last_used: null });
+	dbState.keys.push({
+		_id: PRIMARY_ID,
+		user_id: 'user-1',
+		name: 'primary',
+		prefix: PRIMARY_SECRET.slice(0, 8),
+		key_hash: hashApiKey(PRIMARY_SECRET),
+		created_at: 1,
+		last_used: null
+	});
+	dbState.users.push({
+		_id: 'user-1',
+		createdDate: Date.now(),
+		role: 'lifetime',
+		emailVerified: true
+	});
 	mcpSessions.clear();
 });
 
@@ -181,8 +246,9 @@ describe('POST /mcp auth', () => {
 		const response = await mcp('POST', INIT, authed({}, 'nope'));
 
 		expect(response.status).toBe(401);
+		expect(response.headers.get('www-authenticate')).toBe('Bearer realm="boardbuddy"');
 		expect(await response.json()).toEqual({ error: 'Invalid API key' });
-		expect(dbState.keys.get('good-key')?.last_used).toBeNull();
+		expect(primaryKey()?.last_used).toBeNull();
 	});
 
 	it('accepts a bare key without the Bearer prefix and stamps last_used', async () => {
@@ -194,8 +260,105 @@ describe('POST /mcp auth', () => {
 		});
 
 		expect(response.status).toBe(200);
-		const lastUsed = dbState.keys.get('good-key')?.last_used ?? 0;
+		const lastUsed = primaryKey()?.last_used ?? 0;
 		expect(lastUsed).toBeGreaterThanOrEqual(before);
+	});
+
+	it('authenticates a hashed key and rejects the document id', async () => {
+		const response = await mcp('POST', INIT, authed());
+		expect(response.status).toBe(200);
+		expect(primaryKey()?.last_used).not.toBeNull();
+
+		primaryKey()!.last_used = null;
+		const byId = await mcp('POST', INIT, authed({}, PRIMARY_ID));
+		expect(byId.status).toBe(401);
+		expect(await byId.json()).toEqual({ error: 'Invalid API key' });
+		expect(primaryKey()?.last_used).toBeNull();
+		expect(dbState.keys).toHaveLength(1);
+	});
+
+	it('migrates a legacy plaintext key and keeps the secret working', async () => {
+		const raw = '6f1b9c3e-1a2b-4c5d-9e8f-001122334455';
+		dbState.keys.length = 0;
+		dbState.keys.push({
+			_id: raw,
+			user_id: 'user-1',
+			name: 'legacy',
+			created_at: 5,
+			last_used: null
+		});
+
+		const first = await mcp('POST', INIT, authed({}, raw));
+		expect(first.status).toBe(200);
+		expect(dbState.keys).toHaveLength(1);
+		expect(dbState.keys[0]._id).not.toBe(raw);
+		expect(dbState.keys[0].key_hash).toBe(hashApiKey(raw));
+		expect(dbState.keys[0].prefix).toBe(raw.slice(0, 8));
+		expect(dbState.keys[0].last_used).not.toBeNull();
+		expect(dbState.keys.some((doc) => doc._id === raw)).toBe(false);
+
+		const second = await mcp('POST', INIT, authed({}, raw));
+		expect(second.status).toBe(200);
+		expect(dbState.keys).toHaveLength(1);
+	});
+
+	it('returns 402 for an expired trial and does not stamp last_used', async () => {
+		dbState.users[0] = {
+			_id: 'user-1',
+			createdDate: Date.now() - TRIAL_MS - 1,
+			role: 'trial',
+			emailVerified: true
+		};
+
+		const response = await mcp('POST', '{not json', {
+			Authorization: `Bearer ${PRIMARY_SECRET}`,
+			Accept: 'application/json',
+			'Content-Type': 'application/json'
+		});
+
+		expect(response.status).toBe(402);
+		expect(response.headers.get('www-authenticate')).toBeNull();
+		expect(await response.json()).toEqual({ error: TRIAL_ENDED_MESSAGE });
+		expect(primaryKey()?.last_used).toBeNull();
+	});
+
+	it('returns 403 for an unverified owner', async () => {
+		dbState.users[0].emailVerified = false;
+
+		const response = await mcp('POST', INIT, authed());
+		expect(response.status).toBe(403);
+		expect(await response.json()).toEqual({ message: EMAIL_UNVERIFIED_MESSAGE });
+		expect(primaryKey()?.last_used).toBeNull();
+	});
+
+	it('hides a deleted owner behind invalid API key', async () => {
+		dbState.users.length = 0;
+
+		const response = await mcp('POST', INIT, authed());
+		expect(response.status).toBe(401);
+		expect(response.headers.get('www-authenticate')).toBe('Bearer realm="boardbuddy"');
+		expect(await response.json()).toEqual({ error: 'Invalid API key' });
+		expect(primaryKey()?.last_used).toBeNull();
+	});
+
+	it('allows an active trial and an admin whose trial window has passed', async () => {
+		dbState.users[0] = {
+			_id: 'user-1',
+			createdDate: Date.now(),
+			role: 'trial',
+			emailVerified: true
+		};
+		const trial = await mcp('POST', INIT, authed());
+		expect(trial.status).toBe(200);
+
+		dbState.users[0] = {
+			_id: 'user-1',
+			createdDate: 0,
+			role: 'admin',
+			emailVerified: true
+		};
+		const admin = await mcp('POST', INIT, authed());
+		expect(admin.status).toBe(200);
 	});
 });
 
@@ -353,7 +516,7 @@ describe('POST /mcp streamable http', () => {
 
 		expect(response.status).toBe(406);
 		expect(body.error.code).toBe(-32000);
-		expect(dbState.keys.get('good-key')?.last_used).not.toBeNull();
+		expect(primaryKey()?.last_used).not.toBeNull();
 	});
 
 	it('rejects a non-JSON content type with 415', async () => {
@@ -443,7 +606,8 @@ describe('CSRF hook in front of /mcp', () => {
 					method: 'POST',
 					headers: { 'content-type': 'text/plain', origin: 'https://evil.example' },
 					body: 'hello'
-				})
+				}),
+				url: new URL('http://localhost/mcp')
 			} as Parameters<Handle>[0]['event'],
 			resolve: async () => new Response('should not run')
 		});
@@ -457,7 +621,8 @@ describe('CSRF hook in front of /mcp', () => {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
 					body: INIT
-				})
+				}),
+				url: new URL('http://localhost/mcp')
 			} as Parameters<Handle>[0]['event'],
 			resolve: async () => {
 				resolved = true;
@@ -532,8 +697,9 @@ describe('legacy /mcp/sse and /mcp/message', () => {
 		} as Parameters<typeof sseGET>[0]);
 
 		expect(response.status).toBe(401);
+		expect(response.headers.get('www-authenticate')).toBeNull();
 		expect(await response.json()).toEqual({ error: 'Invalid API key' });
-		expect(dbState.keys.get('good-key')?.last_used).toBeNull();
+		expect(primaryKey()?.last_used).toBeNull();
 	});
 
 	it('still opens an SSE session and posts through /mcp/message', async () => {
@@ -558,7 +724,8 @@ describe('legacy /mcp/sse and /mcp/message', () => {
 			expect(frame).toBe(`event: endpoint\ndata: /mcp/message?sessionId=${sessionId}\n\n`);
 			expect(sessionId).toBeTruthy();
 			expect(mcpSessions.has(sessionId as string)).toBe(true);
-			expect(dbState.keys.get('good-key')?.last_used).not.toBeNull();
+			expect(mcpSessions.get(sessionId as string)?.userId).toBe('user-1');
+			expect(primaryKey()?.last_used).not.toBeNull();
 
 			const posted = await messagePOST({
 				request: request(`http://localhost/mcp/message?sessionId=${sessionId}`, {
@@ -591,6 +758,69 @@ describe('legacy /mcp/sse and /mcp/message', () => {
 		expect(response.status).toBe(404);
 		expect(response.headers.get('content-type')).toBe('application/json');
 		expect(await response.json()).toEqual({ error: 'Session not found' });
+	});
+
+	it('blocks an expired trial on the SSE gate with the same paywall body', async () => {
+		dbState.users[0] = {
+			_id: 'user-1',
+			createdDate: Date.now() - TRIAL_MS - 1,
+			role: 'trial',
+			emailVerified: true
+		};
+
+		const response = await sseGET({
+			request: request('http://localhost/mcp/sse', {
+				headers: { Authorization: `Bearer ${PRIMARY_SECRET}` }
+			})
+		} as Parameters<typeof sseGET>[0]);
+
+		expect(response.status).toBe(402);
+		expect(response.headers.get('content-type')).toBe('application/json');
+		expect(await response.json()).toEqual({ error: TRIAL_ENDED_MESSAGE });
+		expect(mcpSessions.size).toBe(0);
+		expect(primaryKey()?.last_used).toBeNull();
+	});
+
+	it('closes an SSE session with a JSON-RPC 402 once the trial ends', async () => {
+		const opened = await sseGET({
+			request: request('http://localhost/mcp/sse', {
+				headers: { Authorization: `Bearer ${PRIMARY_SECRET}` }
+			})
+		} as Parameters<typeof sseGET>[0]);
+		const reader = opened.body?.getReader();
+		const first = await reader?.read();
+		const sessionId = new TextDecoder()
+			.decode(first?.value)
+			.match(/sessionId=([0-9a-f-]{36})/)?.[1];
+		expect(sessionId).toBeTruthy();
+
+		dbState.users[0] = {
+			_id: 'user-1',
+			createdDate: Date.now() - TRIAL_MS - 1,
+			role: 'trial',
+			emailVerified: true
+		};
+
+		try {
+			const posted = await messagePOST({
+				request: request(`http://localhost/mcp/message?sessionId=${sessionId}`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'tools/list' })
+				}),
+				url: new URL(`http://localhost/mcp/message?sessionId=${sessionId}`)
+			} as Parameters<typeof messagePOST>[0]);
+
+			expect(posted.status).toBe(402);
+			expect(await posted.json()).toEqual({
+				jsonrpc: '2.0',
+				id: null,
+				error: { code: -32000, message: TRIAL_ENDED_MESSAGE }
+			});
+			expect(mcpSessions.has(sessionId as string)).toBe(false);
+		} finally {
+			await reader?.cancel();
+		}
 	});
 
 	it('keeps the legacy message preflight headers', async () => {
