@@ -4,7 +4,13 @@
 	import screenshotDark from '$lib/assets/screenshot-dark.svg';
 
 	const user = $derived(page.data.user);
-	let activeClient = $state<'claude' | 'cursor' | 'desktop'>('claude');
+	const clientTabs = [
+		{ id: 'claude', label: 'Claude Code' },
+		{ id: 'cursor', label: 'Cursor' },
+		{ id: 'desktop', label: 'Claude Desktop' }
+	] as const;
+
+	let activeClient = $state<(typeof clientTabs)[number]['id']>('claude');
 
 	const title = 'Kanban MCP Server for Claude Code & Cursor | BoardBuddy';
 	const description =
@@ -426,30 +432,28 @@ short note to its description of what changed and which files.`;
 		</section>
 
 		<section class="section" id="product">
-			<div class="section-inner">
-				<h2>More than a task list: boards, projects and diagrams</h2>
-				<ul class="feature-list">
-					<li>
-						<strong>Kanban with drag-and-drop.</strong> Backlog, To Do, In Progress, Done.
-					</li>
-					<li>
-						<strong>Nested projects.</strong> Group tasks under project cards and fetch them
-						together with <code>get_project</code>.
-					</li>
-					<li>
-						<strong>Built-in draw.io diagrams.</strong> Draw architecture or flow diagrams in the editor
-						and keep them next to the task they explain.
-					</li>
-					<li>
-						<strong>Runs in your browser.</strong> Nothing to install, nothing to host.
-					</li>
-				</ul>
-			</div>
+			<h2>More than a task list: boards, projects and diagrams</h2>
+			<ul class="feature-list">
+				<li>
+					<strong>Kanban with drag-and-drop.</strong> Backlog, To Do, In Progress, Done.
+				</li>
+				<li>
+					<strong>Nested projects.</strong> Group tasks under project cards and fetch them together
+					with <code>get_project</code>.
+				</li>
+				<li>
+					<strong>Built-in draw.io diagrams.</strong> Draw architecture or flow diagrams in the editor
+					and keep them next to the task they explain.
+				</li>
+				<li>
+					<strong>Runs in your browser.</strong> Nothing to install, nothing to host.
+				</li>
+			</ul>
 		</section>
 
 		<section class="section" id="why">
 			<h2>Why your agent needs a board outside the chat</h2>
-			<p class="lede">
+			<p>
 				Chat context disappears when a session ends. A task list pasted into a prompt goes stale the
 				moment you edit it. BoardBuddy gives you and your agent one shared source of truth that
 				outlives any session.
@@ -493,33 +497,17 @@ short note to its description of what changed and which files.`;
 			</p>
 
 			<div class="tablist" role="tablist" aria-label="MCP clients">
-				<button
-					type="button"
-					class={['tab', { active: activeClient === 'claude' }]}
-					role="tab"
-					aria-selected={activeClient === 'claude'}
-					onclick={() => (activeClient = 'claude')}
-				>
-					Claude Code
-				</button>
-				<button
-					type="button"
-					class={['tab', { active: activeClient === 'cursor' }]}
-					role="tab"
-					aria-selected={activeClient === 'cursor'}
-					onclick={() => (activeClient = 'cursor')}
-				>
-					Cursor
-				</button>
-				<button
-					type="button"
-					class={['tab', { active: activeClient === 'desktop' }]}
-					role="tab"
-					aria-selected={activeClient === 'desktop'}
-					onclick={() => (activeClient = 'desktop')}
-				>
-					Claude Desktop
-				</button>
+				{#each clientTabs as client (client.id)}
+					<button
+						type="button"
+						class={['tab', { active: activeClient === client.id }]}
+						role="tab"
+						aria-selected={activeClient === client.id}
+						onclick={() => (activeClient = client.id)}
+					>
+						{client.label}
+					</button>
+				{/each}
 			</div>
 
 			<div class="panel" role="tabpanel" hidden={activeClient !== 'claude'}>
@@ -651,7 +639,7 @@ short note to its description of what changed and which files.`;
 			</div>
 		</section>
 
-		<section class="section pricing" id="pricing">
+		<section class="section" id="pricing">
 			<h2>Pricing: pay once</h2>
 			<p class="price-line">$30 one-time. Lifetime access.</p>
 			<p>
@@ -721,26 +709,29 @@ short note to its description of what changed and which files.`;
 		display: flex;
 		flex-direction: column;
 		background: var(--aura-background);
-		width: 100%;
-		max-width: 100%;
 		overflow-x: clip;
 		color: var(--aura-font-color);
 	}
 
 	.navbar {
 		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
+		inset: 0 0 auto;
 		z-index: 50;
 		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
 		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--aura-container-border-color);
 	}
 
+	.nav-content,
+	.hero-grid,
+	.crumbs,
+	.public-footer {
+		max-width: 76rem;
+		margin-inline: auto;
+	}
+
 	.nav-content {
 		max-width: 80rem;
-		margin: 0 auto;
 		padding: 1rem 1.5rem;
 		display: flex;
 		justify-content: space-between;
@@ -756,16 +747,22 @@ short note to its description of what changed and which files.`;
 		letter-spacing: -0.02em;
 	}
 
-	.nav-links {
+	.nav-links,
+	.tablist,
+	.cta-row,
+	.crumbs ol,
+	.public-footer {
 		display: flex;
-		align-items: center;
-		gap: 0.75rem;
 		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.nav-links {
+		gap: 0.75rem;
 	}
 
 	.nav-signout-form {
 		display: inline;
-		margin: 0;
 	}
 
 	.nav-link,
@@ -775,20 +772,19 @@ short note to its description of what changed and which files.`;
 	.cta-primary,
 	.cta-secondary,
 	summary {
-		min-height: 44px;
 		box-sizing: border-box;
+		min-height: 44px;
 	}
 
 	.nav-link {
 		display: inline-flex;
 		align-items: center;
-		color: var(--aura-tertiary-60);
 		padding: 0.5rem 1rem;
 		border-radius: 0.5rem;
+		color: var(--aura-tertiary-60);
 		font: var(--aura-default-regular);
 		text-decoration: none;
 		background: none;
-		border: none;
 		cursor: pointer;
 
 		&:hover {
@@ -802,10 +798,10 @@ short note to its description of what changed and which files.`;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--aura-light-secondary-60);
-		color: var(--aura-white-smoke);
 		border: none;
 		border-radius: 0.5rem;
+		background: var(--aura-light-secondary-60);
+		color: var(--aura-white-smoke);
 		font: var(--aura-default-semibold);
 		text-decoration: none;
 		cursor: pointer;
@@ -815,8 +811,8 @@ short note to its description of what changed and which files.`;
 		padding: 0.5rem 1.25rem;
 	}
 
-	.cta-primary:hover,
 	.nav-signup:hover,
+	.cta-primary:hover,
 	.copy-btn:hover,
 	.copy-btn.copied {
 		filter: brightness(1.08);
@@ -825,29 +821,21 @@ short note to its description of what changed and which files.`;
 
 	.page {
 		flex: 1;
-		width: 100%;
 		min-width: 0;
 		padding: 6.5rem 0 2.5rem;
-		box-sizing: border-box;
 	}
 
 	.crumbs {
-		max-width: 76rem;
-		margin: 0 auto 1rem;
+		margin-bottom: 1rem;
 		padding: 0 1.5rem;
-		box-sizing: border-box;
 	}
 
 	.crumbs ol {
-		display: flex;
-		flex-wrap: wrap;
 		gap: 0.35rem;
 		list-style: none;
-		padding: 0;
-		margin: 0;
+		color: var(--aura-tertiary-60);
 		font: var(--aura-default-regular);
 		font-size: 0.875rem;
-		color: var(--aura-tertiary-60);
 	}
 
 	.crumbs li:not(:last-child)::after {
@@ -857,63 +845,62 @@ short note to its description of what changed and which files.`;
 
 	.hero {
 		padding: 0 1.5rem 2.5rem;
-		background: var(--aura-background);
 	}
 
 	.hero-grid {
-		max-width: 76rem;
-		margin: 0 auto;
 		display: grid;
 		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
 		gap: 2rem;
 		align-items: center;
 	}
 
-	.hero-copy {
+	.hero-copy,
+	.section,
+	.snippet,
+	.panel,
+	.card,
+	.board-frame {
 		min-width: 0;
+	}
+
+	h1,
+	h2 {
+		color: var(--aura-secondary-60);
+		text-wrap: balance;
 	}
 
 	h1 {
 		font: var(--aura-display2);
-		color: var(--aura-secondary-60);
 		line-height: 1.12;
-		margin: 0 0 0.85rem;
-		text-wrap: balance;
+		margin-bottom: 0.85rem;
 	}
 
 	h2 {
 		font: var(--aura-h3);
-		color: var(--aura-secondary-60);
-		margin: 0;
-		text-wrap: balance;
 		line-height: 1.25;
 	}
 
 	h3 {
-		font: var(--aura-default-semibold);
 		color: var(--aura-font-color);
+		font: var(--aura-default-semibold);
 		font-size: 1.05rem;
-		margin: 0;
 		line-height: 1.35;
 	}
 
 	.subhead {
-		margin: 0 0 0.85rem;
-		font: var(--aura-default-semibold);
+		margin-bottom: 0.85rem;
 		color: var(--aura-font-color);
+		font: var(--aura-default-semibold);
 		font-size: 1.15rem;
 		line-height: 1.45;
 	}
 
 	.support,
-	.lede,
 	.section p,
-	.note,
 	.microcopy {
-		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-60);
+		font: var(--aura-default-regular);
 		line-height: 1.65;
-		margin: 0;
 	}
 
 	.microcopy {
@@ -921,12 +908,13 @@ short note to its description of what changed and which files.`;
 		font-size: 0.9rem;
 	}
 
+	.note {
+		font-size: 0.9rem;
+	}
+
 	.cta-row {
-		display: flex;
-		flex-wrap: wrap;
 		gap: 0.75rem;
 		margin-top: 1.25rem;
-		align-items: center;
 	}
 
 	.cta-primary,
@@ -938,10 +926,10 @@ short note to its description of what changed and which files.`;
 	}
 
 	.cta-secondary {
-		background: var(--aura-container-background);
-		color: var(--aura-informational-50);
 		border: 2px solid var(--aura-informational-50);
 		border-radius: 0.5rem;
+		background: var(--aura-container-background);
+		color: var(--aura-informational-50);
 		font: var(--aura-default-semibold);
 		text-decoration: none;
 
@@ -954,20 +942,28 @@ short note to its description of what changed and which files.`;
 		}
 	}
 
-	.board-frame {
-		margin: 0;
-		min-width: 0;
-		background: var(--aura-container-background);
+	.board-frame,
+	.card,
+	.faq-list article,
+	.feature-list,
+	.final-cta,
+	.table-scroll,
+	.panel {
 		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.75rem;
+		background: var(--aura-container-background);
+	}
+
+	.board-frame {
 		border-radius: 0.85rem;
 		overflow: hidden;
 		box-shadow: var(--aura-container-drop-shadow);
-	}
 
-	.board-frame img {
-		display: block;
-		width: 100%;
-		height: auto;
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+		}
 	}
 
 	.section {
@@ -976,32 +972,6 @@ short note to its description of what changed and which files.`;
 		gap: 1rem;
 		width: min(52rem, calc(100% - 3rem));
 		margin: 0 auto 2.75rem;
-		min-width: 0;
-		background: var(--aura-background);
-	}
-
-	.section-inner {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		min-width: 0;
-	}
-
-	.split {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 1rem;
-	}
-
-	.card,
-	.faq-list article,
-	.feature-list,
-	.final-cta,
-	.table-scroll,
-	.panel {
-		background: var(--aura-container-background);
-		border: 1px solid var(--aura-container-border-color);
-		border-radius: 0.75rem;
 	}
 
 	.card,
@@ -1010,27 +980,38 @@ short note to its description of what changed and which files.`;
 	.final-cta,
 	.panel {
 		padding: 1.15rem 1.25rem;
-		min-width: 0;
+	}
+
+	.final-cta {
+		gap: 0.75rem;
+	}
+
+	.split {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
 	}
 
 	.feature-list,
 	.card ul {
-		margin: 0.35rem 0 0;
 		padding-left: 1.25rem;
 		list-style: disc;
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
-	}
-
-	.feature-list {
-		margin-top: 0;
 	}
 
 	.card ul {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		margin-top: 0.35rem;
 		color: var(--aura-tertiary-60);
 		font: var(--aura-default-regular);
 		line-height: 1.55;
+	}
+
+	.feature-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
 	}
 
 	.feature-list li,
@@ -1038,9 +1019,7 @@ short note to its description of what changed and which files.`;
 		padding-left: 0.15rem;
 	}
 
-	.feature-list strong,
-	p strong,
-	li strong {
+	strong {
 		color: var(--aura-font-color);
 	}
 
@@ -1048,50 +1027,36 @@ short note to its description of what changed and which files.`;
 		color: var(--aura-informational-50);
 	}
 
-	.nav-link,
-	.nav-signup,
-	.cta-primary,
-	.copy-btn {
-		color: var(--aura-white-smoke);
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-	}
-
 	code {
-		font-family: ui-monospace, monospace;
-		font-size: 0.875em;
-		background: color-mix(in srgb, var(--aura-secondary-60) 14%, transparent);
 		padding: 0.1em 0.35em;
 		border-radius: 0.25rem;
+		background: color-mix(in srgb, var(--aura-secondary-60) 14%, transparent);
+		font-family: ui-monospace, monospace;
+		font-size: 0.875em;
 		overflow-wrap: anywhere;
 	}
 
-	.note {
-		font-size: 0.9rem;
-	}
-
 	.tablist {
-		display: flex;
-		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 
 	.tab {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		flex: 1 1 8rem;
 		padding: 0.55rem 0.9rem;
-		border-radius: 0.5rem;
 		border: 1px solid var(--aura-container-border-color);
+		border-radius: 0.5rem;
 		background: var(--aura-container-background);
 		color: var(--aura-font-color);
 		font: var(--aura-default-semibold);
 		cursor: pointer;
 
 		&.active {
+			border-color: var(--aura-light-secondary-60);
 			background: var(--aura-light-secondary-60);
 			color: var(--aura-white-smoke);
-			border-color: var(--aura-light-secondary-60);
 		}
 	}
 
@@ -1099,14 +1064,13 @@ short note to its description of what changed and which files.`;
 		display: flex;
 		flex-direction: column;
 		gap: 0.85rem;
-	}
 
-	.panel[hidden] {
-		display: none;
+		&[hidden] {
+			display: none;
+		}
 	}
 
 	.snippet {
-		min-width: 0;
 		max-width: 100%;
 		border: 1px solid var(--aura-container-border-color);
 		border-radius: 0.5rem;
@@ -1119,8 +1083,8 @@ short note to its description of what changed and which files.`;
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.35rem 0.55rem 0.35rem 0.9rem;
-		cursor: pointer;
 		list-style: none;
+		cursor: pointer;
 
 		&::-webkit-details-marker {
 			display: none;
@@ -1128,86 +1092,74 @@ short note to its description of what changed and which files.`;
 	}
 
 	.snippet-label {
+		color: var(--aura-font-color);
 		font-family: ui-monospace, monospace;
 		font-size: 0.85rem;
-		color: var(--aura-font-color);
 		overflow-wrap: anywhere;
 	}
 
 	.copy-btn {
-		padding: 0.4rem 0.85rem;
 		flex-shrink: 0;
+		padding: 0.4rem 0.85rem;
 		font-size: 0.85rem;
 	}
 
 	pre {
-		margin: 0;
-		max-width: 100%;
 		max-height: 14rem;
-		box-sizing: border-box;
 		padding: 0.85rem 1rem 1rem;
 		overflow: auto;
+		color: var(--aura-font-color);
 		font-family: ui-monospace, monospace;
 		font-size: 0.8125rem;
 		line-height: 1.55;
-		color: var(--aura-font-color);
-		white-space: pre;
-	}
 
-	pre code {
-		background: none;
-		padding: 0;
-		font-size: inherit;
-		color: inherit;
+		code {
+			padding: 0;
+			background: none;
+			color: inherit;
+			font-size: inherit;
+		}
 	}
 
 	.table-scroll {
-		max-width: 100%;
 		overflow-x: auto;
-	}
-
-	table {
-		width: 100%;
-		border-collapse: collapse;
 	}
 
 	th,
 	td {
-		text-align: left;
-		vertical-align: top;
 		padding: 0.75rem 1rem;
 		border-bottom: 1px solid var(--aura-container-border-color);
-		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-60);
+		font: var(--aura-default-regular);
 		line-height: 1.5;
+		text-align: left;
+		vertical-align: top;
 	}
 
 	thead th {
-		font: var(--aura-default-semibold);
-		color: var(--aura-font-color);
 		background: color-mix(in srgb, var(--aura-secondary-60) 12%, var(--aura-container-background));
+		color: var(--aura-font-color);
+		font: var(--aura-default-semibold);
 	}
 
-	tbody tr:last-child th,
-	tbody tr:last-child td {
+	tbody tr:last-child > * {
 		border-bottom: none;
 	}
 
 	th[scope='row'] {
 		color: var(--aura-font-color);
 		font: var(--aura-default-semibold);
-	}
 
-	th[scope='row'] code {
-		color: var(--aura-secondary-60);
-		background: none;
-		padding: 0;
+		code {
+			padding: 0;
+			background: none;
+			color: var(--aura-secondary-60);
+		}
 	}
 
 	.price-line {
-		font: var(--aura-h3);
 		color: var(--aura-font-color);
-		margin: 0;
+		font: var(--aura-h3);
 	}
 
 	.faq-list {
@@ -1216,42 +1168,32 @@ short note to its description of what changed and which files.`;
 		gap: 0.75rem;
 	}
 
-	.final-cta {
-		gap: 0.75rem;
-	}
-
 	.landing-footer {
 		padding: 1.5rem;
 		border-top: 1px solid var(--aura-container-border-color);
-		background: var(--aura-background);
 	}
 
 	.public-footer {
-		display: flex;
-		flex-wrap: wrap;
 		justify-content: center;
-		align-items: center;
 		gap: 0.35rem 0.45rem;
 		max-width: 80rem;
-		margin: 0 auto;
-		text-align: center;
-		line-height: 1.5;
 		color: var(--aura-tertiary-60);
 		font-size: 0.85rem;
-	}
+		line-height: 1.5;
+		text-align: center;
 
-	.public-footer a {
-		color: var(--aura-informational-50);
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
+		a {
+			text-decoration: underline;
+			text-underline-offset: 0.15em;
+		}
 	}
 
 	.sr-only {
 		position: absolute;
 		width: 1px;
 		height: 1px;
-		padding: 0;
 		margin: -1px;
+		padding: 0;
 		overflow: hidden;
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
@@ -1272,12 +1214,10 @@ short note to its description of what changed and which files.`;
 		}
 
 		.cta-primary,
-		.cta-secondary {
-			width: 100%;
-		}
-
+		.cta-secondary,
 		.tab {
-			flex: 1 1 100%;
+			flex-basis: 100%;
+			width: 100%;
 		}
 	}
 
@@ -1301,8 +1241,7 @@ short note to its description of what changed and which files.`;
 
 		.hero,
 		.crumbs {
-			padding-left: 1rem;
-			padding-right: 1rem;
+			padding-inline: 1rem;
 		}
 
 		.section {
@@ -1317,8 +1256,8 @@ short note to its description of what changed and which files.`;
 			position: absolute;
 			width: 1px;
 			height: 1px;
-			padding: 0;
 			margin: -1px;
+			padding: 0;
 			overflow: hidden;
 			clip: rect(0, 0, 0, 0);
 			white-space: nowrap;
@@ -1345,19 +1284,19 @@ short note to its description of what changed and which files.`;
 
 		th,
 		td {
-			border-bottom: none;
 			padding: 0.15rem 0;
+			border-bottom: none;
 		}
 
 		td[data-label]::before {
 			content: attr(data-label);
 			display: block;
 			margin-top: 0.45rem;
+			color: var(--aura-tertiary-60);
 			font: var(--aura-default-semibold);
 			font-size: 0.7rem;
 			letter-spacing: 0.04em;
 			text-transform: uppercase;
-			color: var(--aura-tertiary-60);
 		}
 	}
 </style>
