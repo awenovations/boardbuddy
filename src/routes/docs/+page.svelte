@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
-	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 
 	const user = $derived(page.data.user);
 
@@ -12,7 +11,7 @@
 		| { t: 'text'; v: string }
 		| { t: 'code'; v: string }
 		| { t: 'strong'; v: string }
-		| { t: 'link'; v: string; href: string; external?: boolean };
+		| { t: 'link'; v: string; href: string };
 
 	type ToolRow = { name: string; does: Inline[]; args: Inline[] };
 	type TroubleRow = { id: string; symptom: Inline[]; fix: Inline[] };
@@ -28,138 +27,60 @@
 			);
 	}
 
-	function markCopied(id: string) {
-		copiedId = id;
-		clearTimeout(copyTimer);
-		copyTimer = setTimeout(() => {
-			if (copiedId === id) copiedId = null;
-		}, 2000);
-	}
-
-	function copyWithTextarea(text: string) {
-		const area = document.createElement('textarea');
-		area.value = text;
-		area.setAttribute('readonly', '');
-		area.style.position = 'fixed';
-		area.style.left = '-9999px';
-		document.body.appendChild(area);
-		area.select();
-		const ok = document.execCommand('copy');
-		area.remove();
-		if (!ok) throw new Error('copy failed');
-	}
-
 	async function copySnippet(id: string, code: string) {
 		try {
-			if (navigator.clipboard?.writeText) {
-				await navigator.clipboard.writeText(code);
-			} else {
-				copyWithTextarea(code);
-			}
-			markCopied(id);
+			await navigator.clipboard.writeText(code);
+			copiedId = id;
+			clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
+				if (copiedId === id) copiedId = null;
+			}, 2000);
 		} catch {
-			try {
-				copyWithTextarea(code);
-				markCopied(id);
-			} catch {
-				copiedId = null;
-			}
+			copiedId = null;
 		}
 	}
 
-	const claudeCodeCommand = [
-		'claude mcp add --transport sse boardbuddy https://boardbuddy.cloud/mcp/sse \\',
-		'  --header "Authorization: Bearer YOUR_API_KEY"'
-	].join('\n');
+	const sseUrl = 'https://boardbuddy.cloud/mcp/sse';
 
-	const claudeCodeJson = JSON.stringify(
-		{
-			mcpServers: {
-				boardbuddy: {
-					type: 'sse',
-					url: 'https://boardbuddy.cloud/mcp/sse',
-					headers: {
-						Authorization: 'Bearer ${BOARDBUDDY_API_KEY}'
-					}
-				}
-			}
-		},
-		null,
-		2
-	);
+	function mcpConfig(entry: Record<string, unknown>) {
+		return JSON.stringify({ mcpServers: { boardbuddy: entry } }, null, 2);
+	}
 
-	const claudeDesktopJson = JSON.stringify(
-		{
-			mcpServers: {
-				boardbuddy: {
-					command: 'npx',
-					args: [
-						'mcp-remote',
-						'https://boardbuddy.cloud/mcp/sse',
-						'--header',
-						'Authorization:Bearer YOUR_API_KEY'
-					]
-				}
-			}
-		},
-		null,
-		2
-	);
+	const claudeCodeCommand = `claude mcp add --transport sse boardbuddy ${sseUrl} \\\n  --header "Authorization: Bearer YOUR_API_KEY"`;
 
-	const cursorJson = JSON.stringify(
-		{
-			mcpServers: {
-				boardbuddy: {
-					url: 'https://boardbuddy.cloud/mcp/sse',
-					headers: {
-						Authorization: 'Bearer ${env:BOARDBUDDY_API_KEY}'
-					}
-				}
-			}
-		},
-		null,
-		2
-	);
+	const claudeCodeJson = mcpConfig({
+		type: 'sse',
+		url: sseUrl,
+		headers: { Authorization: 'Bearer ${BOARDBUDDY_API_KEY}' }
+	});
 
-	const windsurfJson = JSON.stringify(
-		{
-			mcpServers: {
-				boardbuddy: {
-					serverUrl: 'https://boardbuddy.cloud/mcp/sse',
-					headers: {
-						Authorization: 'Bearer ${env:BOARDBUDDY_API_KEY}'
-					}
-				}
-			}
-		},
-		null,
-		2
-	);
+	const claudeDesktopJson = mcpConfig({
+		command: 'npx',
+		args: ['mcp-remote', sseUrl, '--header', 'Authorization:Bearer YOUR_API_KEY']
+	});
 
-	const vscodeJson = JSON.stringify(
-		{
-			mcpServers: {
-				boardbuddy: {
-					type: 'sse',
-					url: 'https://boardbuddy.cloud/mcp/sse',
-					headers: {
-						Authorization: 'Bearer ${BOARDBUDDY_API_KEY}'
-					}
-				}
-			}
-		},
-		null,
-		2
-	);
+	const cursorJson = mcpConfig({
+		url: sseUrl,
+		headers: { Authorization: 'Bearer ${env:BOARDBUDDY_API_KEY}' }
+	});
+
+	const windsurfJson = mcpConfig({
+		serverUrl: sseUrl,
+		headers: { Authorization: 'Bearer ${env:BOARDBUDDY_API_KEY}' }
+	});
+
+	const vscodeJson = mcpConfig({
+		type: 'sse',
+		url: sseUrl,
+		headers: { Authorization: 'Bearer ${BOARDBUDDY_API_KEY}' }
+	});
 
 	const cursorEnvToken = '${env:NAME}';
 	const vscodeEnvToken = '${BOARDBUDDY_API_KEY}';
 
-	const curlCommand =
-		'curl -N -H "Authorization: Bearer YOUR_API_KEY" https://boardbuddy.cloud/mcp/sse';
+	const curlCommand = `curl -N -H "Authorization: Bearer YOUR_API_KEY" ${sseUrl}`;
 
-	const mcpRemoteCommand =
-		'npx mcp-remote https://boardbuddy.cloud/mcp/sse --header "Authorization:Bearer YOUR_API_KEY"';
+	const mcpRemoteCommand = `npx mcp-remote ${sseUrl} --header "Authorization:Bearer YOUR_API_KEY"`;
 
 	const testPrompt =
 		'Use BoardBuddy: list the columns, then show me every card in "In Progress". If it\'s empty, create a task titled "MCP is connected" in "To Do".';
@@ -335,18 +256,21 @@
 		{:else if part.t === 'strong'}
 			<strong>{part.v}</strong>
 		{:else if part.t === 'link'}
-			<a
-				href={part.href}
-				class="inline-link"
-				target={part.external ? '_blank' : undefined}
-				rel={part.external ? 'noopener noreferrer' : undefined}
-			>
-				{part.v}
-			</a>
+			<a href={part.href} class="inline-link">{part.v}</a>
 		{:else}
 			{part.v}
 		{/if}
 	{/each}
+{/snippet}
+
+{#snippet jumps(label: string, links: { href: string; label: string }[])}
+	<nav class="jump-nav" aria-label={label}>
+		<ul class="jump-list">
+			{#each links as link (link.href)}
+				<li><a href={link.href}>{link.label}</a></li>
+			{/each}
+		</ul>
+	</nav>
 {/snippet}
 
 {#snippet snippetBlock(id: string, label: string, code: string)}
@@ -405,13 +329,7 @@
 			</p>
 		</div>
 
-		<nav class="jump-nav" aria-label="On this page">
-			<ul class="jump-list">
-				{#each pageLinks as link (link.href)}
-					<li><a href={link.href}>{link.label}</a></li>
-				{/each}
-			</ul>
-		</nav>
+		{@render jumps('On this page', pageLinks)}
 
 		<div class="docs-content">
 			<section class="doc-section doc-card" id="getting-started">
@@ -488,13 +406,7 @@
 					Replace <code>YOUR_API_KEY</code> in every snippet. For files you commit, use an environment
 					variable instead of pasting the key.
 				</p>
-				<nav class="jump-nav" aria-label="MCP clients">
-					<ul class="jump-list">
-						{#each jumpLinks as link (link.href)}
-							<li><a href={link.href}>{link.label}</a></li>
-						{/each}
-					</ul>
-				</nav>
+				{@render jumps('MCP clients', jumpLinks)}
 			</section>
 
 			<section class="doc-section" id="claude-code">
@@ -763,7 +675,27 @@
 	</p>
 
 	<footer class="shell-footer">
-		<PublicFooter current="/docs" />
+		<p class="public-footer">
+			<span>&copy; {new Date().getFullYear()} BoardBuddy</span>
+			<span aria-hidden="true">·</span>
+			<span>Built by Benjamin Knox</span>
+			<span aria-hidden="true">·</span>
+			<a href="/pricing">Pricing</a>
+			<span aria-hidden="true">·</span>
+			<a href="/docs" aria-current="page">Docs</a>
+			<span aria-hidden="true">·</span>
+			<a href="/privacy">Privacy</a>
+			<span aria-hidden="true">·</span>
+			<a href="/terms">Terms</a>
+			<span aria-hidden="true">·</span>
+			<a href="mailto:ben@knoxes.email">ben@knoxes.email</a>
+			<span aria-hidden="true">·</span>
+			<a href="https://knox.pro" target="_blank" rel="noopener noreferrer">knox.pro</a>
+			<span aria-hidden="true">·</span>
+			<a href="https://github.com/awenovations/boardbuddy" target="_blank" rel="noopener noreferrer"
+				>GitHub</a
+			>
+		</p>
 	</footer>
 </div>
 
@@ -902,10 +834,6 @@
 		font: var(--aura-default-regular);
 		color: var(--aura-font-color);
 		line-height: 1.7;
-
-		strong {
-			color: var(--aura-font-color);
-		}
 
 		code {
 			font-family: ui-monospace, monospace;
@@ -1135,6 +1063,8 @@
 
 		th[scope='row'] {
 			width: 22%;
+			color: var(--aura-font-color);
+			font: var(--aura-default-semibold);
 		}
 
 		th[scope='row'] code {
@@ -1154,11 +1084,6 @@
 
 		tbody tr:nth-child(even) {
 			background: color-mix(in srgb, var(--aura-secondary-40) 4%, transparent);
-		}
-
-		th[scope='row'] {
-			color: var(--aura-font-color);
-			font: var(--aura-default-semibold);
 		}
 
 		code {
@@ -1215,6 +1140,31 @@
 		color: var(--aura-font-color);
 		font-size: 0.85rem;
 		background: var(--aura-background);
+	}
+
+	.public-footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 0.35rem 0.45rem;
+		margin: 0;
+		text-align: center;
+		line-height: 1.5;
+
+		a {
+			color: var(--aura-informational-50);
+			text-decoration: underline;
+			text-underline-offset: 0.15em;
+
+			&:hover {
+				opacity: 0.85;
+			}
+
+			&[aria-current='page'] {
+				font-weight: 600;
+			}
+		}
 	}
 
 	.sr-only {
