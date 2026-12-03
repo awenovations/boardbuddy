@@ -72,7 +72,7 @@ function visible(block: Block, vars: Vars) {
 function footer(def: EmailDef, vars: Vars) {
 	const lines = ['BoardBuddy · boardbuddy.cloud', 'support@boardbuddy.cloud'];
 	const site = escapeHtml(vars.appUrl);
-	let html = `BoardBuddy · <a class="inline" href="${site}">boardbuddy.cloud</a><br><a class="inline" href="mailto:support@boardbuddy.cloud">support@boardbuddy.cloud</a>`;
+	let html = `BoardBuddy · <a class="inline" href="${site}">boardbuddy.cloud</a>`;
 	if (def.classification === 'lifecycle') {
 		lines.push(`Unsubscribe from trial emails: ${vars.unsubscribeUrl}`);
 		html += `<br>Unsubscribe from trial emails: <a class="inline" href="${escapeHtml(vars.unsubscribeUrl)}">unsubscribe</a>`;

@@ -137,13 +137,9 @@ export const EMAILS: Record<EmailKey, EmailDef> = {
 				items: [
 					'Nothing is charged automatically. You never entered a card.',
 					"If you don't upgrade, the trial ends and the app stays locked until you do.",
-					"If you do, you pay once through Stripe and you're set for good."
+					"If you do, you pay once through Stripe and you're set for good.",
+					...(v.hasCards ? ["The boards and diagrams you've made stay saved."] : [])
 				]
-			},
-			{
-				t: 'ul',
-				when: 'hasCards',
-				items: ["The boards and diagrams you've made stay saved."]
 			},
 			{ t: 'cta' },
 			{ t: 'p', s: "Not for you? No problem. I'd still love to know why. Just reply." },

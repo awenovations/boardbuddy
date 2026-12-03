@@ -160,6 +160,10 @@ describe('lifecycle', () => {
 			else expect(rendered.text).not.toContain('Unsubscribe');
 		}
 		expect(renderEmail(EMAILS.paid_welcome, vars).html).toContain('>boardbuddy.cloud/docs</a>');
+		const ending = renderEmail(EMAILS.trial_ending_h60, vars);
+		expect(ending.html.match(/<ul/g)).toHaveLength(1);
+		expect(ending.html).toContain("you've made stay saved");
+		expect(ending.html.match(/mailto:support@boardbuddy.cloud/g)).toHaveLength(1);
 		expect(renderEmail(EMAILS.trial_ending_h60, { ...vars, hasCards: false }).text).not.toContain(
 			'stay saved'
 		);
