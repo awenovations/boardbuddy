@@ -3,6 +3,7 @@ import { lucia } from '$lib/server/auth';
 import mongoDbClient from '$lib/db/mongo';
 import type { RequestEvent } from './$types';
 import { fail, json } from '@sveltejs/kit';
+import { expiredTrialResponse } from '$lib/server/entitlements';
 import { notifyTasksChanged } from '$lib/server/task-events';
 import { renderTaskDescription } from '$lib/task-description';
 
@@ -16,6 +17,9 @@ export async function POST({ cookies, request }: RequestEvent) {
 	}
 
 	const { user } = await lucia.validateSession(sessionId);
+
+	const blocked = expiredTrialResponse(user);
+	if (blocked) return blocked;
 
 	const body = await request.json();
 
@@ -63,6 +67,9 @@ export async function PATCH({ cookies, request }: RequestEvent) {
 
 	// Needed only to key the change notification below.
 	const { user } = await lucia.validateSession(sessionId);
+
+	const blocked = expiredTrialResponse(user);
+	if (blocked) return blocked;
 
 	const body = await request.json();
 

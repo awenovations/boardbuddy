@@ -4,6 +4,7 @@ import mongoDbClient from '$lib/db/mongo';
 import type { RequestEvent } from './$types';
 import { type Card } from '$lib/components/task-card/types';
 import { clearEmptyStringProperties } from '$lib/helpers/api';
+import { expiredTrialResponse } from '$lib/server/entitlements';
 import { notifyTasksChanged } from '$lib/server/task-events';
 import { renderTaskDescription } from '$lib/task-description';
 
@@ -17,6 +18,9 @@ export async function PATCH({ cookies, request, params }: RequestEvent) {
 	}
 
 	const { user } = await lucia.validateSession(sessionId);
+
+	const blocked = expiredTrialResponse(user);
+	if (blocked) return blocked;
 
 	const { id } = params;
 
@@ -87,6 +91,9 @@ export async function DELETE({ cookies, params }: RequestEvent) {
 	}
 
 	const { user } = await lucia.validateSession(sessionId);
+
+	const blocked = expiredTrialResponse(user);
+	if (blocked) return blocked;
 
 	const { id } = params;
 

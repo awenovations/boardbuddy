@@ -1,6 +1,7 @@
 import type { Actions } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
 import { lucia, validEmail, validPassword } from '$lib/server/auth';
+import { safeInternalRedirect } from '$lib/server/redirects';
 import { authenticateWithKeycloak, validateAndReturnUser } from '$lib/server/keycloak';
 
 export const actions: Actions = {
@@ -52,6 +53,6 @@ export const actions: Actions = {
 			...sessionCookie.attributes
 		});
 
-		redirect(302, '/app');
+		redirect(302, safeInternalRedirect(event.url.searchParams.get('redirect')));
 	}
 };

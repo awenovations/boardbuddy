@@ -1,5 +1,6 @@
-import { subDays } from 'date-fns';
 import { redirect } from '@sveltejs/kit';
+import { isTrialExpired } from '$lib/server/entitlements';
+import { safeInternalRedirect } from '$lib/server/redirects';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
@@ -11,22 +12,22 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 
 	if (searchParams.get('error') === 'OAuthAccountNotLinked') {
 		errorMessage = 'This account already exists in our system';
-	} else if (searchParams.get('error') === 'CredentialsSignin' && searchParams.get('code') === 'credentials') {
+	} else if (
+		searchParams.get('error') === 'CredentialsSignin' &&
+		searchParams.get('code') === 'credentials'
+	) {
 		errorMessage = 'Username or password is incorrect';
 	}
 
 	if (!user && url.pathname.startsWith('/app')) {
 		throw redirect(302, '/signin');
-	} else if (user && (url.pathname.startsWith('/signin') || url.pathname.startsWith('/signup'))) {
+	} else if (user && url.pathname.startsWith('/signup')) {
 		throw redirect(302, '/app');
+	} else if (user && url.pathname.startsWith('/signin')) {
+		throw redirect(302, safeInternalRedirect(url.searchParams.get('redirect')));
 	}
 
-	if (
-		user &&
-		url.pathname.startsWith('/app') &&
-		user.createdDate < subDays(new Date(), 3).getTime() &&
-		!['admin', 'lifetime'].includes(user.role ?? 'trial')
-	) {
+	if (user && url.pathname.startsWith('/app') && isTrialExpired(user)) {
 		throw redirect(302, '/paywall');
 	}
 

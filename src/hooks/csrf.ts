@@ -1,5 +1,13 @@
 import type { Handle } from '@sveltejs/kit';
 
+export function isCsrfAllowedPath(pathname: string, requestUrl: string, allowedPaths: string[]) {
+	return allowedPaths.some((path) => {
+		if (!path) return false;
+		if (requestUrl.startsWith(path)) return true;
+		return pathname === path || pathname.startsWith(path.endsWith('/') ? path : `${path}/`);
+	});
+}
+
 export function csrf(allowedPaths: string[], allowedOrigins: string[] = []): Handle {
 	return async ({ event, resolve }) => {
 		const { method, url, headers } = event.request;
@@ -10,7 +18,7 @@ export function csrf(allowedPaths: string[], allowedOrigins: string[] = []): Han
 				headers.get('content-type') || ''
 			);
 
-		if (isFormSubmission && !allowedPaths.some((path) => url.startsWith(path))) {
+		if (isFormSubmission && !isCsrfAllowedPath(event.url.pathname, url, allowedPaths)) {
 			const origin = headers.get('origin');
 
 			if (!origin || !allowedOrigins.includes(origin)) {

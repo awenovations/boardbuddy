@@ -1,6 +1,7 @@
 import mongoDbClient from '$lib/db/mongo';
 import type { RequestEvent } from './$types';
 import { findUserSession, findUserCollectionBySession } from '$lib/helpers/api';
+import { expiredTrialResponse } from '$lib/server/entitlements';
 import { notifyTasksChanged } from '$lib/server/task-events';
 
 export async function DELETE({ cookies, params }: RequestEvent) {
@@ -27,6 +28,9 @@ export async function DELETE({ cookies, params }: RequestEvent) {
 			{ status: 403 }
 		);
 	}
+
+	const blocked = expiredTrialResponse(user);
+	if (blocked) return blocked;
 
 	try {
 		const db = (await mongoDbClient).db();

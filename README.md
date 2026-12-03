@@ -70,6 +70,19 @@ KEYCLOAK_CLIENT_SECRET=<your keycloak secret>
 
 RESET_EMAIL_ADDRESS=<an email in mailgun>
 MAILGUN_API_KEY=<mailgun api key>
+
+# Stripe lifetime checkout. The webhook signing secret is from the Stripe Dashboard
+# endpoint https://boardbuddy.cloud/api/stripe/webhook (events: payment_intent.succeeded).
+STRIPE_SECRET_KEY=<stripe secret key>
+STRIPE_PRICE_ID=<stripe price id>
+PUBLIC_STRIPE_PUBLISHABLE_KEY=<stripe publishable key>
+STRIPE_WEBHOOK_SECRET=<stripe webhook signing secret>
+```
+
+Local webhook forwarding:
+
+```bash
+stripe listen --forward-to localhost:5173/api/stripe/webhook
 ```
 
 ### Start Development Server

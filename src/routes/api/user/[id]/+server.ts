@@ -1,6 +1,5 @@
-import mongoDbClient from '$lib/db/mongo';
 import type { RequestEvent } from './$types';
-import { lucia } from '$lib/server/auth';
+import { deleteAccount } from '$lib/server/accounts';
 import {
 	findUserSession,
 	findUserCollectionBySession,
@@ -9,10 +8,9 @@ import {
 import {
 	getUserById,
 	updateUserInKeycloak,
-	deleteUserInKeycloak,
-	signOutUserFromKeycloak,
 	getTokenWithClientCredentials
 } from '$lib/server/keycloak';
+import mongoDbClient from '$lib/db/mongo';
 
 export async function PATCH({ cookies, request, params }: RequestEvent) {
 	const session = await findUserSession(cookies);
@@ -144,68 +142,8 @@ export async function DELETE({ cookies, params }: RequestEvent) {
 		);
 	}
 
-	if (user.authProvider === 'board-buddy') {
-		const adminTokenResponse = await getTokenWithClientCredentials();
-
-		if (!adminTokenResponse.ok) {
-			return new Response(
-				JSON.stringify({
-					message: 'Forbidden'
-				}),
-				{ status: 403 }
-			);
-		}
-
-		const { access_token } = await adminTokenResponse.json();
-
-		await lucia.invalidateSession(session.id);
-
-		const keycloakSignOutResult = await signOutUserFromKeycloak(`${user._id}`, access_token);
-
-		if (!keycloakSignOutResult.ok) {
-			console.warn(
-				'An error occurred trying to sign a user out in keycloak: ',
-				keycloakSignOutResult
-			);
-
-			return new Response(
-				JSON.stringify({
-					message: 'Unexpected error occured'
-				}),
-				{
-					status: keycloakSignOutResult.status
-				}
-			);
-		}
-
-		const keycloakDeleteResult = await deleteUserInKeycloak(`${user._id}`, access_token);
-
-		if (!keycloakDeleteResult.ok) {
-			console.warn(
-				'An error occurred trying to change a users details in keycloak: ',
-				keycloakDeleteResult
-			);
-
-			return new Response(
-				JSON.stringify({
-					message: 'Unexpected error occured'
-				}),
-				{
-					status: keycloakDeleteResult.status
-				}
-			);
-		}
-  } else {
-		await lucia.invalidateSession(session.id);
-
-  }
-
 	try {
-		const db = (await mongoDbClient).db();
-
-		const users = db.collection('users');
-
-		await users.deleteOne({ _id: id as any});
+		await deleteAccount(`${user._id}`, user.authProvider);
 	} catch (error) {
 		console.error('Error deleting by user id: ', error);
 		return new Response(
