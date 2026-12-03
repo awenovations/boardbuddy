@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "boardbuddy": {
+      "type": "sse",
       "url": "https://boardbuddy.cloud/mcp/sse",
       "_dev_url": "http://localhost:5173/mcp/sse",
       "headers": {
