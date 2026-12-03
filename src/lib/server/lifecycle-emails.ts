@@ -1,6 +1,39 @@
-import { HOUR_MS, escapeHtml, inlineLink, type EmailDef, type EmailKey } from './render';
+import { escapeHtml, inlineLink } from '$lib/emails/layout';
 
-const H = HOUR_MS;
+const H = 3600e3;
+
+export type EmailKey =
+	'trial_welcome_d0' | 'trial_diagrams_d2' | 'trial_ending_h60' | 'paid_welcome' | 'winback_d5';
+
+type When = 'hasCards' | 'hasDiagram';
+export type Block =
+	| { t: 'p' | 'ps'; s: string; html?: string; when?: When }
+	| { t: 'ul' | 'ol'; items: string[]; when?: When }
+	| { t: 'cta' | 'sig'; when?: When };
+
+export interface Vars {
+	firstName: string;
+	appUrl: string;
+	ctaUrl: string;
+	docsUrl: string;
+	unsubscribeUrl: string;
+	timeLeftPhrase: string;
+	hasCards: boolean;
+	hasDiagram: boolean;
+}
+
+export interface EmailDef {
+	key: EmailKey;
+	classification: 'lifecycle' | 'transactional';
+	from: number;
+	to: number;
+	subject: (v: Vars) => string;
+	subjectAlt: string;
+	preheader: string;
+	ctaLabel: string;
+	ctaPath: string;
+	blocks: (v: Vars) => Block[];
+}
 
 export const EMAILS: Record<EmailKey, EmailDef> = {
 	trial_welcome_d0: {

@@ -1,6 +1,6 @@
 import { env } from '$env/dynamic/private';
 import mongoDbClient from '$lib/db/mongo';
-import { readMailgunWebhook, type MailgunWebhookBody } from '$lib/server/lifecycle/webhook';
+import { readMailgunWebhook } from '$lib/server/lifecycle';
 import type { RequestHandler } from './$types';
 
 // Mailgun permanent_fail and complained events. Signature is HMAC-SHA256 of timestamp + token.
@@ -11,9 +11,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		return new Response('Webhook not configured', { status: 500 });
 	}
 
-	let body: MailgunWebhookBody;
+	let body: unknown;
 	try {
-		body = (await request.json()) as MailgunWebhookBody;
+		body = await request.json();
 	} catch {
 		return new Response('Invalid JSON', { status: 400 });
 	}

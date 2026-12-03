@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import mongoDbClient from '$lib/db/mongo';
 import type { PageServerLoad } from './$types';
 import { consumeVerification } from '$lib/emails/verify';
-import { sendLifecycleEmail } from '$lib/server/lifecycle/send';
+import { sendLifecycleEmail } from '$lib/server/lifecycle';
 import {
 	getTokenWithClientCredentials,
 	getUserById,

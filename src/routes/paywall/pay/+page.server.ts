@@ -4,7 +4,7 @@ import { env } from '$env/dynamic/private';
 import clientPromise from '$lib/db/mongo';
 import { lucia, validateUserAndGetDetails } from '$lib/server/auth';
 import { getOrCreatePaymentIntent, payPageDecision } from '$lib/server/billing';
-import { notifyLifetimeGranted } from '$lib/server/lifecycle/send';
+import { notifyLifetimeGranted } from '$lib/server/lifecycle';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ cookies, url }) => {

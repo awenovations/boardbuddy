@@ -1,7 +1,7 @@
 import { decodeIdToken } from 'arctic';
 import { google, lucia } from '$lib/server/auth';
 import mongoDbClient from '$lib/db/mongo';
-import { sendLifecycleEmail } from '$lib/server/lifecycle/send';
+import { sendLifecycleEmail } from '$lib/server/lifecycle';
 
 import type { RequestEvent } from '@sveltejs/kit';
 import type { OAuth2Tokens } from 'arctic';

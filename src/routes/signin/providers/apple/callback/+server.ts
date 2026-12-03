@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { lucia } from '$lib/server/auth';
 import mongoDbClient from '$lib/db/mongo';
 import { env } from '$env/dynamic/private';
-import { sendLifecycleEmail } from '$lib/server/lifecycle/send';
+import { sendLifecycleEmail } from '$lib/server/lifecycle';
 import type { RequestEvent } from './$types';
 import { generateAppleClientSecret } from '$lib/server/apple';
 import { decodeProtectedHeader, importJWK, jwtVerify } from 'jose';

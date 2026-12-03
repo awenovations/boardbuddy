@@ -10,7 +10,7 @@ import {
 	successPageDecision,
 	successReturnPath
 } from '$lib/server/billing';
-import { notifyLifetimeGranted } from '$lib/server/lifecycle/send';
+import { notifyLifetimeGranted } from '$lib/server/lifecycle';
 import { safeInternalRedirect } from '$lib/server/redirects';
 import type { PageServerLoad } from './$types';
 

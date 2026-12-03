@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { env } from '$env/dynamic/private';
 import clientPromise from '$lib/db/mongo';
 import { processStripeWebhook } from '$lib/server/billing';
-import { notifyLifetimeGranted } from '$lib/server/lifecycle/send';
+import { notifyLifetimeGranted } from '$lib/server/lifecycle';
 import type { RequestHandler } from './$types';
 
 // Stripe signs the raw body. Read it as text and verify before any grant.

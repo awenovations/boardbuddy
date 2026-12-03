@@ -4,9 +4,7 @@ import { json, redirect, type Handle, type ServerInit } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { csrf } from './hooks/csrf';
 import { startUnverifiedAccountCleanup } from '$lib/server/cleanup-unverified';
-import { backfillMissingEmailVerified } from '$lib/server/lifecycle/send';
-import { startLifecycleScheduler } from '$lib/server/lifecycle/scheduler';
-import mongoDbClient from '$lib/db/mongo';
+import { bootLifecycle } from '$lib/server/lifecycle';
 
 // Stripe posts the webhook with no browser session. One-click unsubscribe is a
 // form POST with no Origin. Both must skip the CSRF origin check.
@@ -62,14 +60,7 @@ const setupPosthog: Handle = async ({ event, resolve }) => {
 export const init: ServerInit = () => {
 	if (!building && process.env.NODE_ENV === 'production') {
 		startUnverifiedAccountCleanup();
-		startLifecycleScheduler();
-		void (async () => {
-			try {
-				await backfillMissingEmailVerified((await mongoDbClient).db() as never);
-			} catch (error) {
-				console.error('emailVerified backfill failed', error);
-			}
-		})();
+		void bootLifecycle().catch((error) => console.error('lifecycle boot failed', error));
 	}
 };
 

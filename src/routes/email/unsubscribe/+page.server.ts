@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import mongoDbClient from '$lib/db/mongo';
-import { maskEmail, verifyUnsub } from '$lib/server/lifecycle/unsubscribe';
+import { maskEmail, verifyUnsub } from '$lib/server/lifecycle';
 import type { Actions, PageServerLoad } from './$types';
 
 /** GET never changes state. Link scanners and prefetch stay safe. */
