@@ -963,7 +963,7 @@
 	}
 
 	.jump-nav {
-		margin: 0;
+		margin: 0 0 1.5rem;
 	}
 
 	.jump-list {
@@ -1221,6 +1221,17 @@
 	button:focus-visible {
 		outline: 2px solid var(--aura-secondary-40);
 		outline-offset: 2px;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.jump-list a {
+			background: var(--aura-background);
+		}
+
+		.doc-card .text-link,
+		.table-scroll a {
+			color: #66c7ff;
+		}
 	}
 
 	@media (max-width: 720px) {
