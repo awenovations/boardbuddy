@@ -8,6 +8,7 @@
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
 	import FaqList from '$lib/components/marketing/faq-list.svelte';
+	import HeroPreview from '$lib/components/marketing/hero-preview.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 	import PriceComparison from '$lib/components/marketing/price-comparison.svelte';
 	import DataPortability from '$lib/components/marketing/data-portability.svelte';
@@ -133,68 +134,7 @@
 				<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
 			</div>
 
-			<figure class="stage">
-				<div class="window">
-					<div class="window-bar">
-						<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-						<span class="window-url">boardbuddy.cloud/app</span>
-					</div>
-					<div class="window-body">
-						<div class="mini-board">
-							<div class="mini-col">
-								<h3>Backlog <span>2</span></h3>
-								<article><strong>Landing copy</strong><small>Note</small></article>
-								<article><strong>Pricing page</strong><small>Task</small></article>
-							</div>
-							<div class="mini-col">
-								<h3>To Do <span>1</span></h3>
-								<article><strong>Trial banner</strong><small>Task</small></article>
-							</div>
-							<div class="mini-col active">
-								<h3>In Progress <span>1</span></h3>
-								<article class="selected">
-									<strong>Auth flow</strong><small>Diagram</small>
-								</article>
-							</div>
-							<div class="mini-col">
-								<h3>Done <span>1</span></h3>
-								<article><strong>Signup</strong><small>Done</small></article>
-							</div>
-						</div>
-						<div class="drawer">
-							<p class="drawer-kicker"><span>In Progress</span> · <span>draw.io</span></p>
-							<h3>Auth flow</h3>
-							<svg viewBox="0 0 280 188" role="img" aria-label="Auth flow drawn in draw.io">
-								<defs>
-									<marker
-										id="flow-arrow"
-										viewBox="0 0 10 10"
-										refX="8"
-										refY="5"
-										markerWidth="6"
-										markerHeight="6"
-										orient="auto-start-reverse"
-									>
-										<path d="M 0 1.2 L 8 5 L 0 8.8 z" fill="#2447c5" />
-									</marker>
-								</defs>
-								<rect x="90" y="8" width="100" height="34" rx="8" />
-								<text x="140" y="30">Browser</text>
-								<line x1="140" y1="42" x2="140" y2="62" marker-end="url(#flow-arrow)" />
-								<rect x="90" y="64" width="100" height="34" rx="8" />
-								<text x="140" y="86">API</text>
-								<line x1="90" y1="81" x2="62" y2="128" marker-end="url(#flow-arrow)" />
-								<line x1="190" y1="81" x2="218" y2="128" marker-end="url(#flow-arrow)" />
-								<rect x="8" y="130" width="96" height="34" rx="8" />
-								<text x="56" y="152">Session</text>
-								<rect x="176" y="130" width="96" height="34" rx="8" />
-								<text x="224" y="152">Mongo</text>
-							</svg>
-						</div>
-					</div>
-				</div>
-				<figcaption>Kanban columns, with a draw.io diagram saved on the card.</figcaption>
-			</figure>
+			<HeroPreview />
 		</div>
 	</section>
 
@@ -453,22 +393,60 @@
 	}
 
 	.hero {
+		--hero-ink: #0f172a;
+		--hero-muted: #334155;
+		--hero-soft: #475569;
+		--hero-faint: #64748b;
+		--hero-surface: #f5f8fc;
+		--hero-panel: #ffffff;
+		--hero-bar: #eef2f7;
+		--hero-canvas: #f8fafc;
+		--hero-line: rgba(15, 23, 42, 0.1);
+		--hero-blue: #2447c5;
+		--hero-blue-soft: #eef2ff;
+		--hero-grid-line: rgba(36, 71, 197, 0.12);
+		--hero-dot: rgba(15, 23, 42, 0.16);
+		--hero-shadow: rgba(15, 23, 42, 0.12);
 		position: relative;
 		overflow: hidden;
 		padding: 6.5rem 1.5rem 3.25rem;
 		background:
 			radial-gradient(ellipse 62% 58% at 78% 42%, rgba(49, 87, 214, 0.2), transparent 62%),
 			radial-gradient(ellipse 42% 36% at 12% 88%, rgba(99, 102, 241, 0.12), transparent 58%),
-			#f5f8fc;
+			var(--hero-surface);
+		color: var(--hero-ink);
 
 		&::before {
 			content: '';
 			position: absolute;
 			inset: 0;
-			background-image: radial-gradient(rgba(15, 23, 42, 0.16) 0.7px, transparent 0.75px);
+			background-image: radial-gradient(var(--hero-dot) 0.7px, transparent 0.75px);
 			background-size: 18px 18px;
 			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 90%);
 			pointer-events: none;
+		}
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.hero {
+			--hero-ink: #f8fafc;
+			--hero-muted: #cbd5e1;
+			--hero-soft: #94a3b8;
+			--hero-faint: #94a3b8;
+			--hero-surface: #0b1220;
+			--hero-panel: #151c2c;
+			--hero-bar: #1c2638;
+			--hero-canvas: #10182a;
+			--hero-line: rgba(226, 232, 240, 0.14);
+			--hero-blue: #9db4ff;
+			--hero-blue-soft: rgba(88, 118, 230, 0.28);
+			--hero-grid-line: rgba(157, 180, 255, 0.16);
+			--hero-dot: rgba(226, 232, 240, 0.16);
+			--hero-shadow: rgba(0, 0, 0, 0.45);
+			background:
+				radial-gradient(ellipse 62% 58% at 78% 38%, rgba(88, 118, 230, 0.28), transparent 62%),
+				radial-gradient(ellipse 40% 34% at 10% 90%, rgba(99, 102, 241, 0.16), transparent 58%),
+				var(--hero-surface);
 		}
 	}
 
@@ -507,9 +485,9 @@
 		margin: 0 0 1rem;
 		padding: 0.38rem 0.8rem;
 		border-radius: 999px;
-		border: 1px solid rgba(36, 71, 197, 0.18);
-		background: #fff;
-		color: #2447c5;
+		border: 1px solid color-mix(in srgb, var(--hero-blue) 35%, transparent);
+		background: var(--hero-panel);
+		color: var(--hero-blue);
 		font: var(--aura-default-semibold);
 		font-size: 0.82rem;
 		letter-spacing: 0.01em;
@@ -520,7 +498,7 @@
 		display: flex;
 		flex-direction: column;
 		margin: 0 0 0.9rem;
-		color: #0f172a;
+		color: var(--hero-ink);
 		font: var(--aura-display1);
 		font-size: clamp(2.15rem, 3.1vw, 2.95rem);
 		letter-spacing: -0.04em;
@@ -563,7 +541,7 @@
 	.hero-description {
 		max-width: 34rem;
 		margin: 0 0 1.35rem;
-		color: #334155;
+		color: var(--hero-muted);
 		font-size: 1.05rem;
 	}
 
@@ -609,13 +587,13 @@
 	}
 
 	.hero-secondary {
-		background: #fff;
-		color: #0f172a;
-		border: 1px solid rgba(15, 23, 42, 0.12);
+		background: var(--hero-panel);
+		color: var(--hero-ink);
+		border: 1px solid var(--hero-line);
 
 		&:hover {
-			border-color: #2447c5;
-			color: #2447c5;
+			border-color: var(--hero-blue);
+			color: var(--hero-blue);
 		}
 	}
 
@@ -643,183 +621,8 @@
 
 	.micro-trust {
 		margin: 0.85rem 0 0;
-		color: #475569;
+		color: var(--hero-soft);
 		font-size: 0.92rem;
-	}
-
-	.stage {
-		margin: 0;
-	}
-
-	.window {
-		background: #fff;
-		border: 1px solid rgba(15, 23, 42, 0.08);
-		border-radius: 1rem;
-		box-shadow:
-			0 24px 60px rgba(15, 23, 42, 0.12),
-			0 2px 8px rgba(15, 23, 42, 0.05);
-		overflow: hidden;
-	}
-
-	.window-bar {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.65rem 0.8rem;
-		background: #eef2f7;
-		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-	}
-
-	.dots {
-		display: flex;
-		gap: 0.35rem;
-
-		i {
-			width: 0.55rem;
-			height: 0.55rem;
-			border-radius: 50%;
-			background: #cbd5e1;
-
-			&:first-child {
-				background: #ff5f57;
-			}
-			&:nth-child(2) {
-				background: #febc2e;
-			}
-			&:nth-child(3) {
-				background: #28c840;
-			}
-		}
-	}
-
-	.window-url {
-		flex: 1;
-		padding: 0.2rem 0.6rem;
-		border-radius: 0.4rem;
-		background: #fff;
-		color: #64748b;
-		font-size: 0.75rem;
-	}
-
-	.window-body {
-		display: grid;
-		grid-template-columns: 1.2fr 0.8fr;
-		min-height: 19rem;
-		background: #f8fafc;
-	}
-
-	.mini-board {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.4rem;
-		padding: 0.7rem;
-	}
-
-	.mini-col {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-
-		h3 {
-			display: flex;
-			justify-content: space-between;
-			margin: 0;
-			color: #334155;
-			font-size: 0.68rem;
-			letter-spacing: 0.02em;
-			text-transform: uppercase;
-
-			span {
-				color: #64748b;
-			}
-		}
-
-		article {
-			padding: 0.45rem 0.5rem;
-			border: 1px solid rgba(15, 23, 42, 0.08);
-			border-radius: 0.45rem;
-			background: #fff;
-
-			strong,
-			small {
-				display: block;
-			}
-
-			strong {
-				color: #0f172a;
-				font-size: 0.78rem;
-				font-weight: 600;
-			}
-
-			small {
-				margin-top: 0.15rem;
-				color: #64748b;
-				font-size: 0.68rem;
-			}
-		}
-	}
-
-	.selected {
-		border-color: #2447c5 !important;
-		box-shadow: 0 0 0 2px rgba(36, 71, 197, 0.15);
-	}
-
-	.drawer {
-		margin: 0.7rem 0.7rem 0.7rem 0;
-		padding: 0.75rem 0.7rem 0.4rem;
-		border: 1px solid rgba(36, 71, 197, 0.16);
-		border-radius: 0.7rem;
-		background: #fff;
-
-		h3 {
-			margin: 0 0 0.35rem;
-			color: #0f172a;
-			font-size: 0.95rem;
-		}
-	}
-
-	.drawer-kicker {
-		margin: 0 0 0.2rem;
-		color: #2447c5;
-		font-size: 0.68rem;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-
-		span {
-			white-space: nowrap;
-		}
-	}
-
-	.drawer svg {
-		display: block;
-		width: 100%;
-		height: auto;
-
-		rect {
-			fill: #eef2ff;
-			stroke: #2447c5;
-			stroke-width: 1.4;
-		}
-
-		line {
-			stroke: #2447c5;
-			stroke-width: 1.4;
-		}
-
-		text {
-			fill: #0f172a;
-			font-size: 12px;
-			font-weight: 600;
-			text-anchor: middle;
-		}
-	}
-
-	.stage figcaption {
-		margin-top: 0.55rem;
-		color: #64748b;
-		font-size: 0.78rem;
-		text-align: center;
 	}
 
 	.features,
@@ -1035,10 +838,6 @@
 		.hero-buttons {
 			justify-content: center;
 		}
-
-		.drawer {
-			margin: 0 0.7rem 0.7rem;
-		}
 	}
 
 	@media (max-width: 640px) {
@@ -1075,38 +874,6 @@
 		.hero-cta,
 		.hero-secondary {
 			width: 100%;
-		}
-
-		.window-body {
-			grid-template-columns: 1fr;
-		}
-
-		.mini-board {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-			gap: 0.3rem;
-			padding: 0.5rem;
-		}
-
-		.mini-col h3 {
-			font-size: 0.52rem;
-			letter-spacing: 0;
-		}
-
-		.mini-col article + article {
-			display: none;
-		}
-
-		.mini-col article strong {
-			font-size: 0.68rem;
-		}
-
-		.drawer {
-			margin: 0 0.5rem 0.5rem;
-			padding-bottom: 0.2rem;
-		}
-
-		.drawer svg {
-			height: 148px;
 		}
 	}
 
