@@ -10,31 +10,25 @@
 
 ## What you get
 
-- **Kanban that stays simple** — drag-and-drop columns (Backlog, To Do, In Progress, Done), unlimited tasks, nested projects. Built for scrum calls and straightforward workflows.
-- **Diagrams built in** — create and edit draw.io diagrams right in your browser, next to your tasks.
-- **MCP server for AI assistants** — connect Claude Code, Claude Desktop, Cursor, or any MCP client with an API key. Eight tools: `list_columns`, `list_tasks`, `create_task`, `update_task`, `delete_task`, `move_tasks`, `get_project`, and `get_user_profile`.
-- **Works in your browser** — nothing to install.
+- **Kanban** — drag-and-drop columns (Backlog, To Do, In Progress, Done), unlimited tasks, nested projects.
+- **Diagrams** — create and edit draw.io diagrams in the browser, next to your tasks.
+- **MCP** — Claude Code, Claude Desktop, Cursor, or any MCP client, using an API key.
 
-## Use the hosted version (recommended)
-
-1. Sign up at **[boardbuddy.cloud](https://boardbuddy.cloud)** (Google, Apple, or email). The 3-day trial needs no credit card.
-2. Keep it forever for a **one-time $30** — see [pricing](https://boardbuddy.cloud/pricing).
+Sign up at [boardbuddy.cloud](https://boardbuddy.cloud) (Google, Apple, or email).
 
 ## Connect your AI assistant (MCP)
 
-1. In BoardBuddy, open **Settings** (top right) &rarr; **MCP API Keys** &rarr; **Generate**. Copy the key — it is shown once.
-2. Add the server to your client. The live endpoint is `https://boardbuddy.cloud/mcp/sse` (SSE).
+1. **Settings** (top right) &rarr; **MCP API Keys** &rarr; **Generate**. The key is shown once.
+2. Use `https://boardbuddy.cloud/mcp/sse` (SSE).
 
-**Claude Code**
-
-`"type": "sse"` is required. Claude Code treats a JSON entry that has a `url` and no `type` as stdio and skips it.
+**Claude Code.** `"type": "sse"` is required. A `url` with no `type` is treated as stdio and skipped.
 
 ```bash
 claude mcp add --transport sse boardbuddy https://boardbuddy.cloud/mcp/sse \
   --header "Authorization: Bearer YOUR_API_KEY_HERE"
 ```
 
-Or add this to `.mcp.json`:
+`.mcp.json`:
 
 ```json
 {
@@ -48,9 +42,7 @@ Or add this to `.mcp.json`:
 }
 ```
 
-**Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`)
-
-Cursor does not use a `type` field. Do not paste the Claude Code JSON here.
+**Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`). No `type` field.
 
 ```json
 {
@@ -63,9 +55,7 @@ Cursor does not use a `type` field. Do not paste the Claude Code JSON here.
 }
 ```
 
-**Claude Desktop**
-
-Uses `npx mcp-remote` (Node.js required). There is no space between `Authorization:` and `Bearer`. Add this to the Claude Desktop config, then restart Claude Desktop:
+**Claude Desktop.** `npx mcp-remote` (Node.js). No space after `Authorization:`.
 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Linux: `~/.config/Claude/claude_desktop_config.json`
@@ -87,114 +77,89 @@ Uses `npx mcp-remote` (Node.js required). There is no space between `Authorizati
 }
 ```
 
-Then ask your assistant things like _"List my To Do tasks"_, _"Create a task 'Write release notes' in To Do"_ or _"Move task X to Done"_.
+Try _"List my To Do tasks"_ or _"Move task X to Done"_. Parameters: [`mcp/README.md`](./mcp/README.md) · [boardbuddy.cloud/docs](https://boardbuddy.cloud/docs).
 
-Endpoint: `https://boardbuddy.cloud/mcp/sse` (SSE). Parameter details also live in [`mcp/README.md`](./mcp/README.md) · [boardbuddy.cloud/docs](https://boardbuddy.cloud/docs).
+### Tools
 
-### Available tools (8)
+Columns: `Backlog`, `To Do`, `In Progress`, `Done`. IDs are UUID `_id`s. These tools only touch the signed-in user's board. Diagrams are edited in the web app, not through MCP.
 
-Board columns are exactly: `Backlog`, `To Do`, `In Progress`, `Done`. IDs are UUID strings (`_id`). Required parameters are marked below.
+- `list_columns` — column names. No parameters.
+- `list_tasks` — filter with `project_id`, `column`, `root_only`.
+- `create_task` — required `title`, `column`. Optional `description`, `assignee`, `type` (for example `bug`), `card_type` (`task` or `project`), `project_id`.
+- `update_task` — required `id`. Optional `title`, `description`, `assignee`, `type`, `column`, `order` (`-1` appends and renumbers), `card_type`, `project_id` (string or null).
+- `delete_task` — required `id`. Fails if the project still has children.
+- `move_tasks` — required `tasks`: one or more `{ _id, column, order }`.
+- `get_project` — required `project_id`.
+- `get_user_profile` — no parameters.
 
-- `list_columns` — Returns the exact column names available on the board. Call this before creating or moving tasks. No parameters.
-- `list_tasks` — List your tasks. Optionally filter by project, column, or root-level only. Parameters: `project_id` (string), `column` (one of the four column names), `root_only` (boolean), `include_diagrams` (boolean, default false), `summary` (boolean, default false), `include_description` (boolean), `limit` (integer, minimum 1, default 50). The payload includes `total` and `truncated`.
-- `create_task` — Create a task or project card in a given column. Set `card_type` to `project` for a project container. Required: `title`, `column`. Optional: `description`, `assignee`, `type` (label, for example `bug` or `feature`), `card_type` (`task` or `project`), `project_id` (parent project).
-- `update_task` — Update any fields on an existing task. Pass `order` of `-1` to append to the end of the column and renumber. Required: `id`. Optional: `title`, `description`, `assignee`, `type`, `column`, `order` (number), `card_type`, `project_id` (string or null).
-- `delete_task` — Delete a task. Returns an error if it is a project that still has child tasks. Required: `id`.
-- `move_tasks` — Move one or more tasks to a new column and/or reorder them. Required: `tasks`, an array of at least one object. Each object requires `_id`, `column`, and `order`.
-- `get_project` — Get a project card and its child tasks. Required: `project_id`. Optional: `include_diagrams`, `summary`, `include_description`, `limit` (children default to 50). The payload includes `total` and `truncated`.
-- `get_user_profile` — Get your BoardBuddy profile. No parameters.
-
-Tools operate only on the authenticated user's own board. Diagrams (draw.io) are created and edited in the BoardBuddy web app, not through MCP. Task reads omit diagram SVG and draw.io XML unless `include_diagrams` is true.
+`list_tasks` and `get_project` also take `include_diagrams` (default false), `summary` (default false), `include_description` (off when `summary` is true, otherwise on), and `limit` (integer, minimum 1, default 50). Payloads include `total` and `truncated`.
 
 ## Self-hosting
 
-BoardBuddy is open source under the [MIT License](./LICENSE) — you can run your own copy for free. The hosted service at boardbuddy.cloud is the paid, zero-setup option ($30 one-time after the 3-day trial) that funds development.
+[MIT](./LICENSE). A self-hosted copy does not sync with boardbuddy.cloud.
 
-**Tech stack:** SvelteKit, MongoDB, Keycloak + OAuth (Google, Apple), draw.io (embedded), MCP SDK.
+**Stack:** SvelteKit, MongoDB, Keycloak + OAuth (Google, Apple), embedded draw.io, MCP SDK.
 
 ### Prerequisites
 
-- Node.js 22 (the Dockerfile uses `node:22.23.5-alpine`)
-- MongoDB on `localhost:27017`. `docker compose -f database/docker-compose.yaml up -d` starts MongoDB and Redis. The MongoDB service sets `MONGO_INITDB_ROOT_USERNAME` to `root` and `MONGO_INITDB_ROOT_PASSWORD` to `rootpassword`, which turns authentication on. The sample `MONGODB_URI` below assumes auth is off; with this compose file use `mongodb://root:rootpassword@localhost:27017/board-buddy?authSource=admin`. The app does not connect to Redis.
-- Keycloak on `localhost:8080` with a realm named `boardbuddy`
+- Node.js 22 (Dockerfile: `node:22.23.5-alpine`)
+- MongoDB on `localhost:27017`. `docker compose -f database/docker-compose.yaml up -d` starts MongoDB (`root` / `rootpassword`, auth on) and Redis (the app does not use Redis). With that file, set `MONGODB_URI=mongodb://root:rootpassword@localhost:27017/board-buddy?authSource=admin`.
+- Keycloak on `localhost:8080`, realm `boardbuddy`
 
 ### Environment
 
-Create a `.env` file in the repo root:
+`.env` in the repo root. Sign-up is rejected without `TURNSTILE_SECRET_KEY`. Apple values can be anything until you use Sign in with Apple; the client secret is built from `APPLE_TEAM_ID`, `APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY`.
 
 ```env
-# --- Database ---
 MONGODB_URI=mongodb://localhost:27017/board-buddy
 
-# --- Google OAuth (localhost) ---
 AUTH_GOOGLE_ID=<from console.cloud.google.com>
 AUTH_GOOGLE_SECRET=<from console.cloud.google.com>
 AUTH_GOOGLE_CALLBACK="http://localhost:5173/signin/providers/google/callback"
 
-# --- Apple OAuth (only needed for Sign in with Apple; any value works locally) ---
-# APPLE_CLIENT_SECRET is not read. The app builds the client secret from
-# APPLE_TEAM_ID, APPLE_KEY_ID, and APPLE_PRIVATE_KEY (src/lib/server/apple.ts).
 APPLE_CLIENT_ID=<from apple>
-APPLE_CLIENT_SECRET=<from apple>
 APPLE_TEAM_ID=<from apple>
 APPLE_KEY_ID=<from apple>
 APPLE_PRIVATE_KEY=<from apple>
 APPLE_REDIRECT_URI=<from apple>
 
-# --- Keycloak (used even when OAuth is used) ---
 OAUTH_VALIDATION_URL=http://localhost:8080/auth/realms/boardbuddy/protocol/openid-connect/userinfo
 OAUTH_CLIENT_URL=http://localhost:8080/auth/realms/boardbuddy
 KEYCLOAK_ADMIN_API=http://localhost:8080/auth/admin/realms/boardbuddy
-# KEYCLOAK_REALM is not read. The realm name is the path in the three URLs above.
-KEYCLOAK_REALM=boardbuddy
 KEYCLOAK_CLIENT_ID=local
 KEYCLOAK_CLIENT_SECRET=<your keycloak secret>
 
-# --- Cloudflare Turnstile (required: sign-up is rejected without the secret key) ---
-# For local development you can use Cloudflare's documented always-pass test keys:
+# Cloudflare always-pass test keys: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 
-# --- Mailgun (verification and password-reset emails) ---
 MAILGUN_API_KEY=<mailgun api key>
 
-# --- Stripe (only for the paywall / lifetime purchase flow) ---
-# Webhook signing secret from the Stripe Dashboard endpoint
-# https://boardbuddy.cloud/api/stripe/webhook
-# (events: payment_intent.succeeded, checkout.session.completed).
+# Webhook https://boardbuddy.cloud/api/stripe/webhook
+# Events: payment_intent.succeeded, checkout.session.completed
 STRIPE_SECRET_KEY=<stripe secret key>
 STRIPE_PRICE_ID=<stripe price id>
 PUBLIC_STRIPE_PUBLISHABLE_KEY=<stripe publishable key>
 STRIPE_WEBHOOK_SECRET=<stripe webhook signing secret>
 ```
 
-Local webhook forwarding:
-
 ```bash
 stripe listen --forward-to localhost:5173/api/stripe/webhook
 ```
-
-### Run
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>.
+Open <http://localhost:5173>. Start MongoDB and Keycloak first. Keycloak is used even when Google or Apple sign-in is configured.
 
-### Notes
+Verification and reset mail is hard-coded from `verify@m.boardbuddy.cloud` and `reset@m.boardbuddy.cloud` on the Mailgun domain `m.boardbuddy.cloud` (`src/lib/emails/`). After 3 days, `/app` redirects to `/paywall` unless `users.role` is `lifetime` or `admin`.
 
-- Keycloak is used for authentication even when OAuth providers (Google, Apple) are configured.
-- Make sure MongoDB and Keycloak are running before starting the dev server.
-- Verification and reset emails are sent from `verify@m.boardbuddy.cloud` / `reset@m.boardbuddy.cloud` through the Mailgun domain `m.boardbuddy.cloud` (hard-coded in `src/lib/emails/`); change these to a domain verified in your Mailgun account.
-- Each new account gets a 3-day trial; after that `/app` redirects to `/paywall` unless the user's `role` is `lifetime` or `admin`. For a personal self-hosted instance, set `role: "admin"` on your user document in the `users` collection in MongoDB.
-- Hosted-service data and the paid plan are separate from self-hosted copies; there is no sync between them.
+## Contributing
 
-## Contributing & feedback
-
-Issues and pull requests are welcome. Questions or feedback: ben@knoxes.email.
+Issues and pull requests are welcome. Feedback: ben@knoxes.email.
 
 ## License
 
-[MIT](./LICENSE) © Benjamin Knox. The BoardBuddy name and the hosted service at boardbuddy.cloud are operated separately from this repository.
+[MIT](./LICENSE) © Benjamin Knox. The hosted service at boardbuddy.cloud is operated separately from this repository.
