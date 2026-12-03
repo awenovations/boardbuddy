@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import { page } from '$app/stores';
 	import Container from '@awenovations/aura/container.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 	import PublicNav from '$lib/components/marketing/public-nav.svelte';
 
-	const user = $derived(page.data.user);
+	const user = $derived($page.data.user);
 
 	// prettier-ignore
 	const claudeCodeSnippet =
@@ -144,8 +144,8 @@
 					<div class="trouble-row">
 						<span class="trouble-code">Cannot delete project with children</span>
 						<span class="trouble-desc"
-							>Use <code>list_tasks</code> with the project ID, move or delete children first, then delete
-							the project.</span
+							>Use <code>list_tasks</code> with the project ID, move or delete children first, then
+							delete the project.</span
 						>
 					</div>
 				</div>

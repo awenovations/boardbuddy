@@ -1,4 +1,4 @@
-/** 72 hours. Matches `subDays(new Date(), 3)` when the server timezone is UTC. */
+/** 72 hours, the same window as `isTrialExpired`. */
 export const TRIAL_MS = 3 * 24 * 60 * 60 * 1000;
 
 export const TRIAL_ENDED_FALLBACK =

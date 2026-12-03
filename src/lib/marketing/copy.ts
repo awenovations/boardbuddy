@@ -1,30 +1,6 @@
-/** Public list prices checked December 3, 2026. Refresh this stamp when the numbers are re-checked. */
 export const PRICE_COMPARISON_AS_OF = 'December 3, 2026';
 
-/** Source-character length of the eight `*Definition` objects in `mcp/tools/*.js` on this revision. */
-export const MCP_TOOL_DEFINITION_CHARS = 3733;
-
-export const MCP_TOOL_NAMES = [
-	'list_columns',
-	'list_tasks',
-	'create_task',
-	'update_task',
-	'move_tasks',
-	'get_project',
-	'delete_task',
-	'get_user_profile'
-] as const;
-
 export const TRIAL_CTA = 'Start 3-Day Free Trial — No Card Required';
-
-export const HOME_PRICE_FEATURES = [
-	'Kanban board with drag & drop',
-	'Unlimited tasks and projects',
-	'Built-in draw.io diagrams',
-	'Works in your browser, nothing to install',
-	'Free updates',
-	'Works with AI coding assistants via MCP'
-] as const;
 
 export const PRICING_FEATURES = [
 	'Kanban board with drag & drop',

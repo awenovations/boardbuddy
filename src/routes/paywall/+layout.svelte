@@ -7,28 +7,14 @@
 </script>
 
 <div class="background-wrapper">
-	<div class="backdrop"></div>
-	<div class="background-image">
-		<img
-			class="dark-mode-image"
-			src={DarkModeImage}
-			alt=""
-			aria-hidden="true"
-			width="988"
-			height="733"
-		/>
-		<img
-			class="light-mode-image"
-			src={LightModeImage}
-			alt=""
-			aria-hidden="true"
-			width="988"
-			height="733"
-		/>
-	</div>
+  <div class="backdrop"></div>
+  <div class="background-image">
+    <img class="dark-mode-image" src={DarkModeImage} alt="" aria-hidden="true" width="988" height="733" />
+    <img class="light-mode-image" src={LightModeImage} alt="" aria-hidden="true" width="988" height="733" />
+  </div>
 </div>
 
-<div class="paywall-shell">
+<div class="wrapper">
 	<div class="paywall-layout">
 		<div class="paywall-logo">
 			<div class="logo">
@@ -44,16 +30,17 @@
 </div>
 
 <style lang="scss">
-	.background-wrapper {
-		width: 100%;
-		height: 1000px;
-		position: absolute;
-		top: 0;
-		left: 0;
-		overflow: hidden;
-	}
 
-	.paywall-shell {
+  .background-wrapper {
+    width: 100%;
+    height: 1000px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+  }
+
+	.wrapper {
 		display: flex;
 		justify-content: center;
 		flex-direction: column;

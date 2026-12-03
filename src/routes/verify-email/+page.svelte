@@ -40,7 +40,9 @@
 			<span class="hint">The link expires in 24 hours.</span>
 
 			<form method="post" use:enhance={onResend}>
-				<Button type="submit" {loading} variant="tertiary" fullWidth>Resend email</Button>
+				<Button type="submit" {loading} variant="tertiary" fullWidth
+					>Resend email</Button
+				>
 			</form>
 
 			<form method="post" action="/signout">

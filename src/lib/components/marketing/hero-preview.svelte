@@ -325,16 +325,10 @@
 		}
 	}
 
-	.board,
 	.board.compact {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.4rem;
-		height: 100%;
-	}
-
-	.board.compact {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.4rem;
 		height: auto;
 		flex: 1;
 	}
