@@ -130,6 +130,10 @@
 			Already have an account?
 			<Link data-cy="sign-in-link" href="/signin">Sign in</Link>
 		</div>
+		<p class="consent" data-cy="consent">
+			By signing up you agree to the <a data-cy="terms-link" href="/terms">Terms</a> and
+			<a data-cy="privacy-link" href="/privacy">Privacy Policy</a>.
+		</p>
 	</div></Container
 >
 
@@ -171,5 +175,16 @@
 		display: flex;
 		gap: 5px;
 		justify-content: center;
+	}
+
+	.consent {
+		margin: 0;
+		text-align: center;
+		font-size: 0.8rem;
+		line-height: 1.45;
+
+		a {
+			color: var(--aura-link-color);
+		}
 	}
 </style>

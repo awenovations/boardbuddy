@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 
-	const user = $derived($page.data.user);
+	const user = $derived(page.data.user);
 
 	// prettier-ignore
 	const claudeCodeSnippet =
@@ -48,7 +49,7 @@
 <div class="wrapper">
 	<nav class="navbar">
 		<div class="nav-content">
-			<a href="/" class="nav-logo">BB</a>
+			<a href="/" class="nav-logo">BoardBuddy</a>
 			<div class="nav-links">
 				{#if user}
 					<a href="/app" class="nav-link">Go to Board</a>
@@ -133,7 +134,7 @@
 			<section class="doc-section">
 				<h2 class="section-title">Available Tools</h2>
 				<div class="tools-list">
-					{#each tools as tool}
+					{#each tools as tool (tool.name)}
 						<div class="tool-row">
 							<code class="tool-name">{tool.name}</code>
 							<span class="tool-desc">{tool.desc}</span>
@@ -159,8 +160,8 @@
 					<div class="trouble-row">
 						<span class="trouble-code">Cannot delete project with children</span>
 						<span class="trouble-desc"
-							>Use <code>list_tasks</code> with the project ID, move or delete children first, then
-							delete the project.</span
+							>Use <code>list_tasks</code> with the project ID, move or delete children first, then delete
+							the project.</span
 						>
 					</div>
 				</div>
@@ -169,14 +170,7 @@
 	</main>
 
 	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<a
-				href="mailto:ben@knoxes.email"
-				class="footer-link">ben@knoxes.email</a
-			>&nbsp;| My Website:&nbsp;<a href="https://knox.pro" target="_blank" class="footer-link"
-				>knox.pro</a
-			>
-		</div>
+		<PublicFooter />
 	</footer>
 </div>
 
@@ -352,7 +346,7 @@
 		overflow-x: auto;
 		color: var(--aura-font-color);
 		margin: 0;
-    text-align: left;
+		text-align: left;
 	}
 
 	/* ========== Tools ========== */
@@ -471,24 +465,9 @@
 
 	/* ========== Footer ========== */
 	.landing-footer {
-		padding: 2rem 1.5rem;
+		padding: 1.5rem;
 		border-top: 1px solid var(--aura-container-border-color);
-	}
-
-	.footer-inner {
-		max-width: 80rem;
-		margin: 0 auto;
-		text-align: center;
-		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-60);
-	}
-
-	.footer-link {
-		color: var(--aura-link-color);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
+		font-size: 0.85rem;
 	}
 </style>

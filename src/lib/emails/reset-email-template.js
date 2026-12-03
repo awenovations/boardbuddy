@@ -114,13 +114,13 @@ export const resetEmailTemplate = `<!doctype html>
                                   <tbody>
                                     <tr>
                                       <td align="center" style="font-size:0px;padding:0;word-break:break-word;">
-                                        <div style="font-family:Roboto, Arial;font-size:36px;font-weight:500;line-height:1;text-align:center;color:#5E78A8;">Board Buddy</div>
+                                        <div style="font-family:Roboto, Arial;font-size:36px;font-weight:500;line-height:1;text-align:center;color:#5E78A8;">BoardBuddy</div>
                                       </td>
                                     </tr>
                                     <tr>
                                       <td align="center" style="font-size:0px;padding:0;word-break:break-word;">
                                         <div style="font-family:Roboto, Arial;font-size:14px;font-weight:200;line-height:1;text-align:center;color:#5E78A8;">
-                                          <p>Simplify Your Workflow</p>
+                                          <p>Kanban, diagrams, and an MCP server. $30 once.</p>
                                         </div>
                                       </td>
                                     </tr>

@@ -27,7 +27,7 @@ KEYCLOAK_CLIENT_SECRET=<your keycloak secret>
 
 A simplified kanban board designed to minimize complicated project management tasks. Perfect for scrum calls and keeping your workflow straightforward.
 
-![Board Buddy Home Page Screenshot](./screenshot.png)
+![BoardBuddy Home Page Screenshot](./screenshot.png)
 
 ## Tech Stack
 
@@ -103,4 +103,4 @@ The application will be available at `http://localhost:5173`
 
 ---
 
-**Board Buddy** - Simplify your workflow 🚀
+**BoardBuddy**

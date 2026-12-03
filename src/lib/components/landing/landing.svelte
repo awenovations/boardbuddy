@@ -10,6 +10,17 @@
 	import PersonalInfo from '$lib/components/settings/personal-info/personal-info.svelte';
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
+	import FaqList from '$lib/components/marketing/faq-list.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import PriceComparison from '$lib/components/marketing/price-comparison.svelte';
+	import DataPortability from '$lib/components/marketing/data-portability.svelte';
+	import {
+		HOME_PRICE_FEATURES,
+		MCP_TOOL_DEFINITION_CHARS,
+		MCP_TOOL_NAMES,
+		SHARED_FAQS,
+		TRIAL_CTA
+	} from '$lib/marketing/copy';
 
 	let { user = null }: { user?: any } = $props();
 
@@ -18,13 +29,63 @@
 	const toggleSettings = () => {
 		settingsOpen = !settingsOpen;
 	};
+
+	const signedIn = $derived(Boolean(user));
+	const primaryHref = $derived<'/app' | '/signup'>(signedIn ? '/app' : '/signup');
+	const primaryLabel = $derived(signedIn ? 'Go to your board' : TRIAL_CTA);
+
+	const pillars = [
+		{
+			title: 'Kanban without the Jira bloat',
+			body: 'Four columns: Backlog, To Do, In Progress, Done. Drag cards, group work into projects, write rich-text notes. No sprints to configure, no workflows to administer, no per-seat pricing.'
+		},
+		{
+			title: 'Diagrams live on the card',
+			body: 'Open the full draw.io editor from any card description and sketch the architecture, flow or schema right next to the task. Your diagram is saved with the card, so context never gets lost in another tool.'
+		},
+		{
+			title: 'A native MCP server for AI coding agents',
+			body: 'Generate an API key, add one config block, and Claude Code can list, create, update, move and delete your cards, and read whole projects. Works with any MCP client that supports SSE and a Bearer header.'
+		}
+	];
+
+	const steps = [
+		{
+			title: 'Connect once.',
+			body: 'Settings → MCP API Keys → Generate. Paste one block into your MCP client.'
+		},
+		{
+			title: 'Ask in plain English.',
+			prompt:
+				"Look at my BoardBuddy board. What's in In Progress, and what should I pick up next from To Do?",
+			calls: 'list_columns → list_tasks (column: "In Progress", then "To Do").'
+		},
+		{
+			title: 'Let the agent plan the work.',
+			prompt:
+				'Create a project card "Auth refactor" in Backlog, then add 5 tasks under it for the steps we just discussed.',
+			calls: 'create_task (card_type: "project") → create_task ×5 with project_id.'
+		},
+		{
+			title: 'Keep the board honest as you ship.',
+			prompt: 'Move "Add refresh tokens" to Done and start "Rotate signing keys".',
+			calls: 'move_tasks / update_task.'
+		}
+	];
 </script>
 
+<svelte:head>
+	<title>BoardBuddy: Kanban + draw.io + MCP for AI-assisted developers</title>
+	<meta
+		name="description"
+		content="A simple kanban board with built-in draw.io diagrams and an MCP server for Claude Code and other AI coding agents. 3-day free trial, no card. $30 one-time lifetime access."
+	/>
+</svelte:head>
+
 <div class="wrapper">
-	<!-- Nav Bar -->
 	<nav class="navbar">
 		<div class="nav-content">
-			<span class="nav-logo">BB</span>
+			<a href="/" class="nav-logo">BoardBuddy</a>
 			<div class="nav-links">
 				{#if user}
 					<a href="/docs" class="nav-link">Docs</a>
@@ -54,210 +115,117 @@
 		</div>
 	</nav>
 
-	<!-- Hero Section -->
 	<section class="hero">
 		<div class="hero-bg-decoration"></div>
 		<div class="hero-content">
-			<h1 class="hero-title">Board Buddy</h1>
-			<p class="hero-tagline">Simplify Your Workflow</p>
+			<p class="eyebrow">$30 once · No subscription</p>
+			<h1 class="hero-title">The kanban board your AI coding agent can actually use.</h1>
 			<p class="hero-description">
-				The modern task management tool that helps teams stay organized and productive. Manage
-				projects with ease using our intuitive kanban board interface.
+				BoardBuddy pairs a no-bloat kanban board with built-in draw.io diagrams and a native MCP
+				server. Ask Claude Code to create, move and update your cards while you stay in your editor.
+				Pay $30 once and keep it for life.
 			</p>
 			<div class="hero-buttons">
-				<a href="/signup" class="cta-primary">
-					Get Started
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="20"
-						height="20"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
-					>
-				</a>
-				<!-- <a href="#demo" class="cta-outlined">Watch Demo</a> -->
+				<a href={primaryHref} class="cta-primary">{primaryLabel}</a>
+				<a href="/docs" class="cta-outlined">See the MCP setup (60 seconds)</a>
 			</div>
+			<p class="micro-trust">
+				No credit card to try · One-time $30 to keep · Built and supported by Benjamin Knox
+			</p>
 		</div>
 	</section>
 
-	<!-- Features Section -->
 	<section class="features">
 		<div class="features-inner">
 			<div class="section-header">
-				<h2 class="section-title">Everything you need to succeed</h2>
-				<p class="section-subtitle">
-					Powerful features designed to help your team work smarter, not harder
-				</p>
+				<h2 class="section-title">Everything a solo dev needs. Nothing a committee wants.</h2>
 			</div>
-
 			<div class="features-grid">
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Simplify your workflow in minutes</h3>
-					<p class="feature-description">
-						Get started quickly with an intuitive interface that requires no training. Create
-						boards, add tasks, and start collaborating instantly.
-					</p>
-				</div>
-
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Manage tasks easily, no complexity</h3>
-					<p class="feature-description">
-						Drag and drop tasks between columns, assign team members, and track progress with our
-						streamlined kanban board.
-					</p>
-				</div>
-
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line
-								x1="16"
-								x2="16"
-								y1="2"
-								y2="6"
-							/><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Streamline sprints, ditch Jira chaos</h3>
-					<p class="feature-description">
-						Built for agile teams who need powerful features without overwhelming complexity.
-						Perfect for modern development workflows.
-					</p>
-				</div>
-
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="10" x="3" y="11" rx="2" /><circle
-								cx="12"
-								cy="5"
-								r="2"
-							/><path d="M12 7v4" /><line x1="8" x2="8" y1="16" y2="16" /><line
-								x1="16"
-								x2="16"
-								y1="16"
-								y2="16"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">AI-powered task management</h3>
-					<p class="feature-description">
-						Connect your AI assistant directly to your board via the built-in MCP server. Create,
-						move, and manage tasks through natural conversation — no clicking required.
-					</p>
-				</div>
-
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><line x1="12" x2="12" y1="20" y2="10" /><line x1="18" x2="18" y1="20" y2="4" /><line
-								x1="6"
-								x2="6"
-								y1="20"
-								y2="16"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">Track progress with insights</h3>
-					<p class="feature-description">
-						Monitor your team's productivity with built-in analytics and reporting. See what's
-						working and what needs attention.
-					</p>
-				</div>
-
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path
-								d="M7 11V7a5 5 0 0 1 10 0v4"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">Secure and reliable</h3>
-					<p class="feature-description">
-						Your data is protected with enterprise-grade security. Work with confidence knowing your
-						information is safe and accessible.
-					</p>
-				</div>
+				{#each pillars as pillar, index (pillar.title)}
+					<article class="feature-card">
+						<span class="pillar-index">{index + 1}</span>
+						<h3 class="feature-title">{pillar.title}</h3>
+						<p class="feature-description">{pillar.body}</p>
+						{#if index === 2}
+							<p class="lean-line">
+								Just 8 tools, under 1,000 tokens of tool definitions, so your agent's context stays
+								free for your code.
+							</p>
+							<a href="/docs" class="text-link">
+								Setup guides for Claude Code and Claude Desktop, plus setup for other MCP clients.
+							</a>
+						{/if}
+					</article>
+				{/each}
 			</div>
 		</div>
 	</section>
 
-	<!-- Product Preview Section -->
+	<section class="band">
+		<div class="narrow">
+			<h3>Small on purpose: 8 tools, under 1,000 tokens</h3>
+			<p>
+				BoardBuddy exposes eight: {MCP_TOOL_NAMES.join(', ')}. That's under 1,000 tokens of
+				definitions, so your context window stays yours.
+			</p>
+			<p class="fine-print">
+				Tool-definition size measured from the open-source repo ({MCP_TOOL_DEFINITION_CHARS.toLocaleString(
+					'en-US'
+				)} characters). The token figure is an estimate at about 4 characters per token, published here
+				as under 1,000.
+			</p>
+		</div>
+	</section>
+
+	<section class="band alt">
+		<div class="narrow security">
+			<h3>Simple, honest security</h3>
+			<p>
+				BoardBuddy is served over HTTPS. Sign in with email, Google or Apple, and confirm your email
+				before you use the app. Card payments go through Stripe, so we never see or store your card
+				number. MCP API keys are created by you, shown once, and revocable any time.
+			</p>
+			<a href="/privacy" class="text-link">Privacy Policy</a>
+		</div>
+	</section>
+
+	<section class="workflow">
+		<div class="features-inner">
+			<div class="section-header">
+				<h2 class="section-title">From "what's next?" to "done" without leaving your editor</h2>
+			</div>
+			<ol class="steps">
+				{#each steps as step, index (step.title)}
+					<li>
+						<span class="pillar-index">{index + 1}</span>
+						<div>
+							<h3>{step.title}</h3>
+							{#if step.prompt}
+								<blockquote>{step.prompt}</blockquote>
+							{:else}
+								<p>{step.body}</p>
+							{/if}
+							{#if step.calls}
+								<p class="calls">Agent calls: {step.calls}</p>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ol>
+			<p class="caption">Every change appears on your board in the browser.</p>
+			<aside class="callout">
+				Diagrams are stored inside card descriptions, so your agent can read a card's description
+				and see its diagram's presence. BoardBuddy's MCP server doesn't create or edit diagrams yet.
+			</aside>
+		</div>
+	</section>
+
 	<section class="preview">
 		<div class="preview-inner">
 			<div class="section-header">
-				<h2 class="section-title">See Board Buddy in action</h2>
-				<p class="section-subtitle">Organize your work with our intuitive kanban board interface</p>
+				<h2 class="section-title">See BoardBuddy in action</h2>
+				<p class="section-subtitle">Four columns. Cards, projects, and diagrams on the card.</p>
 			</div>
-
 			<div class="browser-mockup">
 				<div class="browser-chrome">
 					<div class="browser-dots">
@@ -267,105 +235,87 @@
 					</div>
 					<div class="browser-url">boardbuddy.cloud/app</div>
 				</div>
-
 				<div class="browser-content">
-					<img class="hero-light" src={screenshot} alt="Board Buddy kanban board" />
-					<img class="hero-dark" src={screenshotDark} alt="Board Buddy kanban board" />
+					<img class="hero-light" src={screenshot} alt="BoardBuddy kanban board" />
+					<img class="hero-dark" src={screenshotDark} alt="BoardBuddy kanban board" />
 				</div>
 			</div>
-
-			<div class="preview-blur-left"></div>
-			<div class="preview-blur-right"></div>
 		</div>
 	</section>
 
-	<!-- CTA Section -->
+	<section class="pricing-block" id="pricing">
+		<div class="narrow">
+			<h2>One price. Pay once. Keep it.</h2>
+			<article class="price-card">
+				<h3>BoardBuddy Lifetime</h3>
+				<p class="price"><span>$30</span> one-time</p>
+				<ul>
+					{#each HOME_PRICE_FEATURES as feature (feature)}
+						<li>
+							<Icon name="checkmark" size="large" />
+							{feature}
+						</li>
+					{/each}
+				</ul>
+				<a href={primaryHref} class="cta-primary">{primaryLabel}</a>
+				<p class="under-cta">No credit card to start. Love it? $30 once. No subscription, ever.</p>
+			</article>
+		</div>
+	</section>
+
+	<PriceComparison />
+
+	<section class="founder">
+		<div class="narrow">
+			<h2>Built by one developer, for developers who work with AI</h2>
+			<p>
+				Hi, I'm Benjamin Knox. I built BoardBuddy because I wanted a board simple enough for a daily
+				scrum and scriptable enough for my AI coding agent. It's a one-person product, so when you
+				email me you get me. The code behind the app is public on GitHub.
+			</p>
+			<p class="founder-links">
+				<a href="mailto:ben@knoxes.email">ben@knoxes.email</a>
+				·
+				<a href="https://knox.pro" target="_blank" rel="noopener noreferrer">knox.pro</a>
+				·
+				<a
+					href="https://github.com/awenovations/boardbuddy"
+					target="_blank"
+					rel="noopener noreferrer">github.com/awenovations/boardbuddy</a
+				>
+			</p>
+			<DataPortability />
+		</div>
+	</section>
+
+	<section class="faq">
+		<div class="features-inner">
+			<div class="section-header">
+				<h2 class="section-title">Questions</h2>
+			</div>
+			<FaqList items={SHARED_FAQS} />
+		</div>
+	</section>
+
 	<section class="cta-section">
 		<div class="cta-banner">
-			<div class="cta-bg-pattern">
-				<div class="cta-bg-circle cta-bg-circle-top"></div>
-				<div class="cta-bg-circle cta-bg-circle-bottom"></div>
-			</div>
 			<div class="cta-content">
-				<h2 class="cta-title">Ready to simplify your workflow?</h2>
+				<h2 class="cta-title">Give your AI agent a board to work from.</h2>
 				<p class="cta-subtitle">
-					Stop wrestling with overcomplicated tools and start managing tasks the simple way
+					Start the 3-day trial in under a minute. No card. If it earns a spot in your workflow,
+					it's $30 once, for life.
 				</p>
-				<div class="cta-benefits">
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>No credit card required</span>
-					</div>
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>Setup in minutes</span>
-					</div>
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>Cancel anytime</span>
-					</div>
-				</div>
 				<div class="cta-buttons">
-					<a href="/signup" class="cta-btn-white">
-						Start Free Trial
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
-						>
-					</a>
-					<a href="/pricing" class="cta-btn-outline">View Pricing</a>
+					<a href={primaryHref} class="cta-btn-white">{primaryLabel}</a>
+					<a href="/docs" class="cta-text-link">Read the MCP docs</a>
 				</div>
+				<p class="cta-under">One-time $30 · No subscription · Secure checkout by Stripe</p>
 			</div>
 		</div>
 	</section>
 
-	<!-- Footer -->
 	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<Link
-				href="mailto:ben@knoxes.email">ben@knoxes.email</Link
-			>&nbsp;| My Website:&nbsp;<Link target="blank" href="https://knox.pro">knox.pro</Link>
-		</div>
+		<PublicFooter />
 	</footer>
 </div>
 
@@ -384,10 +334,10 @@
 {/if}
 
 <style lang="scss">
-  .wrapper {
-    background: var(--aura-background);
-  }
-	/* ========== Nav Bar ========== */
+	.wrapper {
+		background: var(--aura-background);
+	}
+
 	.navbar {
 		position: fixed;
 		top: 0;
@@ -406,17 +356,21 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		gap: 1rem;
+		flex-wrap: wrap;
 	}
 
 	.nav-logo {
 		font: var(--aura-h3);
 		color: var(--aura-secondary-40);
+		text-decoration: none;
 	}
 
 	.nav-links {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+		flex-wrap: wrap;
 	}
 
 	.nav-signout-form {
@@ -457,7 +411,6 @@
 		border-radius: 0.5rem;
 		font: var(--aura-default-regular);
 		text-decoration: none;
-		transition: color 0.2s;
 
 		&:hover {
 			color: var(--aura-secondary-40);
@@ -471,19 +424,12 @@
 		border-radius: 0.5rem;
 		font: var(--aura-default-semibold);
 		text-decoration: none;
-		transition: background-color 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
 	}
 
-	/* ========== Hero Section ========== */
 	.hero {
 		position: relative;
 		overflow: hidden;
-		padding: 10rem 1.5rem 8rem;
+		padding: 9rem 1.5rem 5rem;
 	}
 
 	.hero-bg-decoration {
@@ -500,92 +446,103 @@
 		pointer-events: none;
 	}
 
-	.hero-content {
+	.hero-content,
+	.section-header,
+	.narrow,
+	.caption,
+	.callout {
 		position: relative;
-		max-width: 80rem;
+		max-width: 52rem;
 		margin: 0 auto;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
 		text-align: center;
 	}
 
-	.hero-title {
-		font: var(--aura-display1);
+	.eyebrow {
+		font: var(--aura-default-semibold);
 		color: var(--aura-secondary-40);
 		margin-bottom: 1rem;
 	}
 
-	.hero-tagline {
-		font: var(--aura-h3);
+	.hero-title,
+	.section-title,
+	.pricing-block h2,
+	.founder h2 {
+		font: var(--aura-display2);
 		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
+		margin: 0 0 1rem;
+		line-height: 1.2;
+	}
+
+	.hero-description,
+	.feature-description,
+	.lean-line,
+	.band p,
+	.security p,
+	.founder p,
+	.under-cta,
+	.caption,
+	.callout,
+	.steps p {
+		font: var(--aura-default-regular);
+		color: var(--aura-tertiary-60);
+		line-height: 1.6;
 	}
 
 	.hero-description {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
-		max-width: 40rem;
-		margin-bottom: 3rem;
-		line-height: 1.6;
 		font-size: 1.125rem;
+		margin-bottom: 2rem;
 	}
 
-	.hero-buttons {
+	.hero-buttons,
+	.cta-buttons {
 		display: flex;
-		gap: 1rem;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.75rem;
+	}
+
+	.cta-primary,
+	.cta-outlined,
+	.cta-btn-white,
+	.cta-text-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		white-space: normal;
+		padding: 0.9rem 1.25rem;
+		border-radius: 0.5rem;
+		font: var(--aura-default-semibold);
+		text-decoration: none;
+		line-height: 1.3;
 	}
 
 	.cta-primary {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
 		background: var(--aura-tertiary-60);
 		color: var(--aura-background);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-
-		&:hover {
-			background: var(--aura-secondary-40);
-			color: white;
-			transform: scale(1.05);
-		}
-
-		svg {
-			transition: transform 0.2s;
-		}
-
-		&:hover svg {
-			transform: translateX(4px);
-		}
 	}
 
 	.cta-outlined {
-		display: inline-flex;
-		align-items: center;
 		border: 2px solid var(--aura-tertiary-60);
 		color: var(--aura-tertiary-60);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
 	}
 
-	/* ========== Features Section ========== */
+	.micro-trust {
+		margin-top: 1.25rem;
+		color: var(--aura-tertiary-50);
+	}
+
+	.features,
+	.workflow,
+	.faq,
+	.founder,
+	.pricing-block {
+		padding: 4rem 1.5rem;
+	}
+
 	.features {
-		padding: 6rem 1.5rem;
 		background: var(--aura-container-background);
 	}
 
@@ -594,88 +551,118 @@
 		margin: 0 auto;
 	}
 
-	.section-header {
-		text-align: center;
-		margin-bottom: 4rem;
-	}
-
-	.section-title {
-		font: var(--aura-display2);
-		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
-	}
-
-	.section-subtitle {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 1.125rem;
+	.features-grid,
+	.steps {
+		display: grid;
+		gap: 1.25rem;
 	}
 
 	.features-grid {
-		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 2rem;
 	}
 
-	.feature-card {
+	.feature-card,
+	.steps li,
+	.price-card {
 		background: var(--aura-container-background);
-		padding: 2rem;
-		border-radius: var(--aura-container-border-radius);
 		border: 1px solid var(--aura-container-border-color);
-		transition: all 0.3s;
-
-		&:hover {
-			border-color: var(--aura-secondary-40);
-			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-		}
-
-		&:hover .feature-icon {
-			background: var(--aura-secondary-40);
-			color: white;
-		}
+		border-radius: 0.75rem;
+		padding: 1.5rem;
+		text-align: left;
 	}
 
-	.feature-icon {
+	.pillar-index {
 		display: inline-flex;
-		padding: 0.75rem;
-		border-radius: 0.5rem;
-		background: color-mix(in srgb, var(--aura-secondary-40) 10%, transparent);
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--aura-secondary-40) 15%, transparent);
 		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
-		transition: all 0.3s;
+		font: var(--aura-default-semibold);
+		margin-bottom: 0.75rem;
 	}
 
-	.feature-title {
+	.feature-title,
+	.steps h3,
+	.band h3,
+	.security h3,
+	.price-card h3 {
 		font: var(--aura-h3);
-		color: var(--aura-tertiary-70);
-		margin-bottom: 0.75rem;
+		margin: 0 0 0.75rem;
 		font-size: 1.25rem;
 	}
 
-	.feature-description {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		line-height: 1.6;
+	.text-link {
+		color: var(--aura-link-color);
+		display: inline-block;
+		margin-top: 0.75rem;
 	}
 
-	/* ========== Product Preview Section ========== */
-	.preview {
-		padding: 6rem 1.5rem;
+	.band {
+		padding: 3rem 1.5rem;
+	}
+
+	.band.alt {
+		background: var(--aura-container-background);
+	}
+
+	.fine-print {
+		font-size: 0.85rem;
+		color: var(--aura-tertiary-50);
+	}
+
+	.steps {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.steps li {
+		display: flex;
+		gap: 1rem;
+	}
+
+	blockquote {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-left: 3px solid var(--aura-secondary-40);
 		background: var(--aura-background);
+		line-height: 1.5;
+	}
+
+	.calls {
+		margin-bottom: 0;
+		font-size: 0.95rem;
+	}
+
+	.callout {
+		margin-top: 1.5rem;
+		padding: 1rem 1.25rem;
+		border-radius: 0.75rem;
+		background: color-mix(in srgb, var(--aura-secondary-40) 8%, transparent);
+	}
+
+	.preview {
+		padding: 2rem 1.5rem 4rem;
 	}
 
 	.preview-inner {
 		max-width: 80rem;
 		margin: 0 auto;
-		position: relative;
+	}
+
+	.section-subtitle {
+		color: var(--aura-tertiary-50);
+		margin-bottom: 1.5rem;
 	}
 
 	.browser-mockup {
 		background: var(--aura-container-background);
 		border-radius: 0.75rem;
-		box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-		overflow: hidden;
 		border: 1px solid var(--aura-container-border-color);
+		overflow: hidden;
 		max-width: 72rem;
 		margin: 0 auto;
 	}
@@ -684,9 +671,8 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		background: var(--aura-tertiary-10);
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--aura-container-border-color);
+		background: var(--aura-tertiary-10);
 	}
 
 	.browser-dots {
@@ -712,358 +698,123 @@
 
 	.browser-url {
 		flex: 1;
-		margin: 0 1rem;
-		background: var(--aura-container-background);
-		border-radius: 0.25rem;
+		margin-left: 0.5rem;
 		padding: 0.25rem 0.75rem;
-		font: var(--aura-default-regular);
+		border-radius: 0.25rem;
+		background: var(--aura-container-background);
 		color: var(--aura-tertiary-50);
 		font-size: 0.875rem;
 	}
 
-	.browser-content {
-		background: var(--aura-background);
-		img {
-			width: 100%;
-		}
+	.browser-content img {
+		width: 100%;
+	}
 
-		.hero-dark {
+	.hero-dark {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.hero-light {
 			display: none;
 		}
-
-		@media (prefers-color-scheme: dark) {
-			.hero-light {
-				display: none;
-			}
-			.hero-dark {
-				display: inline;
-			}
+		.hero-dark {
+			display: inline;
 		}
 	}
 
-	.preview-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 2rem;
-	}
-
-	.preview-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		margin-bottom: 0.25rem;
-	}
-
-	.preview-tagline {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.875rem;
-	}
-
-	.preview-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.preview-filter {
-		background: var(--aura-container-background);
-		border: 1px solid var(--aura-container-border-color);
-		border-radius: 0.375rem;
-		padding: 0.5rem 1rem;
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.875rem;
-	}
-
-	.preview-signout {
-		background: var(--aura-tertiary-60);
-		color: white;
-		padding: 0.5rem 1rem;
-		border-radius: 0.375rem;
-		font: var(--aura-default-semibold);
-		font-size: 0.875rem;
-	}
-
-	.kanban-board {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 1rem;
-	}
-
-	.kanban-column {
-		background: var(--aura-background);
-		border-radius: 0.5rem;
-		border: 1px solid var(--aura-container-border-color);
-		padding: 1rem;
-	}
-
-	.column-header {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1rem;
-
-		h4 {
-			font: var(--aura-default-semibold);
-			font-size: 1.125rem;
-			color: var(--aura-font-color);
-		}
-	}
-
-	.column-count {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.25rem;
-		height: 1.25rem;
-		border-radius: 50%;
-		background: var(--aura-container-border-color);
-		color: white;
-		font-size: 0.75rem;
-	}
-
-	.kanban-cards {
+	.price-card {
+		max-width: 36rem;
+		margin: 0 auto;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-	}
-
-	.kanban-card {
-		background: var(--aura-container-background);
-		border-radius: 0.5rem;
-		border: 1px solid var(--aura-container-border-color);
-		padding: 0.75rem;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-		transition: box-shadow 0.2s;
-		cursor: pointer;
-
-		&:hover {
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-		}
-
-		h5 {
-			font: var(--aura-default-semibold);
-			font-size: 0.875rem;
-			color: var(--aura-font-color);
-			margin-bottom: 0.5rem;
-		}
-	}
-
-	.card-desc {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.75rem;
-		margin-bottom: 0.5rem;
-	}
-
-	.card-meta {
-		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.75rem;
+		text-align: center;
+		gap: 1rem;
+
+		ul {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			width: 100%;
+			text-align: left;
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
 	}
 
-	.preview-blur-left,
-	.preview-blur-right {
-		position: absolute;
-		width: 16rem;
-		height: 16rem;
-		border-radius: 50%;
-		background: radial-gradient(circle, var(--aura-secondary-40) 0%, transparent 70%);
-		opacity: 0.15;
-		filter: blur(60px);
-		pointer-events: none;
-		z-index: -1;
+	.price span {
+		font: var(--aura-display1);
+		color: var(--aura-font-color);
 	}
 
-	.preview-blur-left {
-		top: -2rem;
-		left: -2rem;
+	.founder-links a,
+	.under-cta {
+		color: var(--aura-link-color);
 	}
 
-	.preview-blur-right {
-		bottom: -2rem;
-		right: -2rem;
+	.under-cta {
+		color: var(--aura-tertiary-60);
+		margin: 0;
 	}
 
-	/* ========== CTA Section ========== */
 	.cta-section {
-		padding: 6rem 1.5rem;
-		background: var(--aura-container-background);
+		padding: 2rem 1.5rem 4rem;
 	}
 
 	.cta-banner {
 		max-width: 56rem;
 		margin: 0 auto;
-		background: linear-gradient(135deg, var(--aura-secondary-40), var(--aura-light-tertiary-60));
+		padding: 2.5rem 1.5rem;
 		border-radius: 1rem;
-		padding: 3rem;
-		overflow: hidden;
-		position: relative;
-		box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-	}
-
-	.cta-bg-pattern {
-		position: absolute;
-		inset: 0;
-		opacity: 0.1;
-	}
-
-	.cta-bg-circle {
-		position: absolute;
-		width: 16rem;
-		height: 16rem;
-		background: white;
-		border-radius: 50%;
-		filter: blur(60px);
-	}
-
-	.cta-bg-circle-top {
-		top: 0;
-		left: 0;
-	}
-
-	.cta-bg-circle-bottom {
-		bottom: 0;
-		right: 0;
-	}
-
-	.cta-content {
-		position: relative;
-		z-index: 1;
-		text-align: center;
+		background: linear-gradient(135deg, var(--aura-secondary-40), var(--aura-light-tertiary-60));
+		color: white;
 	}
 
 	.cta-title {
+		color: white;
 		font: var(--aura-display2);
-		color: white;
-		margin-bottom: 1rem;
+		margin: 0 0 0.75rem;
 	}
 
-	.cta-subtitle {
-		font: var(--aura-default-regular);
-		color: rgba(255, 255, 255, 0.9);
-		font-size: 1.125rem;
-		margin-bottom: 2rem;
-	}
-
-	.cta-benefits {
-		display: flex;
-		justify-content: center;
-		gap: 1.5rem;
-		margin-bottom: 2.5rem;
-		flex-wrap: wrap;
-	}
-
-	.benefit {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: white;
-		font: var(--aura-default-regular);
-	}
-
-	.cta-buttons {
-		display: flex;
-		justify-content: center;
-		gap: 1rem;
-		flex-wrap: wrap;
+	.cta-subtitle,
+	.cta-under {
+		color: rgba(255, 255, 255, 0.92);
+		line-height: 1.5;
 	}
 
 	.cta-btn-white {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
 		background: white;
 		color: var(--aura-secondary-40);
-		padding: 1rem 2.5rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-
-		&:hover {
-			transform: scale(1.05);
-		}
-
-		svg {
-			transition: transform 0.2s;
-		}
-
-		&:hover svg {
-			transform: translateX(4px);
-		}
 	}
 
-	.cta-btn-outline {
-		display: inline-flex;
-		align-items: center;
-		border: 2px solid white;
+	.cta-text-link {
 		color: white;
-		padding: 1rem 2.5rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-
-		&:hover {
-			background: white;
-			color: var(--aura-secondary-40);
-		}
+		text-decoration: underline;
+		background: transparent;
 	}
 
-	/* ========== Footer ========== */
 	.landing-footer {
 		background: var(--aura-light-tertiary-60);
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		height: 8rem;
+		color: rgba(255, 255, 255, 0.88);
+		padding: 1.5rem;
+		font-size: 0.85rem;
 	}
 
-	.footer-inner {
-		max-width: 80rem;
-		margin: 0 auto;
-		display: flex;
-		justify-content: center;
-		align-items: flex-start;
-		color: rgba(255, 255, 255, 0.7);
-		font: var(--aura-default-regular);
-		font-size: 0.75rem;
-
-		:global(.aura-link) {
-			color: rgba(255, 255, 255, 0.85) !important;
-			font-size: 0.75rem;
-
-			&:hover {
-				color: white !important;
-			}
-		}
-	}
-
-	/* ========== Responsive ========== */
-	@media (max-width: 768px) {
+	@media (max-width: 800px) {
 		.features-grid {
 			grid-template-columns: 1fr;
 		}
 
-		.kanban-board {
-			grid-template-columns: repeat(2, 1fr);
-		}
-
-		.hero-buttons {
-			flex-direction: column;
-		}
-
-		.cta-benefits {
-			flex-direction: column;
-			align-items: center;
+		.hero-title {
+			font-size: 1.8rem;
 		}
 	}
 </style>

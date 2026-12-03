@@ -100,7 +100,7 @@
 		new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 </script>
 
-<div class="api-keys" aria-busy={busy}>
+<div class="api-keys" id="mcp-api-keys" aria-busy={busy}>
 	<h3>MCP API Keys</h3>
 
 	{#if newlyCreatedKey}

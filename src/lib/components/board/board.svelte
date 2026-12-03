@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { invalidateAll } from '$app/navigation';
 	import { format, fromUnixTime } from 'date-fns';
@@ -13,6 +13,7 @@
 	import TaskForm from '$lib/components/task-form/task-form.svelte';
 	import Breadcrumb from '$lib/components/breadcrumb/breadcrumb.svelte';
 	import { draggingStore } from '$lib/stores/dragging.store';
+	import { createCardRequest } from '$lib/stores/create-card';
 	import { renderTaskDescription } from '$lib/task-description';
 
 	interface BreadcrumbItem {
@@ -186,6 +187,24 @@
 		taskDetailsOpen = false;
 		openEditedTask = {};
 	};
+
+	onMount(() => {
+		let current = 0;
+		let primed = false;
+
+		return createCardRequest.subscribe((tick) => {
+			if (!primed) {
+				primed = true;
+				current = tick;
+				return;
+			}
+
+			if (tick !== current) {
+				current = tick;
+				handleCreateTask('Backlog');
+			}
+		});
+	});
 
 	const handleCreateProject = () => {
 		clearTaskRoute();

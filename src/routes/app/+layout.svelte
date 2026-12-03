@@ -11,6 +11,9 @@
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
 	import ApiKeys from '$lib/components/settings/api-keys/api-keys.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import TrialBanner from '$lib/components/trial-banner/trial-banner.svelte';
+	import { tick } from 'svelte';
 
 	let { data, children } = $props();
 
@@ -18,6 +21,12 @@
 
 	const toggleSettings = () => {
 		settingsOpen = !settingsOpen;
+	};
+
+	const openMcpSettings = async () => {
+		settingsOpen = true;
+		await tick();
+		document.getElementById('mcp-api-keys')?.scrollIntoView({ block: 'nearest' });
 	};
 
 	const handleEscapeKeydown = (event) => {
@@ -32,8 +41,7 @@
 <div class="wrapper">
 	<header>
 		<div class="logo">
-			<span class="name">Board Buddy</span>
-			Simplify Your Workflow
+			<span class="name">BoardBuddy</span>
 		</div>
 
 		<form method="POST" action="/signout">
@@ -56,7 +64,13 @@
 		</form>
 	</header>
 
-	{@render children?.()}
+	{#if data?.trial}
+		<TrialBanner trial={data.trial} onConnectMcp={openMcpSettings} />
+	{/if}
+
+	<div class="app-body">
+		{@render children?.()}
+	</div>
 </div>
 
 {#if data?.user}
@@ -86,9 +100,7 @@
 {/if}
 
 <footer>
-	&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<Link
-		href="mailto:ben@knoxes.email">ben@knoxes.email</Link
-	>&nbsp;| My Website:&nbsp;<Link target="blank" href="https://knox.pro">knox.pro</Link>
+	<PublicFooter />
 </footer>
 
 <style lang="scss">
@@ -120,7 +132,7 @@
 	.wrapper {
 		display: flex;
 		flex-direction: column;
-		padding: 1.875rem 0 4.018rem;
+		padding: 1.875rem 0 5.5rem;
 		box-sizing: border-box;
 		margin: 0 auto;
 		min-width: 71.429rem;
@@ -140,8 +152,15 @@
 		}
 	}
 
+	.app-body {
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
+		width: 100%;
+	}
+
 	.right-user-actions {
-    --aura-link-color: var(--aura-secondary-40);
+		--aura-link-color: var(--aura-secondary-40);
 		display: flex;
 		gap: 1.406rem;
 		align-items: center;
@@ -189,9 +208,11 @@
 		left: 0;
 		width: 100%;
 		background: var(--aura-background);
-		height: 2.143rem;
+		min-height: 2.143rem;
+		height: auto;
 		z-index: 1000;
 		font-size: 8pt;
+		padding: 0.35rem 0.75rem;
 		border-top: 1px solid var(--aura-container-border-color);
 		box-sizing: border-box;
 

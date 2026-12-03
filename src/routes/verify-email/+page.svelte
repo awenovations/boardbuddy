@@ -34,15 +34,13 @@
 
 			<span>
 				We sent a link to <Link href={`mailto:${data.email}`}>{data.email}</Link>. Click it to
-				confirm your email and start using Board Buddy.
+				confirm your email and start using BoardBuddy.
 			</span>
 
 			<span class="hint">The link expires in 24 hours.</span>
 
 			<form method="post" use:enhance={onResend}>
-				<Button type="submit" {loading} variant="tertiary" fullWidth
-					>Resend email</Button
-				>
+				<Button type="submit" {loading} variant="tertiary" fullWidth>Resend email</Button>
 			</form>
 
 			<form method="post" action="/signout">
