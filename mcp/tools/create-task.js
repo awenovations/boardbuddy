@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { renderTaskDescription } from '../../src/lib/task-description.js';
 import { COLUMNS } from './list-columns.js';
 import { projectTask, projectionOptions } from './sanitize-task.js';
 
@@ -11,7 +12,7 @@ export async function createTask(userId, mongoClient, args, notify = () => {}) {
 	const doc = {
 		_id: uuidv4(),
 		taskName: args.title,
-		description: args.description ?? '',
+		description: renderTaskDescription(args.description ?? ''),
 		assignee: args.assignee ?? '',
 		taskType: args.type ?? '',
 		column: args.column,

@@ -5,6 +5,7 @@ import type { RequestEvent } from './$types';
 import { fail, json } from '@sveltejs/kit';
 import { expiredTrialResponse } from '$lib/server/entitlements';
 import { notifyTasksChanged } from '$lib/server/task-events';
+import { renderTaskDescription } from '$lib/task-description';
 
 export async function POST({ cookies, request }: RequestEvent) {
 	const sessionId = cookies.get(lucia.sessionCookieName);
@@ -21,6 +22,10 @@ export async function POST({ cookies, request }: RequestEvent) {
 	if (blocked) return blocked;
 
 	const body = await request.json();
+
+	if (typeof body.description === 'string') {
+		body.description = renderTaskDescription(body.description);
+	}
 
 	const tasks = (await mongoDbClient).db().collection('tasks');
 

@@ -13,6 +13,7 @@
 	import TaskForm from '$lib/components/task-form/task-form.svelte';
 	import Breadcrumb from '$lib/components/breadcrumb/breadcrumb.svelte';
 	import { draggingStore } from '$lib/stores/dragging.store';
+	import { renderTaskDescription } from '$lib/task-description';
 
 	interface BreadcrumbItem {
 		_id: string;
@@ -29,7 +30,15 @@
 		allProjects?: Array<any>;
 	}
 
-	let { handleSubmit, cards = [], openTaskId, editTaskId, projectId, breadcrumb, allProjects }: Props = $props();
+	let {
+		handleSubmit,
+		cards = [],
+		openTaskId,
+		editTaskId,
+		projectId,
+		breadcrumb,
+		allProjects
+	}: Props = $props();
 
 	const basePath = $derived(projectId ? `/app/project/${projectId}` : '/app');
 
@@ -225,13 +234,8 @@
 <svelte:window onkeydown={handleEscapeKeydown} />
 
 <div class="filter-wrapper">
-  <Breadcrumb {breadcrumb} {allProjects} onAddProject={handleCreateProject} />
-	<TextField
-    class="card-filter"
-		type="search"
-		placeholder="Filter cards"
-		bind:value={filterText}
-	/>
+	<Breadcrumb {breadcrumb} {allProjects} onAddProject={handleCreateProject} />
+	<TextField class="card-filter" type="search" placeholder="Filter cards" bind:value={filterText} />
 </div>
 
 <div class="column-wrapper">
@@ -272,7 +276,14 @@
 {#if taskFormOpen}
 	<div class="task-panel">
 		<h4>{openEditedTask._id ? 'Edit Task' : 'New Task'}</h4>
-		<TaskForm task={openEditedTask} {handleClose} column={newTaskColumn} cardType={newCardType} {handleSubmit} {projectId} />
+		<TaskForm
+			task={openEditedTask}
+			{handleClose}
+			column={newTaskColumn}
+			cardType={newCardType}
+			{handleSubmit}
+			{projectId}
+		/>
 	</div>
 {/if}
 
@@ -298,7 +309,7 @@
 	</div>
 
 	<span class="description-header">Description</span>
-	<span class="description ql-content">{@html openTask.body}</span>
+	<span class="description ql-content">{@html renderTaskDescription(openTask.body)}</span>
 
 	<div class="task-details-footer">
 		<span class="task-details-time">
@@ -341,7 +352,7 @@
 		flex-direction: row;
 		overflow: hidden;
 		height: 100%;
-    justify-content: space-between;
+		justify-content: space-between;
 	}
 
 	:global(.task-panel) {

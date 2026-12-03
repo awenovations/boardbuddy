@@ -6,6 +6,7 @@ import { type Card } from '$lib/components/task-card/types';
 import { clearEmptyStringProperties } from '$lib/helpers/api';
 import { expiredTrialResponse } from '$lib/server/entitlements';
 import { notifyTasksChanged } from '$lib/server/task-events';
+import { renderTaskDescription } from '$lib/task-description';
 
 export async function PATCH({ cookies, request, params }: RequestEvent) {
 	const sessionId = cookies.get(lucia.sessionCookieName);
@@ -44,6 +45,10 @@ export async function PATCH({ cookies, request, params }: RequestEvent) {
 	}
 
 	clearEmptyStringProperties(body);
+
+	if (typeof body.description === 'string') {
+		body.description = renderTaskDescription(body.description);
+	}
 
 	if (body.order !== undefined) {
 		body.order = Number(body.order);

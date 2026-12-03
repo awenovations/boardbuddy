@@ -11,7 +11,7 @@
 	import { registerIcons } from '@awenovations/aura/icon-registry';
 	import { Folder, FolderOpen } from 'lucide-svelte';
 
-	registerIcons({ 'folder': Folder, 'folder-open': FolderOpen });
+	registerIcons({ folder: Folder, 'folder-open': FolderOpen });
 	import Dialog from '@awenovations/aura/dialog.svelte';
 	import Button from '@awenovations/aura/button.svelte';
 	import { openDialog } from '$lib/stores/dialog.store';
@@ -20,6 +20,7 @@
 	import type { Card } from '$lib/components/task-card/types';
 	import Container from '@awenovations/aura/container.svelte';
 	import { computePosition, autoUpdate } from '@floating-ui/dom';
+	import { renderTaskDescription } from '$lib/task-description';
 
 	interface Props {
 		id: string;
@@ -50,6 +51,7 @@
 	}: Props = $props();
 
 	const isProject = $derived(cardType === 'project');
+	const safeBody = $derived(renderTaskDescription(body));
 
 	let hideActionsTransition = $state(false);
 
@@ -278,7 +280,7 @@
 <Container class="task-card" data-cy="task-card" clearPadding variant="elevated" data-id={id}>
 	<div bind:this={card} role="button" tabindex="0" class="card" class:dragging>
 		<h4 class="card-title" data-cy="task-card-title">{title}</h4>
-		<span class="card-body ql-content" data-cy="task-card-body">{@html body}</span>
+		<span class="card-body ql-content" data-cy="task-card-body">{@html safeBody}</span>
 		<span class="card-assignee" data-cy="task-card-assignee">Assigned to <i>{assignee}</i></span>
 		<span class="card-type" data-cy="task-card-type"
 			><span class="card-type-text">{isProject ? 'project' : type}</span>
@@ -325,7 +327,17 @@
 			data-cy="task-open-details-button"
 			onclick={() => {
 				if (isProject) {
-					handleOpenProject({ _id: id, title, body, assignee, type, column, user_id: '', order: 0, cardType });
+					handleOpenProject({
+						_id: id,
+						title,
+						body,
+						assignee,
+						type,
+						column,
+						user_id: '',
+						order: 0,
+						cardType
+					});
 				} else {
 					handleOpenTask({
 						_id: id,
@@ -441,9 +453,9 @@
 		display: block;
 	}
 
-  :global(body:not(.dragging) .card:hover) {
-    cursor: grab;
-  }
+	:global(body:not(.dragging) .card:hover) {
+		cursor: grab;
+	}
 
 	.card {
 		height: 12.714rem;
