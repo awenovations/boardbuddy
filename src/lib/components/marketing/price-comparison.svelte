@@ -6,8 +6,8 @@
 	<div class="inner">
 		<h2 id="price-comparison-heading">$30 once. Not $10 a month. Not $8 a seat.</h2>
 		<p class="sub">
-			Most boards that talk to AI agents bill every month. BoardBuddy is a one-time $30 for the solo
-			developer who just wants a board, diagrams and an MCP server.
+			Most boards bill every month. BoardBuddy is $30 once: a kanban board and built-in draw.io
+			diagrams for a solo developer.
 		</p>
 
 		<div class="cards">
@@ -29,9 +29,8 @@
 			<article>
 				<h3>Diagrams that stay put</h3>
 				<p>
-					draw.io's own MCP server draws diagrams in your chat and then forgets them (it's stateless
-					by design). In BoardBuddy, diagrams live on the card, next to the task, behind one URL and
-					one Bearer token.
+					In BoardBuddy, a diagram lives on the card, next to the task. draw.io's own MCP server
+					draws in a chat and then forgets the picture, because that server is stateless.
 				</p>
 			</article>
 		</div>
@@ -66,8 +65,8 @@
 		</p>
 		<p class="footnote">
 			Comparison uses public list prices as of {PRICE_COMPARISON_AS_OF}. These are different
-			products: Linear and Plane are built for teams; BoardBuddy is built for a solo developer and
-			their AI agent. Tickhatch Free, Plane Free and Linear Free exist.
+			products: Linear and Plane are built for teams; BoardBuddy is built for a solo developer.
+			Tickhatch Free, Plane Free and Linear Free exist.
 		</p>
 		<p class="tradeoff">
 			What you give up for $30: no team seats, no scoped or read-only API tokens, no GitHub

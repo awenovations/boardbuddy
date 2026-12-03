@@ -21,9 +21,9 @@ export const HOME_PRICE_FEATURES = [
 	'Kanban board with drag & drop',
 	'Unlimited tasks and projects',
 	'Built-in draw.io diagrams',
-	'MCP server with API keys for your AI coding agent',
 	'Works in your browser, nothing to install',
-	'Free updates'
+	'Free updates',
+	'Works with AI coding assistants via MCP'
 ] as const;
 
 export const PRICING_FEATURES = [
@@ -31,17 +31,17 @@ export const PRICING_FEATURES = [
 	'Unlimited tasks and projects',
 	'Nested project organization',
 	'Built-in draw.io diagrams',
-	'MCP server and API keys for AI coding agents',
 	'Works in your browser, nothing to install',
-	'Updates included'
+	'Updates included',
+	'Works with AI coding assistants via MCP'
 ] as const;
 
 export const PAYWALL_FEATURES = [
 	'Kanban boards and projects, unlimited',
 	'Built-in draw.io diagrams',
-	'MCP server and API keys for your AI coding agent',
 	'One-time payment, no subscription, no renewals',
-	'Updates included'
+	'Updates included',
+	'Works with AI coding assistants via MCP'
 ] as const;
 
 export type MarketingPath = '/privacy' | '/terms' | '/terms#shutdown' | '/terms#refunds' | '/docs';
@@ -88,7 +88,7 @@ export const SHARED_FAQS: FaqItem[] = [
 	},
 	{
 		q: 'Which AI tools work?',
-		a: 'Anything that speaks MCP over SSE with a Bearer header. Claude Code and Claude Desktop, plus setup for other MCP clients.',
+		a: 'Claude Code, Cursor, and Claude Desktop, plus any other client that speaks MCP over SSE with a Bearer header. Setup guides for Claude Code and Claude Desktop are on the docs page.',
 		linkHref: '/docs',
 		linkLabel: 'Docs'
 	}

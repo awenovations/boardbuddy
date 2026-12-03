@@ -120,7 +120,7 @@ export const verifyEmailTemplate = `<!doctype html>
                                     <tr>
                                       <td align="center" style="font-size:0px;padding:0;word-break:break-word;">
                                         <div style="font-family:Roboto, Arial;font-size:14px;font-weight:200;line-height:1;text-align:center;color:#5E78A8;">
-                                          <p>Kanban, diagrams, and an MCP server. $30 once.</p>
+                                          <p>A simple kanban board with draw.io diagrams. $30 once.</p>
                                         </div>
                                       </td>
                                     </tr>

@@ -44,8 +44,8 @@
 			body: 'Open the full draw.io editor from any card description and sketch the architecture, flow or schema right next to the task. Your diagram is saved with the card, so context never gets lost in another tool.'
 		},
 		{
-			title: 'A native MCP server for AI coding agents',
-			body: 'Generate an API key, add one config block, and Claude Code can list, create, update, move and delete your cards, and read whole projects. Works with any MCP client that supports SSE and a Bearer header.'
+			title: '$30 once, yours for life',
+			body: 'Start a 3-day trial with no card. If the board earns a spot in your day, $30 unlocks it for as long as BoardBuddy is offered. No subscription.'
 		}
 	];
 
@@ -75,10 +75,10 @@
 </script>
 
 <svelte:head>
-	<title>BoardBuddy: Kanban + draw.io + MCP for AI-assisted developers</title>
+	<title>BoardBuddy: a simple kanban board with draw.io diagrams</title>
 	<meta
 		name="description"
-		content="A simple kanban board with built-in draw.io diagrams and an MCP server for Claude Code and other AI coding agents. 3-day free trial, no card. $30 one-time lifetime access."
+		content="A lightweight kanban board with built-in draw.io diagrams. 3-day free trial, no card required. $30 once, yours for life."
 	/>
 </svelte:head>
 
@@ -118,16 +118,15 @@
 	<section class="hero">
 		<div class="hero-bg-decoration"></div>
 		<div class="hero-content">
-			<p class="eyebrow">$30 once · No subscription</p>
-			<h1 class="hero-title">The kanban board your AI coding agent can actually use.</h1>
+			<p class="eyebrow">$30 once · 3-day free trial · No card</p>
+			<h1 class="hero-title">A simple kanban board, with diagrams on the card.</h1>
 			<p class="hero-description">
-				BoardBuddy pairs a no-bloat kanban board with built-in draw.io diagrams and a native MCP
-				server. Ask Claude Code to create, move and update your cards while you stay in your editor.
-				Pay $30 once and keep it for life.
+				BoardBuddy is a lightweight board for daily work. Four columns, drag and drop, and the full
+				draw.io editor on any card. Try it free for 3 days. Pay $30 once and keep it for life.
 			</p>
 			<div class="hero-buttons">
 				<a href={primaryHref} class="cta-primary">{primaryLabel}</a>
-				<a href="/docs" class="cta-outlined">See the MCP setup (60 seconds)</a>
+				<a href="#board" class="cta-outlined">See the board</a>
 			</div>
 			<p class="micro-trust">
 				No credit card to try · One-time $30 to keep · Built and supported by Benjamin Knox
@@ -146,81 +145,13 @@
 						<span class="pillar-index">{index + 1}</span>
 						<h3 class="feature-title">{pillar.title}</h3>
 						<p class="feature-description">{pillar.body}</p>
-						{#if index === 2}
-							<p class="lean-line">
-								Just 8 tools, under 1,000 tokens of tool definitions, so your agent's context stays
-								free for your code.
-							</p>
-							<a href="/docs" class="text-link">
-								Setup guides for Claude Code and Claude Desktop, plus setup for other MCP clients.
-							</a>
-						{/if}
 					</article>
 				{/each}
 			</div>
 		</div>
 	</section>
 
-	<section class="band">
-		<div class="narrow">
-			<h3>Small on purpose: 8 tools, under 1,000 tokens</h3>
-			<p>
-				BoardBuddy exposes eight: {MCP_TOOL_NAMES.join(', ')}. That's under 1,000 tokens of
-				definitions, so your context window stays yours.
-			</p>
-			<p class="fine-print">
-				Tool-definition size measured from the open-source repo ({MCP_TOOL_DEFINITION_CHARS.toLocaleString(
-					'en-US'
-				)} characters). The token figure is an estimate at about 4 characters per token, published here
-				as under 1,000.
-			</p>
-		</div>
-	</section>
-
-	<section class="band alt">
-		<div class="narrow security">
-			<h3>Simple, honest security</h3>
-			<p>
-				BoardBuddy is served over HTTPS. Sign in with email, Google or Apple, and confirm your email
-				before you use the app. Card payments go through Stripe, so we never see or store your card
-				number. MCP API keys are created by you, shown once, and revocable any time.
-			</p>
-			<a href="/privacy" class="text-link">Privacy Policy</a>
-		</div>
-	</section>
-
-	<section class="workflow">
-		<div class="features-inner">
-			<div class="section-header">
-				<h2 class="section-title">From "what's next?" to "done" without leaving your editor</h2>
-			</div>
-			<ol class="steps">
-				{#each steps as step, index (step.title)}
-					<li>
-						<span class="pillar-index">{index + 1}</span>
-						<div>
-							<h3>{step.title}</h3>
-							{#if step.prompt}
-								<blockquote>{step.prompt}</blockquote>
-							{:else}
-								<p>{step.body}</p>
-							{/if}
-							{#if step.calls}
-								<p class="calls">Agent calls: {step.calls}</p>
-							{/if}
-						</div>
-					</li>
-				{/each}
-			</ol>
-			<p class="caption">Every change appears on your board in the browser.</p>
-			<aside class="callout">
-				Diagrams are stored inside card descriptions, so your agent can read a card's description
-				and see its diagram's presence. BoardBuddy's MCP server doesn't create or edit diagrams yet.
-			</aside>
-		</div>
-	</section>
-
-	<section class="preview">
+	<section class="preview" id="board">
 		<div class="preview-inner">
 			<div class="section-header">
 				<h2 class="section-title">See BoardBuddy in action</h2>
@@ -265,12 +196,66 @@
 
 	<PriceComparison />
 
+	<section class="workflow" id="mcp">
+		<div class="features-inner">
+			<div class="section-header">
+				<h2 class="section-title">Works with your AI coding assistants via MCP</h2>
+				<p class="section-subtitle">
+					BoardBuddy includes a built-in MCP server for Claude Code, Cursor, and Claude Desktop.
+					Generate an API key, add one config block, and your assistant can list, create, update,
+					move, and delete cards.
+				</p>
+			</div>
+			<ol class="steps">
+				{#each steps as step, index (step.title)}
+					<li>
+						<span class="pillar-index">{index + 1}</span>
+						<div>
+							<h3>{step.title}</h3>
+							{#if step.prompt}
+								<blockquote>{step.prompt}</blockquote>
+							{:else}
+								<p>{step.body}</p>
+							{/if}
+							{#if step.calls}
+								<p class="calls">Agent calls: {step.calls}</p>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ol>
+			<p class="caption">Every change appears on your board in the browser.</p>
+			<p class="fine-print">
+				Eight tools ({MCP_TOOL_NAMES.join(', ')}), under 1,000 tokens of definitions ({MCP_TOOL_DEFINITION_CHARS.toLocaleString(
+					'en-US'
+				)} characters in the open-source repo).
+			</p>
+			<aside class="callout">
+				Diagrams are stored inside card descriptions, so an assistant can read a card and see that a
+				diagram is there. BoardBuddy's MCP server does not create or edit diagrams.
+			</aside>
+			<a href="/docs" class="text-link">Setup guides for Claude Code and Claude Desktop</a>
+		</div>
+	</section>
+
+	<section class="band alt">
+		<div class="narrow security">
+			<h3>Simple, honest security</h3>
+			<p>
+				BoardBuddy is served over HTTPS. Sign in with email, Google or Apple, and confirm your email
+				before you use the app. Card payments go through Stripe, so we never see or store your card
+				number. API keys you create are shown once and can be revoked any time.
+			</p>
+			<a href="/privacy" class="text-link">Privacy Policy</a>
+		</div>
+	</section>
+
 	<section class="founder">
 		<div class="narrow">
-			<h2>Built by one developer, for developers who work with AI</h2>
+			<h2>Built by one developer, for a simpler daily board</h2>
 			<p>
 				Hi, I'm Benjamin Knox. I built BoardBuddy because I wanted a board simple enough for a daily
-				scrum and scriptable enough for my AI coding agent. It's a one-person product, so when you
+				scrum, with diagrams that stay next to the work. It's a one-person product, so when you
 				email me you get me. The code behind the app is public on GitHub.
 			</p>
 			<p class="founder-links">
@@ -300,14 +285,14 @@
 	<section class="cta-section">
 		<div class="cta-banner">
 			<div class="cta-content">
-				<h2 class="cta-title">Give your AI agent a board to work from.</h2>
+				<h2 class="cta-title">A board simple enough to keep.</h2>
 				<p class="cta-subtitle">
-					Start the 3-day trial in under a minute. No card. If it earns a spot in your workflow,
-					it's $30 once, for life.
+					Start the 3-day trial in under a minute. No card. If it earns a spot in your day, it's $30
+					once, for life.
 				</p>
 				<div class="cta-buttons">
 					<a href={primaryHref} class="cta-btn-white">{primaryLabel}</a>
-					<a href="/docs" class="cta-text-link">Read the MCP docs</a>
+					<a href="#pricing" class="cta-text-link">See lifetime access</a>
 				</div>
 				<p class="cta-under">One-time $30 · No subscription · Secure checkout by Stripe</p>
 			</div>
@@ -475,7 +460,6 @@
 
 	.hero-description,
 	.feature-description,
-	.lean-line,
 	.band p,
 	.security p,
 	.founder p,
