@@ -11,6 +11,7 @@
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
 	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 	import PublicNav from '$lib/components/marketing/public-nav.svelte';
+	import HeroPreview from '$lib/components/marketing/hero-preview.svelte';
 
 	let { user = null }: { user?: any } = $props();
 
@@ -47,31 +48,25 @@
 
 	<main id="content">
 		<section class="hero">
-			<div class="hero-bg-decoration"></div>
-			<div class="hero-content">
-				<h1 class="hero-title">Simple kanban, with draw.io built in.</h1>
-				<p class="hero-tagline">$30 once · 3-day free trial · No card required</p>
-				<p class="hero-description">
-					Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy free
-					for 3 days. If you keep it, it's $30 once.
-				</p>
-				<div class="hero-buttons">
-					<a href={primaryHref} class="cta-primary">
-						{primaryLabel}
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
-						>
-					</a>
-					<a href="/pricing" class="cta-outlined">See pricing</a>
+			<div class="hero-grid">
+				<div class="hero-copy">
+					<p class="eyebrow">$30 once · 3-day free trial · No card required</p>
+					<h1 class="hero-title">
+						<span>Simple kanban,</span>
+						<span>with <em>draw.io</em></span>
+						<span>diagrams built in.</span>
+					</h1>
+					<p class="hero-description">
+						Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy
+						free for 3 days.
+					</p>
+					<div class="hero-buttons">
+						<a href={primaryHref} class="bb-cta">{primaryLabel}</a>
+						<a href="/pricing" class="hero-secondary">See pricing ($30 once)</a>
+					</div>
+					<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
 				</div>
+				<HeroPreview />
 			</div>
 		</section>
 
@@ -427,114 +422,143 @@
 	}
 
 	.hero {
+		--hero-ink: var(--aura-font-color);
+		--hero-muted: var(--aura-tertiary-60);
+		--hero-soft: var(--aura-tertiary-50);
+		--hero-faint: var(--aura-tertiary-50);
+		--hero-panel: var(--aura-container-background);
+		--hero-bar: var(--aura-tertiary-10);
+		--hero-canvas: var(--aura-background);
+		--hero-line: var(--aura-container-border-color);
+		--hero-blue: var(--aura-secondary-60);
+		--hero-blue-soft: color-mix(in srgb, var(--aura-secondary-60) 18%, transparent);
+		--hero-dot: color-mix(in srgb, var(--aura-font-color) 16%, transparent);
+		--hero-shadow: color-mix(in srgb, var(--aura-erie-black) 16%, transparent);
 		position: relative;
 		overflow: hidden;
-		padding: 10rem 1.5rem 8rem;
-		background: var(--aura-background);
+		padding: 6.5rem 1.5rem 3.25rem;
+		background:
+			radial-gradient(
+				ellipse 62% 58% at 78% 36%,
+				color-mix(in srgb, var(--aura-light-secondary-60) 24%, transparent),
+				transparent 68%
+			),
+			linear-gradient(to bottom, transparent 62%, var(--aura-background) 100%),
+			var(--aura-background);
+		color: var(--hero-ink);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background-image: radial-gradient(var(--hero-dot) 0.7px, transparent 0.75px);
+			background-size: 18px 18px;
+			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 92%);
+			pointer-events: none;
+		}
 	}
 
-	.hero-bg-decoration {
-		position: absolute;
-		top: -50%;
-		left: 50%;
-		transform: translateX(-50%);
-		width: 50rem;
-		height: 50rem;
-		border-radius: 50%;
-		background: radial-gradient(circle, var(--aura-secondary-40) 0%, transparent 70%);
-		opacity: 0.15;
-		filter: blur(80px);
-		pointer-events: none;
-	}
-
-	.hero-content {
+	.hero-grid {
 		position: relative;
-		max-width: 72rem;
+		z-index: 1;
+		max-width: 76rem;
 		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: 2.25rem;
+		align-items: center;
+	}
+
+	.hero-copy {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.eyebrow {
+		display: inline-flex;
 		align-items: center;
-		text-align: center;
+		width: fit-content;
+		margin: 0 0 1rem;
+		padding: 0.38rem 0.8rem;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--hero-blue) 35%, transparent);
+		background: var(--hero-panel);
+		color: var(--hero-blue);
+		font: var(--aura-default-semibold);
+		font-size: 0.82rem;
+		letter-spacing: 0.01em;
 	}
 
 	.hero-title {
-		max-width: 40rem;
+		display: flex;
+		flex-direction: column;
+		margin: 0 0 0.9rem;
+		color: var(--hero-ink);
 		font: var(--aura-display1);
-		color: var(--aura-secondary-40);
-		margin: 0 0 1rem;
-		line-height: 1.15;
-		font-size: clamp(2.4rem, 5vw, 3.25rem);
-		text-wrap: balance;
-	}
+		font-size: clamp(2.15rem, 3.1vw, 2.95rem);
+		letter-spacing: -0.04em;
+		line-height: 1.05;
 
-	.hero-tagline {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		margin: 0 0 1rem;
+		span {
+			display: block;
+		}
+
+		em {
+			font-style: normal;
+			color: var(--hero-blue);
+		}
 	}
 
 	.hero-description {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
-		max-width: 40rem;
-		margin: 0 0 3rem;
-		line-height: 1.6;
-		font-size: 1.125rem;
+		max-width: 36rem;
+		margin: 0 0 1.35rem;
+		color: var(--hero-muted);
+		font-size: 1.2rem;
+		font-weight: 400;
+		line-height: 1.55;
 	}
 
-	.hero-buttons,
+	.hero-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: 0.75rem;
+	}
+
+	.hero-secondary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		padding: 0.85rem 1.2rem;
+		border-radius: 0.7rem;
+		font: var(--aura-default-semibold);
+		text-decoration: none;
+		line-height: 1.2;
+		background: var(--hero-panel);
+		color: var(--hero-ink);
+		border: 1px solid var(--hero-line);
+
+		&:hover {
+			border-color: var(--hero-blue);
+			color: var(--hero-blue);
+		}
+	}
+
+	.micro-trust {
+		margin: 0.85rem 0 0;
+		color: var(--hero-soft);
+		font-size: 0.92rem;
+	}
+
 	.cta-buttons {
 		display: flex;
 		justify-content: center;
 		gap: 1rem;
 		flex-wrap: wrap;
-	}
-
-	.cta-primary {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-		background: var(--aura-tertiary-60);
-		color: var(--aura-background);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-
-		&:hover {
-			background: var(--aura-secondary-40);
-			color: white;
-			transform: scale(1.05);
-		}
-
-		svg {
-			transition: transform 0.2s;
-		}
-
-		&:hover svg {
-			transform: translateX(4px);
-		}
-	}
-
-	.cta-outlined {
-		display: inline-flex;
-		align-items: center;
-		border: 2px solid var(--aura-tertiary-60);
-		color: var(--aura-tertiary-60);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
 	}
 
 	.features {
@@ -861,19 +885,43 @@
 		}
 	}
 
+	@media (max-width: 980px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.hero-copy {
+			align-items: center;
+			text-align: center;
+		}
+
+		.hero-buttons {
+			justify-content: center;
+		}
+	}
+
 	@media (max-width: 768px) {
 		.hero {
-			padding: 7.5rem 1.1rem 4.5rem;
+			padding: 5.5rem 0.9rem 2.5rem;
+		}
+
+		.hero-title {
+			font-size: 2rem;
+		}
+
+		.hero-description {
+			margin-bottom: 0.9rem;
 		}
 
 		.hero-buttons,
 		.cta-benefits {
 			flex-direction: column;
 			align-items: center;
+			width: 100%;
 		}
 
-		.cta-primary,
-		.cta-outlined,
+		.bb-cta,
+		.hero-secondary,
 		.cta-btn-white,
 		.cta-btn-outline {
 			width: 100%;
