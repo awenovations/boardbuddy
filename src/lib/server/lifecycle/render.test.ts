@@ -161,7 +161,9 @@ describe('renderEmail', () => {
 		]) {
 			const visible = rendered.html.replace(/href="[^"]*"/g, '');
 			expect(visible).not.toMatch(/https:\/\//);
-			expect(rendered.html).toContain('background:#244789');
+			expect(rendered.html).toContain('background:#474a50');
+			expect(rendered.html).toContain('#5E78A8');
+			expect(rendered.html).toContain('Simplify Your Workflow');
 			expect(rendered.html).toContain('overflow-wrap:anywhere');
 			expect(rendered.html).toContain('word-break:break-word');
 		}
@@ -173,13 +175,13 @@ describe('renderEmail', () => {
 		expect(paid.html).toContain(
 			'<a class="inline" href="https://boardbuddy.cloud/docs?utm_source=lifecycle&amp;utm_medium=email&amp;utm_campaign=paid_welcome">boardbuddy.cloud/docs</a>'
 		);
-		expect(paid.html).toContain('color:#244789');
+		expect(paid.html).toContain('color:#005da8');
 		expect(paid.html).toContain('color:#8aa3d1');
 	});
 
 	it('greets Apple users as there', () => {
 		const rendered = renderEmail(EMAILS.trial_welcome_d0, baseVars({ firstName: 'there' }));
 		expect(rendered.text.startsWith('Hi there,')).toBe(true);
-		expect(rendered.html).toContain('<p>Hi there,</p>');
+		expect(rendered.html).toContain('Hi there,');
 	});
 });
