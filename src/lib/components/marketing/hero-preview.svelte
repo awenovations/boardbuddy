@@ -1,9 +1,12 @@
 <script lang="ts">
+	import boardLight from '$lib/assets/screenshot.svg';
+	import boardDark from '$lib/assets/screenshot-dark.svg';
+
 	const slides = [
 		{
 			id: 'board',
 			label: 'Board',
-			caption: 'A four-column kanban board with projects, tags, and drag and drop.'
+			caption: 'The BoardBuddy board: Backlog, To Do, In Progress, and Done.'
 		},
 		{
 			id: 'diagram',
@@ -102,37 +105,13 @@
 					inert={index !== i}
 				>
 					{#if slide.id === 'board'}
-						<div class="board">
-							<div class="col">
-								<h3>Backlog <span>2</span></h3>
-								<p class="project">Project · Website</p>
-								<article>
-									<strong>Landing copy</strong><span class="tag">note</span>
-								</article>
-								<article>
-									<strong>Pricing page</strong><span class="tag">task</span>
-								</article>
-							</div>
-							<div class="col">
-								<h3>To Do <span>1</span></h3>
-								<article>
-									<strong>Trial banner</strong><span class="tag">task</span>
-								</article>
-							</div>
-							<div class="col">
-								<h3>In Progress <span>1</span></h3>
-								<article class="lifted">
-									<strong>Auth flow</strong><span class="tag">feature</span>
-								</article>
-							</div>
-							<div class="col">
-								<h3>Done <span>1</span></h3>
-								<article class="slot">Drop here</article>
-								<article>
-									<strong>Signup</strong><span class="tag">done</span>
-								</article>
-							</div>
-						</div>
+						<picture class="board-shot">
+							<source media="(prefers-color-scheme: dark)" srcset={boardDark} />
+							<img
+								src={boardLight}
+								alt="BoardBuddy kanban board with Backlog, To Do, In Progress, and Done"
+							/>
+						</picture>
 					{:else if slide.id === 'diagram'}
 						<div class="editor">
 							<div class="toolbar" aria-hidden="true">
@@ -297,9 +276,35 @@
 		visibility: visible;
 	}
 
+	.slide:has(.board-shot) {
+		padding: 0;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		.slide {
 			transition: opacity 0.28s ease;
+		}
+	}
+
+	.board-shot {
+		display: block;
+		height: 100%;
+		background: #f5f5f5;
+	}
+
+	.board-shot img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: center;
+		background: #f5f5f5;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.board-shot,
+		.board-shot img {
+			background: #1f1f1f;
 		}
 	}
 
@@ -334,13 +339,6 @@
 		}
 	}
 
-	.project {
-		margin: 0;
-		color: var(--hero-blue);
-		font-size: 0.62rem;
-		font-weight: 600;
-	}
-
 	article {
 		padding: 0.4rem 0.42rem;
 		border: 1px solid var(--hero-line);
@@ -368,20 +366,6 @@
 		color: var(--hero-blue);
 		font-size: 0.6rem;
 		font-weight: 600;
-	}
-
-	.lifted {
-		transform: translateY(-4px) rotate(-1.5deg);
-		box-shadow: 0 10px 18px var(--hero-shadow);
-		border-color: var(--hero-blue);
-	}
-
-	.slot {
-		border-style: dashed;
-		color: var(--hero-faint);
-		font-size: 0.68rem;
-		text-align: center;
-		background: transparent;
 	}
 
 	.fresh {
