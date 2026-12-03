@@ -1,6 +1,7 @@
 import { handler } from './build/handler.js';
 import winston from 'winston';
 import express from 'express';
+import { configureApp } from './app-server.js';
 
 const logger = winston.createLogger({
 	level: 'info',
@@ -20,34 +21,22 @@ const logger = winston.createLogger({
 	exitOnError: false
 });
 
-const app = express();
+const app = configureApp(express(), handler, {
+	logRequest(req, res, next) {
+		const start = Date.now();
 
-app.use((req, res, next) => {
-	const start = Date.now();
-
-	res.on('finish', () => {
-		const duration = Date.now() - start;
-		logger.info(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`, {
-			ip: req.ip,
-			query: req.query,
-			body: req.body
+		res.on('finish', () => {
+			const duration = Date.now() - start;
+			logger.info(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`, {
+				ip: req.ip,
+				query: req.query,
+				body: req.body
+			});
 		});
-	});
 
-	next();
-});
-
-app.use((req, res, next) => {
-	res.setHeader('Access-Control-Allow-Origin', '*');
-	res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-	res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-	if (req.method === 'OPTIONS') {
-		return res.sendStatus(200);
+		next();
 	}
-	next();
 });
-
-app.use(handler);
 
 process.on('unhandledRejection', (reason) => {
 	logger.error('Unhandled Rejection', { reason });

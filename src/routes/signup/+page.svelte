@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import SignUp from '$lib/components/signup/signup.svelte';
 	import AuthWrapper from '$lib/components/auth-wrapper/auth-wrapper.svelte';
+	import Seo from '$lib/components/seo/seo.svelte';
 	import { showToast } from '@awenovations/aura/toast.store';
 
 	let loading = $state(false);
@@ -37,6 +38,13 @@
 		goto('/signin/providers/apple');
 	};
 </script>
+
+<Seo
+	title="Create your BoardBuddy account"
+	description="Create a BoardBuddy account. The trial is 3 days and does not ask for a credit card."
+	path="/signup"
+	noindex
+/>
 
 <AuthWrapper>
 	<form method="post" use:enhance={onSubmit} id="signup-form">

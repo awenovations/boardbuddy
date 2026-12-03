@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import Container from '@awenovations/aura/container.svelte';
+	import Seo from '$lib/components/seo/seo.svelte';
 
 	const user = $derived($page.data.user);
 
@@ -44,6 +45,12 @@
 		{ name: 'get_user_profile', desc: 'Get your BoardBuddy profile.' }
 	];
 </script>
+
+<Seo
+	title="BoardBuddy MCP Server Docs: Connect Claude Code & Cursor"
+	description="Set up the BoardBuddy MCP server: generate an API key, add the SSE endpoint to Claude Code, Cursor or Claude Desktop, and see all 8 tools."
+	path="/docs"
+/>
 
 <div class="wrapper">
 	<nav class="navbar">
