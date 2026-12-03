@@ -1,5 +1,5 @@
-import { subDays } from 'date-fns';
 import { describe, expect, it } from 'vitest';
+import { isTrialExpired } from '$lib/server/entitlements';
 import {
 	TRIAL_MS,
 	formatTrialEnd,
@@ -33,11 +33,14 @@ describe('trial window', () => {
 		});
 	});
 
-	it('matches the layout redirect boundary while the process timezone is UTC', () => {
+	it('uses the same 72-hour boundary as the paywall', () => {
 		const ends = created + TRIAL_MS;
-		// The layout redirect is strict `<`, so the equal instant is still inside the trial.
-		expect(created < subDays(new Date(ends), 3).getTime()).toBe(false);
-		expect(created < subDays(new Date(ends + 1), 3).getTime()).toBe(true);
+		expect(isTrialExpired({ createdDate: created, role: 'trial' }, ends)).toBe(false);
+		expect(isTrialExpired({ createdDate: created, role: 'trial' }, ends + 1)).toBe(true);
+		expect(isTrialExpired({ createdDate: created, role: 'admin' }, ends + 1)).toBe(false);
+		expect(isTrialExpired({ createdDate: created, role: 'lifetime' }, ends + 1)).toBe(false);
+		expect(trialSnapshot(created, ends - 1, empty).past72h).toBe(false);
+		expect(trialSnapshot(created, ends, empty).past72h).toBe(true);
 	});
 
 	it('hides the banner for admin, lifetime, and a missing createdDate', () => {
