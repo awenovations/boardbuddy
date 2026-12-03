@@ -1,3 +1,4 @@
+import { renderTaskDescription } from '../../src/lib/task-description.js';
 import { COLUMNS } from './list-columns.js';
 
 /** @param {string} userId @param {import('mongodb').MongoClient} mongoClient @param {Record<string,any>} args @param {() => void} [notify] */
@@ -11,7 +12,7 @@ export async function updateTask(userId, mongoClient, args, notify = () => {}) {
 	const updates = { ...rest };
 
 	if (title !== undefined) updates.taskName = title;
-	if (description !== undefined) updates.description = description;
+	if (description !== undefined) updates.description = renderTaskDescription(description);
 	if (type !== undefined) updates.taskType = type;
 	if (card_type !== undefined) {
 		updates.cardType = card_type;

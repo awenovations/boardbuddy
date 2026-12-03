@@ -166,6 +166,26 @@ describe('Task Card', () => {
 					.should('have.css', 'white-space', 'nowrap');
 			});
 
+			it('should escape raw tags without removing the rest of the card', () => {
+				cy.mount(TaskCard, {
+					props: {
+						title,
+						body: '<title>unclosed <script>alert(1)</script> <svelte:head>',
+						assignee,
+						type,
+						id
+					}
+				});
+
+				cy.get('[data-cy=task-card-title]').should('contain', title);
+				cy.get('[data-cy=task-card-assignee]').should('contain', assignee);
+				cy.get('[data-cy=task-card-body]').should('contain', '<title>');
+				cy.get('[data-cy=task-card-body]').should('contain', '<script>');
+				cy.get('[data-cy=task-card-body]').should('contain', '<svelte:head>');
+				cy.get('[data-cy=task-card-body] script').should('not.exist');
+				cy.get('[data-cy=task-card-body] title').should('not.exist');
+			});
+
 			it('should show an ellipsis on a long type', () => {
 				cy.get('[data-cy=task-card-type] .card-type-text')
 					.should('have.css', 'text-overflow', 'ellipsis')

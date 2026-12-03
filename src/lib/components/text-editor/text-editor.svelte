@@ -4,6 +4,7 @@
 	import 'quill/dist/quill.snow.css';
 	import '$lib/styles/quill-content.css';
 	import type { Snippet } from 'svelte';
+	import { renderTaskDescription } from '$lib/task-description';
 
 	interface Props {
 		content?: string;
@@ -14,6 +15,8 @@
 	}
 
 	let { content = '', name, errors, showErrors, label }: Props = $props();
+
+	const safeContent = $derived(renderTaskDescription(content));
 
 	let contentEL: HTMLInputElement;
 	let quillInstance: Quill | undefined = $state();
@@ -134,7 +137,7 @@
 				}
 			});
 
-			quill.root.innerHTML = content;
+			quill.root.innerHTML = safeContent;
 
 			// Double-click handler for editing existing diagrams
 			quill.root.addEventListener('dblclick', async (e: MouseEvent) => {
@@ -163,7 +166,7 @@
 
 	{#if name}
 		<!-- Note: this is a text input for form validation -->
-		<input required bind:this={contentEL} class="hidden-input" {name} value={content} />
+		<input required bind:this={contentEL} class="hidden-input" {name} value={safeContent} />
 	{/if}
 
 	<div id="editor"></div>
