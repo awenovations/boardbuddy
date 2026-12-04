@@ -5,6 +5,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import SignIn from '$lib/components/signin/signin.svelte';
 	import AuthWrapper from '$lib/components/auth-wrapper/auth-wrapper.svelte';
+	import Seo from '$lib/components/seo/seo.svelte';
 	import { showToast } from '@awenovations/aura/toast.store';
 
 	$effect(() => {
@@ -52,6 +53,13 @@
 		goto('/signin/providers/apple');
 	};
 </script>
+
+<Seo
+	title="Sign in to BoardBuddy"
+	description="Sign in to your BoardBuddy account."
+	path="/signin"
+	noindex
+/>
 
 <AuthWrapper>
 	<form method="post" use:enhance={onSubmit} id="signin-form">
