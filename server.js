@@ -1,6 +1,7 @@
 import { handler } from './build/handler.js';
 import winston from 'winston';
 import express from 'express';
+import { configureApp } from './app-server.js';
 
 const logger = winston.createLogger({
 	level: 'info',
@@ -37,17 +38,7 @@ app.use((req, res, next) => {
 	next();
 });
 
-app.use((req, res, next) => {
-	res.setHeader('Access-Control-Allow-Origin', '*');
-	res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-	res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-	if (req.method === 'OPTIONS') {
-		return res.sendStatus(200);
-	}
-	next();
-});
-
-app.use(handler);
+configureApp(app, handler);
 
 process.on('unhandledRejection', (reason) => {
 	logger.error('Unhandled Rejection', { reason });
