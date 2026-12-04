@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { loadStripe } from '@stripe/stripe-js';
 	import { env } from '$env/dynamic/public';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
 	import TextField from '@awenovations/aura/text-field.svelte';
-	import Button from '@awenovations/aura/button.svelte';
-	import Link from '@awenovations/aura/link.svelte';
 
 	let { data } = $props();
 
@@ -63,7 +61,7 @@
 		const { error } = await stripe.confirmPayment({
 			elements,
 			confirmParams: {
-				return_url: `${$page.url.origin}/paywall/pay/success`,
+				return_url: `${page.url.origin}/paywall/pay/success`,
 				payment_method_data: {
 					billing_details: { email }
 				}
@@ -78,9 +76,23 @@
 	};
 </script>
 
+<svelte:head>
+	<title>BoardBuddy Lifetime checkout</title>
+	<meta
+		name="description"
+		content="BoardBuddy Lifetime is a $30.00 one-time payment. No subscription."
+	/>
+</svelte:head>
+
 <Container kind="filled" variant="elevated" class="pay-container" clearPadding>
 	<div class="content-wrapper">
-		<form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+		<h1 class="checkout-heading">BoardBuddy Lifetime · $30.00 one-time</h1>
+		<form
+			onsubmit={(e) => {
+				e.preventDefault();
+				handleSubmit();
+			}}
+		>
 			<div class="form-group">
 				<TextField
 					name="email"
@@ -91,6 +103,7 @@
 				>
 					{#snippet label()}<span>Email</span>{/snippet}
 				</TextField>
+				<p class="hint">We'll send your receipt here.</p>
 
 				<div bind:this={paymentElementContainer} class="stripe-element"></div>
 			</div>
@@ -102,15 +115,28 @@
 				</div>
 			{/if}
 
-			<Button type="submit" {loading} fullWidth variant="tertiary">Pay</Button>
+			<button class="bb-cta" type="submit" disabled={loading}>
+				{loading ? 'Processing…' : 'Pay $30 — unlock lifetime access'}
+			</button>
 		</form>
 
 		<p class="terms">
-			By clicking Pay, you agree to the <a href="https://stripe.com/legal/consumer" target="_blank" rel="noopener noreferrer">Link Terms</a> and
-			<a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+			By paying you agree to the BoardBuddy
+			<a class="bb-link" href="/terms">Terms</a>
+			and
+			<a class="bb-link" href="/privacy">Privacy Policy</a>
+			and Stripe's
+			<a
+				class="bb-link"
+				href="https://stripe.com/legal/consumer"
+				target="_blank"
+				rel="noopener noreferrer">Link Terms</a
+			>. One-time charge. No subscription.
+			<a class="bb-link" href="/terms#refunds">Refund policy</a>.
 		</p>
+		<p class="trust">Payments processed by Stripe. BoardBuddy never sees your card number.</p>
 
-		<Link href="/paywall">&larr; Back</Link>
+		<a class="bb-link" href="/paywall">&larr; Back</a>
 	</div>
 </Container>
 
@@ -121,19 +147,30 @@
 		z-index: 20;
 	}
 
-  :global(.wrapper) {
-    height: fit-content!important;
-    min-height: 100%;
-  }
+	.checkout-heading {
+		margin: 0;
+		font: var(--aura-h3);
+		color: var(--aura-secondary-60);
+		line-height: 1.35;
+		text-align: center;
+	}
 
-  :global(.paywall-layout) {
-    transform: none!important;
-  }
+	.bb-cta {
+		width: 100%;
+	}
+
+	.hint,
+	.trust {
+		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.4;
+		color: var(--aura-tertiary-60);
+	}
 
 	.content-wrapper {
 		box-sizing: border-box;
-		padding: 2.5rem 3rem;
-		width: 30rem;
+		padding: 2rem 1.25rem;
+		width: min(30rem, calc(100vw - 2rem));
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
@@ -186,16 +223,7 @@
 		font: var(--aura-default-regular);
 		font-size: 0.75rem;
 		text-align: center;
+		line-height: 1.45;
 		color: var(--aura-font-color);
-		opacity: 0.7;
-
-		a {
-			color: var(--aura-link-color);
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
 	}
 </style>
