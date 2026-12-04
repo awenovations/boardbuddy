@@ -46,7 +46,7 @@ export const sendReset = async (to: string, host: string) => {
 
 	try {
 		await mg.messages.create('m.boardbuddy.cloud', {
-			from: 'Board Buddy Support <reset@m.boardbuddy.cloud>',
+			from: 'BoardBuddy Support <reset@m.boardbuddy.cloud>',
 			to: [to],
 			subject,
 			text,

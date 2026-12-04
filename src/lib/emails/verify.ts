@@ -63,10 +63,10 @@ export const sendVerification = async (
 
 	try {
 		await mg.messages.create('m.boardbuddy.cloud', {
-			from: 'Board Buddy <verify@m.boardbuddy.cloud>',
+			from: 'BoardBuddy <verify@m.boardbuddy.cloud>',
 			to: [user.email],
-			subject: 'Confirm your email for Board Buddy',
-			text: `Confirm your email address for Board Buddy: ${url}`,
+			subject: 'Confirm your email for BoardBuddy',
+			text: `Confirm your email address for BoardBuddy: ${url}`,
 			html
 		});
 	} catch (error) {
