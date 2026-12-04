@@ -34,7 +34,7 @@
 
 			<span>
 				We sent a link to <Link href={`mailto:${data.email}`}>{data.email}</Link>. Click it to
-				confirm your email and start using Board Buddy.
+				confirm your email and start using BoardBuddy.
 			</span>
 
 			<span class="hint">The link expires in 24 hours.</span>
