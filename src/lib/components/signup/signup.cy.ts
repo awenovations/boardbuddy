@@ -43,5 +43,11 @@ describe('Signup Form', () => {
     cy.get('[data-cy=sign-in]').should('contains.text', 'Already have an account?');
     cy.get('[data-cy=sign-in-link]').should('contains.text', 'Sign in');
   });
+
+  it('Should link the Terms and Privacy Policy', () => {
+    cy.get('[data-cy=consent]').should('contains.text', 'By signing up you agree to the');
+    cy.get('[data-cy=terms-link]').should('have.attr', 'href', '/terms');
+    cy.get('[data-cy=privacy-link]').should('have.attr', 'href', '/privacy');
+  });
   });
 });
