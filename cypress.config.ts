@@ -29,7 +29,8 @@ export default defineConfig({
 				resolve: {
 					alias: {
 						['$lib']: resolve('src/lib'),
-						['$app']: resolve('cypress/svelte-shims')
+						['$app']: resolve('cypress/svelte-shims'),
+						['$env/dynamic/public']: resolve('cypress/svelte-shims/env-public.js')
 					}
 				}
 			})
