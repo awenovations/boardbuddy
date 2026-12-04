@@ -4,6 +4,8 @@
 	import Container from '@awenovations/aura/container.svelte';
 	import Button from '@awenovations/aura/button.svelte';
 	import Icon from '@awenovations/aura/icon.svelte';
+	import Seo from '$lib/components/seo/seo.svelte';
+	import { softwareApplicationLd } from '$lib/seo/schema';
 
 	const user = $derived($page.data.user);
 	const ctaHref = $derived(user ? '/paywall/pay' : '/signup');
@@ -23,6 +25,13 @@
 		'Works in your browser — no install needed'
 	];
 </script>
+
+<Seo
+	title="Pricing: BoardBuddy Lifetime Kanban for $30 One-Time"
+	description="One payment of $30 for lifetime access: kanban boards, nested projects, draw.io diagrams and an MCP server for AI assistants. Free 3-day trial, no credit card."
+	path="/pricing"
+	jsonLd={[softwareApplicationLd]}
+/>
 
 <div class="wrapper">
 	<nav class="navbar">

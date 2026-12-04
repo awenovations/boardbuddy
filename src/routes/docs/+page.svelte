@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import Container from '@awenovations/aura/container.svelte';
+	import Seo from '$lib/components/seo/seo.svelte';
 
 	const user = $derived($page.data.user);
 
@@ -44,6 +45,12 @@
 		{ name: 'get_user_profile', desc: 'Get your BoardBuddy profile.' }
 	];
 </script>
+
+<Seo
+	title="BoardBuddy Docs: Kanban Boards, draw.io Diagrams & MCP Setup"
+	description="How to use BoardBuddy: create projects, move cards across the board, add draw.io diagrams to any card, and optionally connect Claude Code or Cursor through the MCP server."
+	path="/docs"
+/>
 
 <div class="wrapper">
 	<nav class="navbar">

@@ -1,9 +1,16 @@
 <script lang="ts">
 	import DarkModeImage from '$lib/assets/dark-mode-board.png';
 	import LightModeImage from '$lib/assets/light-mode-board.png';
+	import Seo from '$lib/components/seo/seo.svelte';
 
 	let { children } = $props();
 </script>
+
+<Seo
+	title="Unlock BoardBuddy lifetime access"
+	description="Your BoardBuddy trial has ended. Lifetime access is a one-time $30 payment."
+	noindex
+/>
 
 <div class="background-wrapper">
   <div class="backdrop"></div>

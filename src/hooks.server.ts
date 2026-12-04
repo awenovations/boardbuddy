@@ -4,6 +4,7 @@ import { json, redirect, type Handle, type ServerInit } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { csrf } from './hooks/csrf';
 import { startUnverifiedAccountCleanup } from '$lib/server/cleanup-unverified';
+import { isNoindexPath } from '$lib/seo/headers';
 
 // Stripe posts the webhook with no browser session. CSRF must not block it.
 const allowedPaths: string[] = ['/api/stripe/webhook'];
@@ -79,7 +80,20 @@ const requireVerifiedEmail: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+const seoHeaders: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	response.headers.set('X-Content-Type-Options', 'nosniff');
+	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+	if (isNoindexPath(event.url.pathname)) {
+		response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+	}
+
+	return response;
+};
+
 export const handle: Handle = sequence(
+	seoHeaders,
 	csrf(allowedPaths, allowedOrigins),
 	setupPosthog,
 	async ({ event, resolve }) => {
