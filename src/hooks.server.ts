@@ -6,8 +6,13 @@ import { csrf } from './hooks/csrf';
 import { startUnverifiedAccountCleanup } from '$lib/server/cleanup-unverified';
 import { bootLifecycle } from '$lib/server/lifecycle';
 
-// Stripe posts the webhook with no browser session. CSRF must not block it.
-const allowedPaths: string[] = ['/api/stripe/webhook'];
+// Stripe posts the webhook with no browser session. One-click unsubscribe is a
+// form POST with no Origin. Both must skip the CSRF origin check.
+const allowedPaths: string[] = [
+	'/api/stripe/webhook',
+	'/email/unsubscribe',
+	'/api/email/mailgun-webhook'
+];
 const allowedOrigins: string[] = [
 	'https://appleid.apple.com',
 	'http://localhost:5173',
