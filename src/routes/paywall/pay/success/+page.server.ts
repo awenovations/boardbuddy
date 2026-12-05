@@ -10,6 +10,7 @@ import {
 	successPageDecision,
 	successReturnPath
 } from '$lib/server/billing';
+import { notifyLifetimeGranted } from '$lib/server/lifecycle';
 import { safeInternalRedirect } from '$lib/server/redirects';
 import type { PageServerLoad } from './$types';
 
@@ -63,8 +64,13 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	}
 
 	const db = (await clientPromise).db();
-	await grantLifetime(db.collection('users'), decision.userId, {
+	const granted = await grantLifetime(db.collection('users'), decision.userId, {
 		paymentIntentId,
 		source: 'success-page'
 	});
+	if (granted.ok && granted.already === false) {
+		void notifyLifetimeGranted(decision.userId, granted).catch((error) => {
+			console.error('paid_welcome failed', error);
+		});
+	}
 };

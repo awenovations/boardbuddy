@@ -4,6 +4,7 @@ import { env } from '$env/dynamic/private';
 import clientPromise from '$lib/db/mongo';
 import { lucia, validateUserAndGetDetails } from '$lib/server/auth';
 import { getOrCreatePaymentIntent, payPageDecision } from '$lib/server/billing';
+import { notifyLifetimeGranted } from '$lib/server/lifecycle';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ cookies, url }) => {
@@ -31,6 +32,11 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	});
 
 	if (result.alreadyPaid) {
+		if (result.freshGrant) {
+			void notifyLifetimeGranted(String(user._id), { ok: true, already: false }).catch((error) => {
+				console.error('paid_welcome failed', error);
+			});
+		}
 		throw redirect(302, '/app');
 	}
 
