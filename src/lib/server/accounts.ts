@@ -5,7 +5,7 @@ import { deleteUserInKeycloak, getTokenWithClientCredentials } from '$lib/server
 
 /**
  * Permanently removes an account: its Keycloak user (for password accounts), sessions,
- * API keys, tasks, pending email verifications and the Mongo user record.
+ * API keys, tasks, pending email verifications, lifecycle email rows and the Mongo user record.
  * Lucia sessions are removed with `invalidateUserSessions` before the user document.
  *
  * Safe to call more than once: a Keycloak user that is already gone is treated as deleted.
@@ -35,5 +35,6 @@ export const deleteAccount = async (userId: string, authProvider: string) => {
 	await db.collection('api_keys').deleteMany({ user_id: { $in: idVariants(userId) } });
 	await db.collection('tasks').deleteMany({ user_id: userId });
 	await db.collection('emailVerifications').deleteMany({ userId });
+	await db.collection('lifecycle_emails').deleteMany({ userId });
 	await db.collection('users').deleteOne({ _id: userId as any });
 };

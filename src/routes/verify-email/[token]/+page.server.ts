@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import mongoDbClient from '$lib/db/mongo';
 import type { PageServerLoad } from './$types';
 import { consumeVerification } from '$lib/emails/verify';
+import { sendLifecycleEmail } from '$lib/server/lifecycle';
 import {
 	getTokenWithClientCredentials,
 	getUserById,
@@ -36,7 +37,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		return { invalid: true, signedIn: !!locals.user };
 	}
 
-	await (await mongoDbClient)
+	await (
+		await mongoDbClient
+	)
 		.db()
 		.collection('users')
 		.updateOne(
@@ -45,6 +48,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		);
 
 	await markVerifiedInKeycloak(userId);
+
+	void sendLifecycleEmail(userId, 'trial_welcome_d0').catch((error) => {
+		console.error('trial_welcome_d0 failed', error);
+	});
 
 	redirect(302, locals.user ? '/app' : '/signin');
 };
