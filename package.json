@@ -12,7 +12,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"ct:open": "npx cypress open",
-		"ct:headless": "npx cypress run --component --headless "
+		"ct:headless": "npx cypress run --component --headless ",
+		"test:e2e": "cypress run --e2e"
 	},
 	"devDependencies": {
 		"@awenovations/vite-plugin-replace": "^1.0.0",

@@ -6,7 +6,7 @@ import { replaceCodePlugin } from '@awenovations/vite-plugin-replace';
 export default defineConfig({
 	viewportWidth: 500,
 	viewportHeight: 800,
-  retries: 2,
+	retries: 2,
 	component: {
 		setupNodeEvents(_, config) {
 			return Object.assign({}, config);
@@ -38,8 +38,8 @@ export default defineConfig({
 	},
 
 	e2e: {
-		setupNodeEvents(on, config) {
-			// implement node event listeners here
-		}
+		// Point the same suite at another host with CYPRESS_BASE_URL, for example https://boardbuddy.cloud.
+		baseUrl: process.env.CYPRESS_BASE_URL || 'http://localhost:5173',
+		specPattern: 'cypress/e2e/**/*.cy.ts'
 	}
 });
