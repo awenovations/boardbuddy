@@ -1,14 +1,10 @@
-import FormData from 'form-data';
-import Mailgun from 'mailgun.js';
 import { v4 as uuidv4 } from 'uuid';
 import mongoDbClient from '$lib/db/mongo';
-import { env } from '$env/dynamic/private';
+import { SENDERS, sendMail } from '$lib/server/mailer';
 import { resetEmailTemplate } from './reset-email-template';
 
-const { MAILGUN_API_KEY } = env;
-
 export const sendReset = async (to: string, host: string) => {
-  const db = (await mongoDbClient).db();
+	const db = (await mongoDbClient).db();
 
 	const passwordResetCollection = db.collection('passwordResets');
 
@@ -16,11 +12,11 @@ export const sendReset = async (to: string, host: string) => {
 
 	const usersCollection = db.collection('users');
 
-  const user = await usersCollection.findOne({ email: to });
+	const user = await usersCollection.findOne({ email: to });
 
-  if(!user) return;
+	if (!user) return;
 
-	const _id = uuidv4() as any;
+	const _id = uuidv4();
 
 	const expiresAt = new Date();
 	expiresAt.setSeconds(expiresAt.getSeconds() + 14400);
@@ -29,25 +25,21 @@ export const sendReset = async (to: string, host: string) => {
 		_id,
 		email: to,
 		expiresAt
-	});
+		// Password-reset ids are UUID strings, matching the historical rows.
+	} as never);
 
-  const url = `${host}/pwd-reset/${_id}`;
-  
+	const url = `${host}/pwd-reset/${_id}`;
+
 	const subject = 'Did you just ask for a password reset?';
 	const text = `Go here to reset your password: ${host}/pwd-reset/${_id}`;
-  const html = resetEmailTemplate.replace(/{{name}}/, user.name).replace(/{{reset_url}}/, url);
-
-	const mailgun = new Mailgun(FormData);
-
-	const mg = mailgun.client({
-		username: 'api',
-		key: MAILGUN_API_KEY
-	});
+	const html = resetEmailTemplate
+		.replace(/{{name}}/g, () => user.name)
+		.replace(/{{reset_url}}/g, () => url);
 
 	try {
-		await mg.messages.create('m.boardbuddy.cloud', {
-			from: 'BoardBuddy Support <reset@m.boardbuddy.cloud>',
-			to: [to],
+		await sendMail({
+			from: SENDERS.reset,
+			to,
 			subject,
 			text,
 			html
