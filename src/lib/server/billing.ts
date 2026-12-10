@@ -201,6 +201,7 @@ export async function handleStripeEvent(input: {
 	users: UserBillingStore;
 	price: CatalogPrice;
 	log?: { error: (message: string) => void; info: (message: string) => void };
+	onLifetimeGranted?: (userId: string) => void;
 }) {
 	const log = input.log ?? console;
 
@@ -220,7 +221,9 @@ export async function handleStripeEvent(input: {
 		});
 		if (!granted.ok) {
 			log.info(`Stripe webhook PaymentIntent ${pi.id ?? '(missing id)'} has no matching user`);
+			return;
 		}
+		if (granted.already === false) input.onLifetimeGranted?.(verdict.userId);
 		return;
 	}
 
@@ -244,10 +247,11 @@ export async function handleStripeEvent(input: {
 			typeof session.payment_intent === 'string'
 				? session.payment_intent
 				: session.payment_intent?.id;
-		await grantLifetime(input.users, userId, {
+		const granted = await grantLifetime(input.users, userId, {
 			paymentIntentId,
 			source: 'webhook'
 		});
+		if (granted.ok && granted.already === false) input.onLifetimeGranted?.(userId);
 	}
 }
 
@@ -259,6 +263,7 @@ export async function processStripeWebhook(input: {
 	users: UserBillingStore;
 	loadPrice: () => Promise<CatalogPrice>;
 	log?: { error: (message: string) => void; info: (message: string) => void };
+	onLifetimeGranted?: (userId: string) => void;
 }): Promise<{ status: number; body: string }> {
 	const log = input.log ?? console;
 
@@ -285,7 +290,8 @@ export async function processStripeWebhook(input: {
 			event: event as unknown as StripeEventLike,
 			users: input.users,
 			price,
-			log
+			log,
+			onLifetimeGranted: input.onLifetimeGranted
 		});
 	} catch {
 		log.error('Stripe webhook handler failed');
@@ -318,6 +324,7 @@ export async function getOrCreatePaymentIntent(input: {
 	};
 	user: { _id: unknown; email?: string | null; stripePaymentIntentId?: string | null };
 	price: CatalogPrice;
+	onLifetimeGranted?: (userId: string) => void;
 }) {
 	const amount = input.price.unit_amount;
 	if (amount == null) {
@@ -333,15 +340,20 @@ export async function getOrCreatePaymentIntent(input: {
 			const existing = await input.stripe.paymentIntents.retrieve(storedId);
 			const verdict = evaluatePaymentIntent(existing, price, { expectedUserId: userId });
 			if (existing.status === 'succeeded' && verdict.ok) {
-				await grantLifetime(input.users, userId, {
+				const granted = await grantLifetime(input.users, userId, {
 					paymentIntentId: existing.id,
 					source: 'success-page'
 				});
-				return { alreadyPaid: true as const, paymentIntent: existing };
+				if (granted.ok && granted.already === false) input.onLifetimeGranted?.(userId);
+				return {
+					alreadyPaid: true as const,
+					freshGrant: granted.ok && granted.already === false,
+					paymentIntent: existing
+				};
 			}
 
 			if (isReusablePaymentIntent(existing, { amount, currency: price.currency, userId })) {
-				return { alreadyPaid: false as const, paymentIntent: existing };
+				return { alreadyPaid: false as const, freshGrant: false as const, paymentIntent: existing };
 			}
 		} catch {
 			// The stored id is missing or no longer readable. Create a new intent below.
@@ -355,5 +367,5 @@ export async function getOrCreatePaymentIntent(input: {
 		{ _id: input.user._id },
 		{ $set: { stripePaymentIntentId: created.id } }
 	);
-	return { alreadyPaid: false as const, paymentIntent: created };
+	return { alreadyPaid: false as const, freshGrant: false as const, paymentIntent: created };
 }
