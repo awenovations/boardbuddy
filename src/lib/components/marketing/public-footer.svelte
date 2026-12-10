@@ -11,9 +11,9 @@
 	<span aria-hidden="true">·</span>
 	<a href="/docs">Docs</a>
 	<span aria-hidden="true">·</span>
-	<a href="mailto:ben@knoxes.email">ben@knoxes.email</a>
+	<a href="/privacy">Privacy</a>
 	<span aria-hidden="true">·</span>
-	<a href="https://knox.pro" target="_blank" rel="noopener noreferrer">knox.pro</a>
+	<a href="/terms">Terms</a>
 	<span aria-hidden="true">·</span>
 	<a href="https://github.com/awenovations/boardbuddy" target="_blank" rel="noopener noreferrer"
 		>GitHub</a

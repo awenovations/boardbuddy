@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DarkModeImage from '$lib/assets/dark-mode-board.png';
 	import LightModeImage from '$lib/assets/light-mode-board.png';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 
 	let { children } = $props();
 </script>
@@ -8,8 +9,8 @@
 <div class="background-wrapper">
   <div class="backdrop"></div>
   <div class="background-image">
-    <image class="dark-mode-image" src={DarkModeImage} />
-    <image class="light-mode-image" src={LightModeImage} />
+    <img class="dark-mode-image" src={DarkModeImage} alt="" aria-hidden="true" width="988" height="733" />
+    <img class="light-mode-image" src={LightModeImage} alt="" aria-hidden="true" width="988" height="733" />
   </div>
 </div>
 
@@ -17,13 +18,15 @@
 	<div class="paywall-layout">
 		<div class="paywall-logo">
 			<div class="logo">
-				<span class="name">Board Buddy</span>
-				Simplify Your Workflow
+				<span class="name">BoardBuddy</span>
 			</div>
 		</div>
 
 		{@render children?.()}
 	</div>
+	<footer class="paywall-footer">
+		<PublicFooter />
+	</footer>
 </div>
 
 <style lang="scss">
@@ -41,9 +44,22 @@
 		display: flex;
 		justify-content: center;
 		flex-direction: column;
-		height: 100%;
+		height: fit-content;
+		min-height: 100%;
 		align-items: center;
-		overflow: hidden;
+		overflow: auto;
+		box-sizing: border-box;
+		padding: 2rem 0 1rem;
+		gap: 1.5rem;
+	}
+
+	.paywall-footer {
+		position: relative;
+		z-index: 20;
+		width: min(46rem, calc(100% - 2rem));
+		color: var(--aura-tertiary-60);
+		font-size: 0.8rem;
+		text-align: center;
 	}
 
 	:global(.right-user-actions) {
@@ -66,7 +82,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2rem;
-		transform: translateY(-6rem);
+		transform: none;
 		position: relative;
 		z-index: 20;
 	}

@@ -1,93 +1,85 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Container from '@awenovations/aura/container.svelte';
-	import Button from '@awenovations/aura/button.svelte';
 	import Icon from '@awenovations/aura/icon.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import PublicNav from '$lib/components/marketing/public-nav.svelte';
 
-	const user = $derived($page.data.user);
-	const ctaHref = $derived(user ? '/paywall/pay' : '/signup');
-	const ctaLabel = $derived(user ? 'Get Lifetime Access' : 'Start Free Trial');
-	const trialNote = $derived(
-		user
-			? 'One-time payment · No subscription'
-			: '3-day free trial · No credit card required'
+	const user = $derived(page.data.user);
+	const isMember = $derived(user?.role === 'lifetime' || user?.role === 'admin');
+	const ctaHref = $derived<'/signup' | '/app' | '/paywall/pay'>(
+		!user ? '/signup' : isMember ? '/app' : '/paywall/pay'
+	);
+	const ctaLabel = $derived(
+		!user
+			? 'Start 3-Day Free Trial'
+			: isMember
+				? 'Go to your board'
+				: 'Unlock lifetime access: $30 once'
+	);
+	const reassurance = $derived(
+		!user
+			? 'Pay $30 once, only if you keep it. No subscription.'
+			: isMember
+				? 'You already have lifetime access.'
+				: 'One-time payment · No subscription · Secure checkout by Stripe'
 	);
 
 	const features = [
 		'Kanban board with drag & drop',
+		'Built-in draw.io diagrams on cards',
 		'Unlimited tasks and projects',
-		'Nested project organization',
-		'Built-in diagram support via draw.io',
-		'AI assistant integration via MCP server',
-		'Works in your browser — no install needed'
-	];
+		'Works in your browser, no install',
+		'Optional MCP for Claude Code, Cursor'
+	] as const;
 </script>
 
+<svelte:head>
+	<title>BoardBuddy Pricing: $30 lifetime access</title>
+	<meta
+		name="description"
+		content="Start free for 3 days, no card required. Keep BoardBuddy forever for $30, once. No subscription."
+	/>
+</svelte:head>
+
 <div class="wrapper">
-	<nav class="navbar">
-		<div class="nav-content">
-			<a href="/" class="nav-logo">BB</a>
-			<div class="nav-links">
-				{#if user}
-					<a href="/app" class="nav-link">Go to Board</a>
-					<form method="POST" action="/signout" class="nav-signout-form">
-						<button type="submit" class="nav-link">Sign out</button>
-					</form>
-				{:else}
-					<span class="nav-link nav-link-current">Pricing</span>
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/signin" class="nav-link">Login</a>
-					<a href="/signup" class="nav-signup">Sign Up</a>
-				{/if}
-			</div>
-		</div>
-	</nav>
+	<PublicNav current="pricing" {user} />
 
 	<main class="pricing-main">
-		<div class="pricing-hero">
-			<div>
-				<h1 class="hero-title">Board Buddy</h1>
-				<p class="hero-tagline">Simplify Your Workflow</p>
-			</div>
-			<p class="hero-subtitle">Start free for 3 days — no credit card required</p>
+		<div class="pricing-intro">
+			<h1>Simple kanban, diagrams built in.</h1>
+			<p class="subhead">
+				A drag-and-drop kanban board with the full draw.io editor on any card, yours for $30 once.
+			</p>
 		</div>
 
-		<div class="pricing-grid">
+		<div class="plan-wrap">
 			<Container variant="elevated" class="plan-card" clearPadding>
 				<div class="plan-card-inner">
-					<span class="plan-badge">Pay Once, Own Forever</span>
-					<h2 class="plan-name">Lifetime Access</h2>
-					<div class="plan-price">
+					<p class="plan-price">
+						<span class="price-trial">3-day free trial · No credit card required</span>
 						<span class="price-amount">$30</span>
-						<span class="price-label">one-time</span>
-					</div>
+						<span class="price-once">one-time · lifetime access</span>
+					</p>
 					<ul class="plan-features">
-						{#each features as f}
+						{#each features as feature (feature)}
 							<li>
-								<Icon name="checkmark" size="large" />
-								{f}
+								<span class="check" aria-hidden="true">
+									<Icon name="checkmark" size="large" />
+								</span>
+								{feature}
 							</li>
 						{/each}
 					</ul>
-					<Button variant="tertiary" fullWidth class="plan-cta" onclick={() => goto(ctaHref)}>
-						{ctaLabel}
-					</Button>
-					<p class="trial-note">{trialNote}</p>
+					<a href={ctaHref} class="bb-cta plan-cta">{ctaLabel}</a>
+					<p class="reassurance">{reassurance}</p>
 				</div>
 			</Container>
 		</div>
 	</main>
 
 	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<a
-				href="mailto:ben@knoxes.email"
-				class="footer-link">ben@knoxes.email</a
-			>&nbsp;| My Website:&nbsp;<a href="https://knox.pro" target="_blank" class="footer-link"
-				>knox.pro</a
-			>
-		</div>
+		<PublicFooter />
 	</footer>
 </div>
 
@@ -97,218 +89,193 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--aura-background);
+		max-width: 100%;
 	}
 
-	/* ========== Navbar ========== */
-	.navbar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--aura-container-border-color);
-	}
-
-	.nav-content {
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.nav-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		text-decoration: none;
-	}
-
-	.nav-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.nav-signout-form {
-		display: inline;
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-regular);
-		text-decoration: none;
-		background: none;
-		border: none;
-		cursor: pointer;
-		transition: color 0.2s;
-
-		&:hover {
-			color: var(--aura-secondary-40);
-		}
-
-		&.nav-link-current {
-			color: var(--aura-secondary-40);
-			font: var(--aura-default-semibold);
-			cursor: default;
-		}
-	}
-
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		text-decoration: none;
-		transition: background-color 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
-	}
-
-	/* ========== Main ========== */
 	.pricing-main {
 		flex: 1;
-		padding: 8rem 1.5rem 6rem;
-		max-width: 80rem;
-		margin: 0 auto;
+		padding: 7.5rem 1.5rem 4rem;
 		width: 100%;
+		max-width: 100%;
 		box-sizing: border-box;
 	}
 
-	.pricing-hero {
+	.pricing-intro {
 		text-align: center;
-		margin-bottom: 1.5rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
+		margin: 0 auto 32px;
+		max-width: 40rem;
+
+		h1 {
+			font: var(--aura-display1);
+			font-size: clamp(2.25rem, 3.1vw, 2.95rem);
+			line-height: 1.05;
+			letter-spacing: -0.04em;
+			margin: 0 0 0.75rem;
+			color: var(--aura-font-color);
+			text-wrap: balance;
+		}
 	}
 
-	.hero-title {
-		font: var(--aura-display1);
-		color: var(--aura-secondary-40);
-		margin-bottom: 0.25rem;
-	}
-
-	.hero-tagline {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
-	}
-
-	.hero-subtitle {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
+	.subhead {
 		font-size: 1.125rem;
+		line-height: 1.5;
+		color: var(--aura-tertiary-60);
+		max-width: 34rem;
+		margin: 0 auto;
+		text-wrap: balance;
 	}
 
-	/* ========== Pricing Grid ========== */
-	.pricing-grid {
+	.plan-wrap {
 		display: flex;
-		flex-wrap: wrap;
 		justify-content: center;
-		gap: 2rem;
+		max-width: 100%;
 	}
 
-	:global(.plan-card) {
-		max-width: 36rem;
+	:global(div.aura-container.plan-card) {
 		width: 100%;
+		max-width: 416px;
+		height: auto;
+		box-sizing: border-box;
 	}
 
 	.plan-card-inner {
-		padding: 2.5rem;
+		padding: 32px 32px 28px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1.5rem;
-	}
-
-	.plan-badge {
-		background: var(--aura-secondary-40);
-		color: white;
-		border-radius: 999px;
-		padding: 0.25rem 0.75rem;
-		font: var(--aura-default-semibold);
-		font-size: 0.8rem;
-	}
-
-	.plan-name {
-		font: var(--aura-h3);
-		color: var(--aura-font-color);
+		box-sizing: border-box;
 	}
 
 	.plan-price {
 		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
+		flex-direction: column;
+		align-items: center;
+		margin: 0 0 24px;
+		text-align: center;
+	}
 
-		.price-amount {
-			font: var(--aura-display1);
-			color: var(--aura-font-color);
-		}
+	.price-trial,
+	.price-once,
+	.reassurance {
+		color: var(--aura-tertiary-60);
+		margin: 0;
+	}
 
-		.price-label {
-			font: var(--aura-default-regular);
-			color: var(--aura-tertiary-60);
-		}
+	.price-trial {
+		font-size: 14px;
+		line-height: 1.25;
+		margin-bottom: 8px;
+	}
+
+	.price-amount {
+		font: var(--aura-display1);
+		color: var(--aura-font-color);
+		margin: 0 0 4px;
+	}
+
+	.price-once {
+		font-size: 16px;
+		line-height: 1.25;
 	}
 
 	.plan-features {
 		display: flex;
 		flex-direction: column;
-		width: 100%;
-		gap: 1rem;
+		align-items: flex-start;
+		width: max-content;
+		max-width: 100%;
+		gap: 12px;
+		padding: 0;
+		margin: 0 0 24px;
+		list-style: none;
+		text-align: left;
 
 		li {
 			font: var(--aura-default-regular);
 			display: flex;
 			align-items: center;
-			gap: 1rem;
-
-			& :global(.aura-icon .icon) {
-				background: var(--aura-success-40) !important;
-			}
+			gap: 12px;
 		}
 	}
 
-	:global(button.aura-button.plan-cta) {
+	.check {
+		display: inline-flex;
+		flex: 0 0 20px;
+		width: 20px;
+		height: 20px;
+
+		:global(.aura-icon.isLarge) {
+			--icon-width: 20px;
+			--icon-height: 20px;
+			--icon-color: var(--aura-success-60);
+			width: 20px;
+			height: 20px;
+		}
+
+		:global(.aura-icon .icon) {
+			-webkit-mask-size: contain;
+			mask-size: contain;
+		}
+	}
+
+	.plan-cta {
 		width: 100%;
+		box-sizing: border-box;
+		margin: 0 0 12px;
 	}
 
-	.trial-note {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
+	.reassurance {
+		font-size: 14px;
+		line-height: 1.4;
 		text-align: center;
-		font-size: 0.875rem;
 	}
 
-	/* ========== Footer ========== */
 	.landing-footer {
-		padding: 2rem 1.5rem;
+		padding: 1.5rem;
 		border-top: 1px solid var(--aura-container-border-color);
-	}
-
-	.footer-inner {
-		max-width: 80rem;
-		margin: 0 auto;
-		text-align: center;
-		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-60);
+		font-size: 0.85rem;
 	}
 
-	.footer-link {
-		color: var(--aura-link-color);
-		text-decoration: none;
+	@media (prefers-color-scheme: dark) {
+		.check :global(.aura-icon.isLarge) {
+			--icon-color: var(--aura-success-50);
+		}
 
-		&:hover {
-			text-decoration: underline;
+		.plan-cta {
+			border: 1px solid var(--aura-secondary-60);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.pricing-main {
+			padding: 6rem 1.25rem 3rem;
+		}
+
+		.pricing-intro {
+			margin-bottom: 24px;
+
+			h1 {
+				font-size: 2.25rem;
+			}
+		}
+
+		.subhead {
+			font-size: 1rem;
+			line-height: 1.5;
+		}
+
+		.plan-card-inner {
+			padding: 24px 20px;
+		}
+
+		.price-amount {
+			font-size: 48px;
+		}
+
+		.plan-cta {
+			width: 100%;
+			min-height: 48px;
 		}
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Link from '@awenovations/aura/link.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
 
 	let { children } = $props();
 </script>
@@ -7,8 +7,7 @@
 <div class="auth-wrapper">
 	<header>
 		<div class="logo">
-			<span class="name">Board Buddy</span>
-			Simplify Your Workflow
+			<span class="name">BoardBuddy</span>
 		</div>
 	</header>
 
@@ -16,16 +15,14 @@
 </div>
 
 <footer class="auth-footer">
-	&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<Link
-		href="mailto:ben@knoxes.email">ben@knoxes.email</Link
-	>&nbsp;| My Website:&nbsp;<Link target="blank" href="https://knox.pro">knox.pro</Link>
+	<PublicFooter />
 </footer>
 
 <style lang="scss">
 	.auth-wrapper {
 		display: flex;
 		flex-direction: column;
-		padding: 1.875rem 0 4.018rem;
+		padding: 1.875rem 0 6rem;
 		box-sizing: border-box;
 		margin: 0 auto;
 		min-width: 71.429rem;
@@ -59,7 +56,9 @@
 		left: 0;
 		width: 100%;
 		background: var(--aura-background);
-		height: 2.143rem;
+		height: auto;
+		min-height: 2.143rem;
+		padding: 0.45rem 0.75rem;
 		z-index: 1000;
 		font-size: 8pt;
 		border-top: 1px solid var(--aura-container-border-color);
