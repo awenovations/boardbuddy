@@ -6,10 +6,12 @@
 	import Tooltip from '@awenovations/aura/tooltip.svelte';
 	import screenshot from '$lib/assets/screenshot.svg';
 	import screenshotDark from '$lib/assets/screenshot-dark.svg';
-
 	import PersonalInfo from '$lib/components/settings/personal-info/personal-info.svelte';
 	import DeleteAccount from '$lib/components/settings/delete-account/delete-account.svelte';
 	import AccountManagement from '$lib/components/settings/account-management/account-management.svelte';
+	import PublicFooter from '$lib/components/marketing/public-footer.svelte';
+	import PublicNav from '$lib/components/marketing/public-nav.svelte';
+	import HeroPreview from '$lib/components/marketing/hero-preview.svelte';
 
 	let { user = null }: { user?: any } = $props();
 
@@ -18,354 +20,344 @@
 	const toggleSettings = () => {
 		settingsOpen = !settingsOpen;
 	};
+
+	const signedIn = $derived(Boolean(user));
+	const primaryHref = $derived<'/app' | '/signup'>(signedIn ? '/app' : '/signup');
+	const primaryLabel = $derived(signedIn ? 'Go to your board' : 'Start 3-Day Free Trial');
 </script>
 
+<svelte:head>
+	<title>BoardBuddy: a simple kanban board with draw.io diagrams</title>
+	<meta
+		name="description"
+		content="A lightweight kanban board with built-in draw.io diagrams. 3-day free trial, no card required. $30 once, yours for life."
+	/>
+</svelte:head>
+
 <div class="wrapper">
-	<!-- Nav Bar -->
-	<nav class="navbar">
-		<div class="nav-content">
-			<span class="nav-logo">BB</span>
-			<div class="nav-links">
-				{#if user}
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/app" class="nav-link">Go to Board</a>
-					<form method="POST" action="/signout" class="nav-signout-form">
-						<Button
-							type="submit"
-							kind="outlined"
-							variant="secondary"
-							size="small"
-							data-cy="sign-out"
-							class="sign-out">Sign out</Button
-						>
-					</form>
-					<Tooltip content="Account Settings" placement="bottom-end">
-						<Link onclick={toggleSettings}>
-							<Icon name="settings" size="large" />
-						</Link>
-					</Tooltip>
-				{:else}
-					<a href="/pricing" class="nav-link">Pricing</a>
-					<a href="/docs" class="nav-link">Docs</a>
-					<a href="/signin" class="nav-link">Login</a>
-					<a href="/signup" class="nav-signup">Sign Up</a>
-				{/if}
-			</div>
-		</div>
-	</nav>
+	<a class="skip" href="#content">Skip to content</a>
+	<PublicNav current="home" {user}>
+		{#snippet settings()}
+			<Tooltip content="Account Settings" placement="bottom-end">
+				<Link onclick={toggleSettings}>
+					<Icon name="settings" size="large" />
+				</Link>
+			</Tooltip>
+		{/snippet}
+	</PublicNav>
 
-	<!-- Hero Section -->
-	<section class="hero">
-		<div class="hero-bg-decoration"></div>
-		<div class="hero-content">
-			<h1 class="hero-title">Board Buddy</h1>
-			<p class="hero-tagline">Simplify Your Workflow</p>
-			<p class="hero-description">
-				The modern task management tool that helps teams stay organized and productive. Manage
-				projects with ease using our intuitive kanban board interface.
-			</p>
-			<div class="hero-buttons">
-				<a href="/signup" class="cta-primary">
-					Get Started
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="20"
-						height="20"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
-					>
-				</a>
-				<!-- <a href="#demo" class="cta-outlined">Watch Demo</a> -->
-			</div>
-		</div>
-	</section>
-
-	<!-- Features Section -->
-	<section class="features">
-		<div class="features-inner">
-			<div class="section-header">
-				<h2 class="section-title">Everything you need to succeed</h2>
-				<p class="section-subtitle">
-					Powerful features designed to help your team work smarter, not harder
-				</p>
-			</div>
-
-			<div class="features-grid">
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Simplify your workflow in minutes</h3>
-					<p class="feature-description">
-						Get started quickly with an intuitive interface that requires no training. Create
-						boards, add tasks, and start collaborating instantly.
+	<main id="content">
+		<section class="hero">
+			<div class="hero-grid">
+				<div class="hero-copy">
+					<p class="eyebrow">$30 once · 3-day free trial · No card required</p>
+					<h1 class="hero-title">
+						<span>Simple kanban,</span>
+						<span>with <em>draw.io</em></span>
+						<span>diagrams built in.</span>
+					</h1>
+					<p class="hero-description">
+						Four columns, drag and drop, and the full draw.io editor on any card. Try BoardBuddy
+						free for 3 days.
 					</p>
+					<div class="hero-buttons">
+						<a href={primaryHref} class="bb-cta">{primaryLabel}</a>
+						<a href="/pricing" class="hero-secondary">See pricing ($30 once)</a>
+					</div>
+					<p class="micro-trust">No credit card required · Pay $30 once after trial</p>
+				</div>
+				<HeroPreview />
+			</div>
+		</section>
+
+		<section class="features">
+			<div class="features-inner">
+				<div class="section-header">
+					<h2 class="section-title">A simple board for daily work</h2>
+					<p class="section-subtitle">Kanban, diagrams on the card, and a price you pay once.</p>
 				</div>
 
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Manage tasks easily, no complexity</h3>
-					<p class="feature-description">
-						Drag and drop tasks between columns, assign team members, and track progress with our
-						streamlined kanban board.
-					</p>
-				</div>
+				<div class="features-grid">
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><rect width="7" height="7" x="3" y="3" rx="1" /><rect
+									width="7"
+									height="7"
+									x="14"
+									y="3"
+									rx="1"
+								/><rect width="7" height="7" x="14" y="14" rx="1" /><rect
+									width="7"
+									height="7"
+									x="3"
+									y="14"
+									rx="1"
+								/></svg
+							>
+						</div>
+						<h3 class="feature-title">Kanban without the Jira bloat</h3>
+						<p class="feature-description">
+							Four columns: Backlog, To Do, In Progress, Done. Drag cards and group work into
+							projects. No sprints to configure and no per-seat price.
+						</p>
+					</article>
 
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line
-								x1="16"
-								x2="16"
-								y1="2"
-								y2="6"
-							/><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg
-						>
-					</div>
-					<h3 class="feature-title">Streamline sprints, ditch Jira chaos</h3>
-					<p class="feature-description">
-						Built for agile teams who need powerful features without overwhelming complexity.
-						Perfect for modern development workflows.
-					</p>
-				</div>
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
+							>
+						</div>
+						<h3 class="feature-title">draw.io diagrams on any card</h3>
+						<p class="feature-description">
+							Open the full draw.io editor from a card and sketch the flow next to the task. The
+							diagram is saved with the card.
+						</p>
+					</article>
 
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="10" x="3" y="11" rx="2" /><circle
-								cx="12"
-								cy="5"
-								r="2"
-							/><path d="M12 7v4" /><line x1="8" x2="8" y1="16" y2="16" /><line
-								x1="16"
-								x2="16"
-								y1="16"
-								y2="16"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">AI-powered task management</h3>
-					<p class="feature-description">
-						Connect your AI assistant directly to your board via the built-in MCP server. Create,
-						move, and manage tasks through natural conversation — no clicking required.
-					</p>
-				</div>
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><line x1="12" x2="12" y1="2" y2="22" /><path
+									d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+								/></svg
+							>
+						</div>
+						<h3 class="feature-title">$30 once, for life</h3>
+						<p class="feature-description">
+							Start a 3-day trial with no card. If the board earns a spot in your day, $30 unlocks
+							it for as long as BoardBuddy is offered. No subscription.
+						</p>
+					</article>
 
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><line x1="12" x2="12" y1="20" y2="10" /><line x1="18" x2="18" y1="20" y2="4" /><line
-								x1="6"
-								x2="6"
-								y1="20"
-								y2="16"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">Track progress with insights</h3>
-					<p class="feature-description">
-						Monitor your team's productivity with built-in analytics and reporting. See what's
-						working and what needs attention.
-					</p>
-				</div>
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg
+							>
+						</div>
+						<h3 class="feature-title">Fast in the browser, with dark mode</h3>
+						<p class="feature-description">
+							Open the board and move cards. Light and dark follow your system, so the same board
+							stays readable at night.
+						</p>
+					</article>
 
-				<div class="feature-card">
-					<div class="feature-icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path
-								d="M7 11V7a5 5 0 0 1 10 0v4"
-							/></svg
-						>
-					</div>
-					<h3 class="feature-title">Secure and reliable</h3>
-					<p class="feature-description">
-						Your data is protected with enterprise-grade security. Work with confidence knowing your
-						information is safe and accessible.
-					</p>
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path
+									d="M7 11V7a5 5 0 0 1 10 0v4"
+								/></svg
+							>
+						</div>
+						<h3 class="feature-title">Honest security</h3>
+						<p class="feature-description">
+							BoardBuddy is served over HTTPS, so traffic is encrypted in transit. Sign in with
+							email, Google, or Apple. Card payments go through Stripe.
+						</p>
+					</article>
+
+					<article class="feature-card">
+						<div class="feature-icon">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="24"
+								height="24"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><rect width="18" height="10" x="3" y="11" rx="2" /><circle
+									cx="12"
+									cy="5"
+									r="2"
+								/><path d="M12 7v4" /><line x1="8" x2="8" y1="16" y2="16" /><line
+									x1="16"
+									x2="16"
+									y1="16"
+									y2="16"
+								/></svg
+							>
+						</div>
+						<h3 class="feature-title">Optional AI assistant</h3>
+						<p class="feature-description">
+							An MCP server can list, create, update, and move cards from Claude Code, Cursor, or
+							Claude Desktop. The board works fully without it.
+						</p>
+					</article>
 				</div>
 			</div>
-		</div>
-	</section>
+		</section>
 
-	<!-- Product Preview Section -->
-	<section class="preview">
-		<div class="preview-inner">
-			<div class="section-header">
-				<h2 class="section-title">See Board Buddy in action</h2>
-				<p class="section-subtitle">Organize your work with our intuitive kanban board interface</p>
-			</div>
-
-			<div class="browser-mockup">
-				<div class="browser-chrome">
-					<div class="browser-dots">
-						<span class="dot dot-red"></span>
-						<span class="dot dot-yellow"></span>
-						<span class="dot dot-green"></span>
-					</div>
-					<div class="browser-url">boardbuddy.cloud/app</div>
+		<section class="preview">
+			<div class="preview-inner">
+				<div class="section-header">
+					<h2 class="section-title">See BoardBuddy in action</h2>
+					<p class="section-subtitle">The four-column board, large enough to read the cards.</p>
 				</div>
 
-				<div class="browser-content">
-					<img class="hero-light" src={screenshot} alt="Board Buddy kanban board" />
-					<img class="hero-dark" src={screenshotDark} alt="Board Buddy kanban board" />
-				</div>
-			</div>
-
-			<div class="preview-blur-left"></div>
-			<div class="preview-blur-right"></div>
-		</div>
-	</section>
-
-	<!-- CTA Section -->
-	<section class="cta-section">
-		<div class="cta-banner">
-			<div class="cta-bg-pattern">
-				<div class="cta-bg-circle cta-bg-circle-top"></div>
-				<div class="cta-bg-circle cta-bg-circle-bottom"></div>
-			</div>
-			<div class="cta-content">
-				<h2 class="cta-title">Ready to simplify your workflow?</h2>
-				<p class="cta-subtitle">
-					Stop wrestling with overcomplicated tools and start managing tasks the simple way
-				</p>
-				<div class="cta-benefits">
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>No credit card required</span>
+				<div class="browser-mockup">
+					<div class="browser-chrome">
+						<div class="browser-dots">
+							<span class="dot dot-red"></span>
+							<span class="dot dot-yellow"></span>
+							<span class="dot dot-green"></span>
+						</div>
+						<div class="browser-url">boardbuddy.cloud/app</div>
 					</div>
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>Setup in minutes</span>
-					</div>
-					<div class="benefit">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="#28c840"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
-						>
-						<span>Cancel anytime</span>
+					<div class="browser-content">
+						<img
+							class="hero-light"
+							src={screenshot}
+							width="1028"
+							height="748"
+							alt="BoardBuddy kanban board"
+						/>
+						<img
+							class="hero-dark"
+							src={screenshotDark}
+							width="1028"
+							height="748"
+							alt="BoardBuddy kanban board in dark mode"
+						/>
 					</div>
 				</div>
-				<div class="cta-buttons">
-					<a href="/signup" class="cta-btn-white">
-						Start Free Trial
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
-						>
-					</a>
-					<a href="/pricing" class="cta-btn-outline">View Pricing</a>
+
+				<div class="preview-blur-left"></div>
+				<div class="preview-blur-right"></div>
+			</div>
+		</section>
+
+		<section class="cta-section">
+			<div class="cta-banner">
+				<div class="cta-bg-pattern">
+					<div class="cta-bg-circle cta-bg-circle-top"></div>
+					<div class="cta-bg-circle cta-bg-circle-bottom"></div>
+				</div>
+				<div class="cta-content">
+					<h2 class="cta-title">Ready for a simpler board?</h2>
+					<p class="cta-subtitle">
+						Start the 3-day trial. If you keep it, it's $30 once, for life.
+					</p>
+					<div class="cta-benefits">
+						<div class="benefit">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="#28c840"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
+							>
+							<span>No credit card required</span>
+						</div>
+						<div class="benefit">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="#28c840"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
+							>
+							<span>Ready in a minute</span>
+						</div>
+						<div class="benefit">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="#28c840"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg
+							>
+							<span>$30 once, for life</span>
+						</div>
+					</div>
+					<div class="cta-buttons">
+						<a href={primaryHref} class="cta-btn-white">
+							{primaryLabel}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg
+							>
+						</a>
+						<a href="/pricing" class="cta-btn-outline">View Pricing</a>
+					</div>
 				</div>
 			</div>
-		</div>
-	</section>
+		</section>
+	</main>
 
-	<!-- Footer -->
 	<footer class="landing-footer">
-		<div class="footer-inner">
-			&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<Link
-				href="mailto:ben@knoxes.email">ben@knoxes.email</Link
-			>&nbsp;| My Website:&nbsp;<Link target="blank" href="https://knox.pro">knox.pro</Link>
-		</div>
+		<PublicFooter />
 	</footer>
 </div>
 
@@ -384,43 +376,25 @@
 {/if}
 
 <style lang="scss">
-  .wrapper {
-    background: var(--aura-background);
-  }
-	/* ========== Nav Bar ========== */
-	.navbar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--aura-background) 95%, transparent);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--aura-container-border-color);
+	.wrapper {
+		background: var(--aura-background);
 	}
 
-	.nav-content {
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
+	.skip {
+		position: absolute;
+		left: 0.75rem;
+		top: 0.75rem;
+		z-index: 80;
+		transform: translateY(-200%);
+		background: var(--aura-secondary-40);
+		color: white;
+		padding: 0.55rem 0.8rem;
+		border-radius: 0.4rem;
+		text-decoration: none;
 
-	.nav-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-	}
-
-	.nav-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.nav-signout-form {
-		display: inline;
+		&:focus {
+			transform: none;
+		}
 	}
 
 	:global(.settings-panel) {
@@ -447,143 +421,146 @@
 		}
 	}
 
-	:global(.sign-out) {
-		margin-right: 0.071rem;
-	}
-
-	.nav-link {
-		color: var(--aura-tertiary-60);
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-regular);
-		text-decoration: none;
-		transition: color 0.2s;
-
-		&:hover {
-			color: var(--aura-secondary-40);
-		}
-	}
-
-	.nav-signup {
-		background: var(--aura-secondary-40);
-		color: white;
-		padding: 0.5rem 1.25rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		text-decoration: none;
-		transition: background-color 0.2s;
-
-		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
-		}
-	}
-
-	/* ========== Hero Section ========== */
 	.hero {
+		--hero-ink: var(--aura-font-color);
+		--hero-muted: var(--aura-tertiary-60);
+		--hero-soft: var(--aura-tertiary-50);
+		--hero-faint: var(--aura-tertiary-50);
+		--hero-panel: var(--aura-container-background);
+		--hero-bar: var(--aura-tertiary-10);
+		--hero-canvas: var(--aura-background);
+		--hero-line: var(--aura-container-border-color);
+		--hero-blue: var(--aura-secondary-60);
+		--hero-blue-soft: color-mix(in srgb, var(--aura-secondary-60) 18%, transparent);
+		--hero-dot: color-mix(in srgb, var(--aura-font-color) 16%, transparent);
+		--hero-shadow: color-mix(in srgb, var(--aura-erie-black) 16%, transparent);
 		position: relative;
 		overflow: hidden;
-		padding: 10rem 1.5rem 8rem;
+		padding: 6.5rem 1.5rem 3.25rem;
+		background:
+			radial-gradient(
+				ellipse 62% 58% at 78% 36%,
+				color-mix(in srgb, var(--aura-light-secondary-60) 24%, transparent),
+				transparent 68%
+			),
+			linear-gradient(to bottom, transparent 62%, var(--aura-background) 100%),
+			var(--aura-background);
+		color: var(--hero-ink);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background-image: radial-gradient(var(--hero-dot) 0.7px, transparent 0.75px);
+			background-size: 18px 18px;
+			mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 92%);
+			pointer-events: none;
+		}
 	}
 
-	.hero-bg-decoration {
-		position: absolute;
-		top: -50%;
-		left: 50%;
-		transform: translateX(-50%);
-		width: 50rem;
-		height: 50rem;
-		border-radius: 50%;
-		background: radial-gradient(circle, var(--aura-secondary-40) 0%, transparent 70%);
-		opacity: 0.15;
-		filter: blur(80px);
-		pointer-events: none;
-	}
-
-	.hero-content {
+	.hero-grid {
 		position: relative;
-		max-width: 80rem;
+		z-index: 1;
+		max-width: 76rem;
 		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: 2.25rem;
+		align-items: center;
+	}
+
+	.hero-copy {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.eyebrow {
+		display: inline-flex;
 		align-items: center;
-		text-align: center;
+		width: fit-content;
+		margin: 0 0 1rem;
+		padding: 0.38rem 0.8rem;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--hero-blue) 35%, transparent);
+		background: var(--hero-panel);
+		color: var(--hero-blue);
+		font: var(--aura-default-semibold);
+		font-size: 0.82rem;
+		letter-spacing: 0.01em;
 	}
 
 	.hero-title {
+		display: flex;
+		flex-direction: column;
+		margin: 0 0 0.9rem;
+		color: var(--hero-ink);
 		font: var(--aura-display1);
-		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
-	}
+		font-size: clamp(2.15rem, 3.1vw, 2.95rem);
+		letter-spacing: -0.04em;
+		line-height: 1.05;
 
-	.hero-tagline {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
+		span {
+			display: block;
+		}
+
+		em {
+			font-style: normal;
+			color: var(--hero-blue);
+		}
 	}
 
 	.hero-description {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-60);
-		max-width: 40rem;
-		margin-bottom: 3rem;
-		line-height: 1.6;
-		font-size: 1.125rem;
+		max-width: 36rem;
+		margin: 0 0 1.35rem;
+		color: var(--hero-muted);
+		font-size: 1.2rem;
+		font-weight: 400;
+		line-height: 1.55;
 	}
 
 	.hero-buttons {
 		display: flex;
-		gap: 1rem;
-	}
-
-	.cta-primary {
-		display: inline-flex;
-		align-items: center;
+		flex-wrap: wrap;
+		justify-content: flex-start;
 		gap: 0.75rem;
-		background: var(--aura-tertiary-60);
-		color: var(--aura-background);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
-		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
-		text-decoration: none;
-		transition: all 0.2s;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-
-		&:hover {
-			background: var(--aura-secondary-40);
-			color: white;
-			transform: scale(1.05);
-		}
-
-		svg {
-			transition: transform 0.2s;
-		}
-
-		&:hover svg {
-			transform: translateX(4px);
-		}
 	}
 
-	.cta-outlined {
+	.hero-secondary {
 		display: inline-flex;
 		align-items: center;
-		border: 2px solid var(--aura-tertiary-60);
-		color: var(--aura-tertiary-60);
-		padding: 1rem 2rem;
-		border-radius: 0.5rem;
+		justify-content: center;
+		box-sizing: border-box;
+		max-width: 100%;
+		padding: 0.85rem 1.2rem;
+		border-radius: 0.7rem;
 		font: var(--aura-default-semibold);
-		font-size: 1.125rem;
 		text-decoration: none;
-		transition: all 0.2s;
+		line-height: 1.2;
+		background: var(--hero-panel);
+		color: var(--hero-ink);
+		border: 1px solid var(--hero-line);
 
 		&:hover {
-			background: var(--aura-tertiary-60);
-			color: var(--aura-background);
+			border-color: var(--hero-blue);
+			color: var(--hero-blue);
 		}
 	}
 
-	/* ========== Features Section ========== */
+	.micro-trust {
+		margin: 0.85rem 0 0;
+		color: var(--hero-soft);
+		font-size: 0.92rem;
+	}
+
+	.cta-buttons {
+		display: flex;
+		justify-content: center;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
 	.features {
 		padding: 6rem 1.5rem;
 		background: var(--aura-container-background);
@@ -602,13 +579,14 @@
 	.section-title {
 		font: var(--aura-display2);
 		color: var(--aura-secondary-40);
-		margin-bottom: 1rem;
+		margin: 0 0 1rem;
 	}
 
 	.section-subtitle {
 		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-50);
 		font-size: 1.125rem;
+		margin: 0;
 	}
 
 	.features-grid {
@@ -648,7 +626,7 @@
 	.feature-title {
 		font: var(--aura-h3);
 		color: var(--aura-tertiary-70);
-		margin-bottom: 0.75rem;
+		margin: 0 0 0.75rem;
 		font-size: 1.25rem;
 	}
 
@@ -656,12 +634,13 @@
 		font: var(--aura-default-regular);
 		color: var(--aura-tertiary-50);
 		line-height: 1.6;
+		margin: 0;
 	}
 
-	/* ========== Product Preview Section ========== */
 	.preview {
 		padding: 6rem 1.5rem;
 		background: var(--aura-background);
+		overflow: hidden;
 	}
 
 	.preview-inner {
@@ -723,8 +702,11 @@
 
 	.browser-content {
 		background: var(--aura-background);
+
 		img {
+			display: block;
 			width: 100%;
+			height: auto;
 		}
 
 		.hero-dark {
@@ -736,134 +718,9 @@
 				display: none;
 			}
 			.hero-dark {
-				display: inline;
+				display: block;
 			}
 		}
-	}
-
-	.preview-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 2rem;
-	}
-
-	.preview-logo {
-		font: var(--aura-h3);
-		color: var(--aura-secondary-40);
-		margin-bottom: 0.25rem;
-	}
-
-	.preview-tagline {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.875rem;
-	}
-
-	.preview-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.preview-filter {
-		background: var(--aura-container-background);
-		border: 1px solid var(--aura-container-border-color);
-		border-radius: 0.375rem;
-		padding: 0.5rem 1rem;
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.875rem;
-	}
-
-	.preview-signout {
-		background: var(--aura-tertiary-60);
-		color: white;
-		padding: 0.5rem 1rem;
-		border-radius: 0.375rem;
-		font: var(--aura-default-semibold);
-		font-size: 0.875rem;
-	}
-
-	.kanban-board {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 1rem;
-	}
-
-	.kanban-column {
-		background: var(--aura-background);
-		border-radius: 0.5rem;
-		border: 1px solid var(--aura-container-border-color);
-		padding: 1rem;
-	}
-
-	.column-header {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1rem;
-
-		h4 {
-			font: var(--aura-default-semibold);
-			font-size: 1.125rem;
-			color: var(--aura-font-color);
-		}
-	}
-
-	.column-count {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.25rem;
-		height: 1.25rem;
-		border-radius: 50%;
-		background: var(--aura-container-border-color);
-		color: white;
-		font-size: 0.75rem;
-	}
-
-	.kanban-cards {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-
-	.kanban-card {
-		background: var(--aura-container-background);
-		border-radius: 0.5rem;
-		border: 1px solid var(--aura-container-border-color);
-		padding: 0.75rem;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-		transition: box-shadow 0.2s;
-		cursor: pointer;
-
-		&:hover {
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-		}
-
-		h5 {
-			font: var(--aura-default-semibold);
-			font-size: 0.875rem;
-			color: var(--aura-font-color);
-			margin-bottom: 0.5rem;
-		}
-	}
-
-	.card-desc {
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.75rem;
-		margin-bottom: 0.5rem;
-	}
-
-	.card-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		font: var(--aura-default-regular);
-		color: var(--aura-tertiary-50);
-		font-size: 0.75rem;
 	}
 
 	.preview-blur-left,
@@ -889,7 +746,6 @@
 		right: -2rem;
 	}
 
-	/* ========== CTA Section ========== */
 	.cta-section {
 		padding: 6rem 1.5rem;
 		background: var(--aura-container-background);
@@ -940,14 +796,14 @@
 	.cta-title {
 		font: var(--aura-display2);
 		color: white;
-		margin-bottom: 1rem;
+		margin: 0 0 1rem;
 	}
 
 	.cta-subtitle {
 		font: var(--aura-default-regular);
 		color: rgba(255, 255, 255, 0.9);
 		font-size: 1.125rem;
-		margin-bottom: 2rem;
+		margin: 0 0 2rem;
 	}
 
 	.cta-benefits {
@@ -964,13 +820,6 @@
 		gap: 0.5rem;
 		color: white;
 		font: var(--aura-default-regular);
-	}
-
-	.cta-buttons {
-		display: flex;
-		justify-content: center;
-		gap: 1rem;
-		flex-wrap: wrap;
 	}
 
 	.cta-btn-white {
@@ -1018,52 +867,70 @@
 		}
 	}
 
-	/* ========== Footer ========== */
 	.landing-footer {
 		background: var(--aura-light-tertiary-60);
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		height: 8rem;
-	}
-
-	.footer-inner {
-		max-width: 80rem;
-		margin: 0 auto;
+		color: rgba(255, 255, 255, 0.88);
 		display: flex;
 		justify-content: center;
-		align-items: flex-start;
-		color: rgba(255, 255, 255, 0.7);
-		font: var(--aura-default-regular);
-		font-size: 0.75rem;
-
-		:global(.aura-link) {
-			color: rgba(255, 255, 255, 0.85) !important;
-			font-size: 0.75rem;
-
-			&:hover {
-				color: white !important;
-			}
-		}
+		align-items: center;
+		min-height: 8rem;
+		padding: 1.5rem;
+		box-sizing: border-box;
+		font-size: 0.85rem;
 	}
 
-	/* ========== Responsive ========== */
-	@media (max-width: 768px) {
+	@media (max-width: 800px) {
 		.features-grid {
 			grid-template-columns: 1fr;
 		}
+	}
 
-		.kanban-board {
-			grid-template-columns: repeat(2, 1fr);
+	@media (max-width: 980px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.hero-copy {
+			align-items: center;
+			text-align: center;
 		}
 
 		.hero-buttons {
-			flex-direction: column;
+			justify-content: center;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.hero {
+			padding: 5.5rem 0.9rem 2.5rem;
 		}
 
+		.hero-title {
+			font-size: 2rem;
+		}
+
+		.hero-description {
+			margin-bottom: 0.9rem;
+		}
+
+		.hero-buttons,
 		.cta-benefits {
 			flex-direction: column;
 			align-items: center;
+			width: 100%;
+		}
+
+		.bb-cta,
+		.hero-secondary,
+		.cta-btn-white,
+		.cta-btn-outline {
+			width: 100%;
+			justify-content: center;
+			box-sizing: border-box;
+		}
+
+		.cta-banner {
+			padding: 2rem 1.25rem;
 		}
 	}
 </style>
