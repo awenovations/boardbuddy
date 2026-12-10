@@ -59,6 +59,7 @@ describe('deleteAccount', () => {
 			'api_keys:deleteMany',
 			'tasks:deleteMany',
 			'emailVerifications:deleteMany',
+			'lifecycle_emails:deleteMany',
 			'users:deleteOne'
 		]);
 		expect(mocks.calls[0].filter).toEqual({ user_id: { $in: ['user-1'] } });

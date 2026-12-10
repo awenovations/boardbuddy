@@ -4,6 +4,7 @@ import { json, redirect, type Handle, type ServerInit } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { csrf } from './hooks/csrf';
 import { startUnverifiedAccountCleanup } from '$lib/server/cleanup-unverified';
+import { bootLifecycle } from '$lib/server/lifecycle';
 
 // Stripe posts the webhook with no browser session. CSRF must not block it.
 const allowedPaths: string[] = ['/api/stripe/webhook'];
@@ -54,6 +55,7 @@ const setupPosthog: Handle = async ({ event, resolve }) => {
 export const init: ServerInit = () => {
 	if (!building && process.env.NODE_ENV === 'production') {
 		startUnverifiedAccountCleanup();
+		void bootLifecycle().catch((error) => console.error('lifecycle boot failed', error));
 	}
 };
 
