@@ -87,8 +87,8 @@
 
 <footer>
 	&copy; {new Date().getFullYear()} Benjamin Knox | Feedback:&nbsp;<Link
-		href="mailto:ben@knoxes.email">ben@knoxes.email</Link
-	>&nbsp;| My Website:&nbsp;<Link target="blank" href="https://knox.pro">knox.pro</Link>
+		href="mailto:company@boardbuddy.cloud">company@boardbuddy.cloud</Link
+	>
 </footer>
 
 <style lang="scss">
