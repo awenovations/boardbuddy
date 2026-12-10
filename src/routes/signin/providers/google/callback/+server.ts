@@ -29,6 +29,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 		tokens = await google.validateAuthorizationCode(code, codeVerifier);
 	} catch (e) {
 		// Invalid code or client credentials
+		console.error('Google token exchange failed: ', e);
 		return new Response(null, {
 			status: 302,
 			headers: {
