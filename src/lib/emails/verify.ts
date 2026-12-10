@@ -1,8 +1,6 @@
-import FormData from 'form-data';
-import Mailgun from 'mailgun.js';
 import { v4 as uuidv4 } from 'uuid';
 import mongoDbClient from '$lib/db/mongo';
-import { env } from '$env/dynamic/private';
+import { SENDERS, sendMail } from '$lib/server/mailer';
 import { verifyEmailTemplate } from './verify-email-template';
 
 const LINK_LIFETIME_MS = 24 * 60 * 60 * 1000;
@@ -56,15 +54,14 @@ export const sendVerification = async (
 	});
 
 	const url = `${host}/verify-email/${_id}`;
-	const html = verifyEmailTemplate.replace(/{{name}}/, user.name).replace(/{{verify_url}}/, url);
-
-	const mailgun = new Mailgun(FormData);
-	const mg = mailgun.client({ username: 'api', key: env.MAILGUN_API_KEY });
+	const html = verifyEmailTemplate
+		.replace(/{{name}}/g, () => user.name)
+		.replace(/{{verify_url}}/g, () => url);
 
 	try {
-		await mg.messages.create('m.boardbuddy.cloud', {
-			from: 'BoardBuddy <verify@m.boardbuddy.cloud>',
-			to: [user.email],
+		await sendMail({
+			from: SENDERS.verify,
+			to: user.email,
 			subject: 'Confirm your email for BoardBuddy',
 			text: `Confirm your email address for BoardBuddy: ${url}`,
 			html

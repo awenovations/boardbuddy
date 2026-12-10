@@ -47,7 +47,7 @@ export const resetEmailTemplate = `<!doctype html>
       .bb-email-btn,
       .bb-email-btn a {
         background: #8aa3d1 !important;
-        color: #1f1f1f !important;
+        color: #10131a !important;
       }
     }
 
@@ -129,8 +129,8 @@ export const resetEmailTemplate = `<!doctype html>
                                     </tr>
                                     <tr>
                                       <td align="center" style="font-size:0px;padding:0;word-break:break-word;">
-                                        <div style="font-family:Roboto, Arial;font-size:14px;font-weight:400;line-height:1;text-align:center;color:#244789;">
-                                          <p>A simple kanban board with draw.io diagrams. $30 once.</p>
+                                        <div style="font-family:Roboto, Arial;font-size:14px;font-weight:200;line-height:1;text-align:center;color:#5E78A8;">
+                                          <p>Simplify Your Workflow</p>
                                         </div>
                                       </td>
                                     </tr>
@@ -190,8 +190,8 @@ export const resetEmailTemplate = `<!doctype html>
                                         <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;width:256px;line-height:100%;">
                                           <tbody>
                                             <tr>
-                                              <td class="bb-email-btn" align="center" bgcolor="#244789" role="presentation" style="border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25px;background:#244789;" valign="middle">
-                                                <a href="{{reset_url}}" style="display:inline-block;width:206px;background:#244789;color:#f5f5f5;font-family:Roboto, Arial;font-size:18px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target="_blank"> Reset password </a>
+                                              <td class="bb-email-btn" align="center" bgcolor="#474a50" role="presentation" style="border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25px;background:#474a50;" valign="middle">
+                                                <a href="{{reset_url}}" style="display:inline-block;width:206px;background:#474a50;color:white;font-family:Roboto, Arial;font-size:18px;font-weight:normal;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target="_blank"> Reset password </a>
                                               </td>
                                             </tr>
                                           </tbody>
