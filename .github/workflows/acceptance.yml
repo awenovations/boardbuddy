@@ -1,0 +1,47 @@
+name: Acceptance
+
+on:
+  schedule:
+    # 13:00 UTC is 08:00 EST. During daylight saving time this is 09:00 EDT.
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Require CYPRESS_BASE_URL
+        env:
+          CYPRESS_BASE_URL: ${{ secrets.CYPRESS_BASE_URL || vars.CYPRESS_BASE_URL }}
+        run: |
+          if [ -z "$CYPRESS_BASE_URL" ]; then
+            echo "CYPRESS_BASE_URL Actions secret or variable is not set."
+            exit 1
+          fi
+
+      - name: Run Cypress acceptance tests
+        uses: cypress-io/github-action@v7
+        with:
+          command: npm run test:e2e
+        env:
+          CYPRESS_BASE_URL: ${{ secrets.CYPRESS_BASE_URL || vars.CYPRESS_BASE_URL }}
+          CYPRESS_video: true
+
+      - name: Upload Cypress screenshots and videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-acceptance
+          path: |
+            cypress/screenshots
+            cypress/videos
+          if-no-files-found: ignore
