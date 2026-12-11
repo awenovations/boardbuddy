@@ -1,0 +1,95 @@
+name: Acceptance
+
+on:
+  schedule:
+    # 13:00 UTC is 08:00 EST. During daylight saving time this is 09:00 EDT.
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      MONGODB_URI: mongodb://localhost:27017/board-buddy
+      AUTH_GOOGLE_ID: ci-google-client
+      AUTH_GOOGLE_SECRET: ci-google-secret
+      AUTH_GOOGLE_CALLBACK: http://localhost:5173/signin/providers/google/callback
+      APPLE_CLIENT_ID: ci.apple.client
+      APPLE_CLIENT_SECRET: ci-apple-secret
+      APPLE_TEAM_ID: CIAPPLETEAM
+      APPLE_KEY_ID: CIAPPLEKEY
+      APPLE_PRIVATE_KEY: ci-apple-private-key
+      APPLE_REDIRECT_URI: http://localhost:5173/signin/providers/apple/callback
+      OAUTH_CLIENT_URL: http://localhost:8080/auth/realms/boardbuddy
+      OAUTH_VALIDATION_URL: http://localhost:8080/auth/realms/boardbuddy/protocol/openid-connect/userinfo
+      KEYCLOAK_ADMIN_API: http://localhost:8080/auth/admin/realms/boardbuddy
+      KEYCLOAK_REALM: boardbuddy
+      KEYCLOAK_CLIENT_ID: local
+      KEYCLOAK_CLIENT_SECRET: ci-local-secret
+      PUBLIC_TURNSTILE_SITE_KEY: ci-turnstile-site-key
+      TURNSTILE_SECRET_KEY: ci-turnstile-secret
+      CYPRESS_BASE_URL: http://localhost:5173
+      CYPRESS_video: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Wait for MongoDB
+        run: |
+          for _ in $(seq 1 30); do
+            if (echo > /dev/tcp/127.0.0.1/27017) >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MongoDB did not accept connections"
+          exit 1
+
+      - name: Start Keycloak
+        run: |
+          docker run -d --name keycloak \
+            -p 8080:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+            -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+            -e KC_HTTP_RELATIVE_PATH=/auth \
+            -v "$GITHUB_WORKSPACE/ci/keycloak/boardbuddy-realm.json:/opt/keycloak/data/import/boardbuddy-realm.json:ro" \
+            quay.io/keycloak/keycloak:26.8.2 \
+            start-dev --import-realm
+          for _ in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:8080/auth/realms/boardbuddy; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs keycloak
+          exit 1
+
+      - name: Run Cypress acceptance tests
+        uses: cypress-io/github-action@v7
+        with:
+          start: npm run dev
+          wait-on: http://localhost:5173
+          wait-on-timeout: 180
+          command: npm run test:e2e
+
+      - name: Upload Cypress screenshots and videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-acceptance
+          path: |
+            cypress/screenshots
+            cypress/videos
+          if-no-files-found: ignore

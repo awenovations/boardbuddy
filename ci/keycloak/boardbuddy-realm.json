@@ -1,0 +1,35 @@
+{
+	"realm": "boardbuddy",
+	"enabled": true,
+	"sslRequired": "none",
+	"registrationAllowed": false,
+	"loginWithEmailAllowed": true,
+	"clients": [
+		{
+			"clientId": "local",
+			"enabled": true,
+			"protocol": "openid-connect",
+			"publicClient": false,
+			"secret": "ci-local-secret",
+			"clientAuthenticatorType": "client-secret",
+			"directAccessGrantsEnabled": true,
+			"serviceAccountsEnabled": true,
+			"standardFlowEnabled": false,
+			"implicitFlowEnabled": false,
+			"fullScopeAllowed": true,
+			"redirectUris": ["http://localhost:5173/*"],
+			"webOrigins": ["http://localhost:5173"],
+			"defaultClientScopes": ["basic", "profile", "email", "roles", "web-origins", "kc-admin-api"]
+		}
+	],
+	"users": [
+		{
+			"username": "service-account-local",
+			"enabled": true,
+			"serviceAccountClientId": "local",
+			"clientRoles": {
+				"realm-management": ["manage-users", "view-users", "query-users"]
+			}
+		}
+	]
+}
