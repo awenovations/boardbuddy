@@ -11,7 +11,7 @@
 		"strict": true,
 		"moduleResolution": "bundler"
 	},
-  "include": [
+	"include": [
 		"ambient.d.ts",
 		"non-ambient.d.ts",
 		"./.svelte-kit/types/**/$types.d.ts",
@@ -23,10 +23,10 @@
 		"./tests/**/*.js",
 		"./tests/**/*.ts",
 		"./tests/**/*.svelte",
-    "./../node_modules/cypress",
-    "cypress/*/*.ts"
-  ]
-  
+		"./../node_modules/cypress",
+		"cypress/**/*.ts"
+	]
+
 	// Path aliases are handled by https://kit.svelte.dev/docs/configuration#alias
 	// except $lib which is handled by https://kit.svelte.dev/docs/configuration#files
 	//
